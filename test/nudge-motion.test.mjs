@@ -38,7 +38,7 @@ test('the nudge durations are named phases, not one ambiguous total', () => {
 test('blur and media resume end together, at the timer peak', () => {
   const body = showNudgeBody();
   // One timeout, holding both effects, firing at grow+hold — the peak.
-  const combined = /setTimeout\(\(\) => \{\s*hideBlurOverlay\(\);\s*playingMedia\.forEach\([^;]+;\s*\},\s*NUDGE_GROW_MS\)/;
+  const combined = /setTimeout\(\(\) => \{\s*hideBlurOverlay\(\);\s*resumeMedia\(playingMedia\);\s*\},\s*NUDGE_GROW_MS\)/;
   assert.match(
     body,
     combined,

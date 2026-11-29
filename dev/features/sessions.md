@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-11-24 23:00, at 2.10.0.
+Updated 2026-11-29 17:47, at 2.10.0.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -20,7 +20,8 @@ row of them, and each one is started by hand at a gate.
   blocked, and the clock is stopped.
 - OK starts a countdown inside the Cancel button (10 seconds unless changed
   in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the pill, below its line and under the button are half the pill's height. Cancel during it goes back to the gate and uses nothing.
-  At zero the session starts, the page unblurs and paused media plays again.
+  At zero the session starts, the page unblurs and paused media plays again
+  in the tab you're on; the site's other tabs unblur and stay paused.
 - After a session the gate is on a cooldown: the Start button reads "Next session
   in 4:12", greyed, and a bar along the bottom runs out with it; at zero it
   turns back into Start Session. The first cooldown is 5 minutes unless changed in

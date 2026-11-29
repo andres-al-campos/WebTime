@@ -159,6 +159,15 @@ function pauseAllMedia(): HTMLMediaElement[] {
   return paused;
 }
 
+/** Play again what WebTime paused, but only in the tab the user is looking at.
+ *  The background sends some messages (a session starting closes the gate) to
+ *  every tab of a site, and a tab in the background that starts playing is
+ *  sound from somewhere the user isn't. Hidden tabs drop what they paused. */
+function resumeMedia(media: Iterable<HTMLMediaElement>): void {
+  if (document.visibilityState !== 'visible') return;
+  for (const m of media) m.play().catch(() => {});
+}
+
 function createTimerElement(): void {
   const timer = document.createElement("div");
   timer.className = "web-time-timer";
@@ -441,7 +450,7 @@ function guardPlaybackWhileBlurred(): void {
 function releasePlaybackGuard(resume: boolean): void {
   if (blurPlayGuard) document.removeEventListener('play', blurPlayGuard, true);
   blurPlayGuard = null;
-  if (resume) blurPausedMedia.forEach(m => m.play().catch(() => {}));
+  if (resume) resumeMedia(blurPausedMedia);
   blurPausedMedia.clear();
 }
 
@@ -461,10 +470,10 @@ function showBlurOverlay(): HTMLDivElement {
   return blurOverlay!;
 }
 
-function hideBlurOverlay(resumeMedia: boolean = true): void {
+function hideBlurOverlay(resume: boolean = true): void {
   if (!blurOverlay) return;
   clearPendingBlurHide();
-  releasePlaybackGuard(resumeMedia);
+  releasePlaybackGuard(resume);
   blurOverlay.style.pointerEvents = 'none';
   // Already faded out (or never shown): no opacity transition will fire, so flip
   // visibility now rather than waiting for a transitionend that won't come.
@@ -658,7 +667,7 @@ function showNudge(): void {
   // either run into the shrink leaves the blur outlasting what it pointed at.
   setTimeout(() => {
     hideBlurOverlay();
-    playingMedia.forEach(m => m.play().catch(() => {}));
+    resumeMedia(playingMedia);
   }, NUDGE_GROW_MS);
 }
 
@@ -690,7 +699,7 @@ function hideAveragePopup(): void {
   sendToBackground({ type: MSG.AVERAGE_POPUP_CLOSE });
 
   blockKeyboard(false);
-  averagePopupPausedMedia.forEach(m => m.play().catch(() => {}));
+  resumeMedia(averagePopupPausedMedia);
   averagePopupPausedMedia = [];
   if (averagePopupDialog) {
     averagePopupDialog.style.opacity = '0';
@@ -1086,7 +1095,7 @@ function hideGate(): void {
   blockKeyboard(false);
   // What the gate paused plays again: the session the user just chose to start
   // is the reason to be here.
-  gatePausedMedia.forEach(m => m.play().catch(() => {}));
+  resumeMedia(gatePausedMedia);
   gatePausedMedia = [];
   const el = gateDialog!;
   gateDialog = null;
@@ -1424,15 +1433,15 @@ function showEndSessionConfirm(): void {
     close(false);
   };
 
-  const close = (resumeMedia: boolean = true): void => {
+  const close = (resume: boolean = true): void => {
     if (!endSessionDialog) return;
     document.removeEventListener('keydown', keyHandler, true);
     endSessionDialog.style.opacity = '0';
-    hideBlurOverlay(resumeMedia);
+    hideBlurOverlay(resume);
   
     blockKeyboard(false);
-    if (resumeMedia) {
-      playingMedia.forEach(m => m.play().catch(() => {}));
+    if (resume) {
+      resumeMedia(playingMedia);
     }
     sendToBackground({ type: MSG.END_SESSION_CONFIRM_CLOSE });
     setTimeout(() => {
