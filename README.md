@@ -7,7 +7,7 @@ Spend your browsing time on purpose.
 [![Firefox](https://img.shields.io/badge/Firefox-555555?logo=firefoxbrowser&logoColor=FF7139)](https://addons.mozilla.org/en-US/firefox/addon/web-time/)
 [![License](https://img.shields.io/github/license/andres-al-campos/WebTime?color=2a8f3a)](LICENSE)
 
-![WebTime tracking time on a site, with its timer in the corner and the usage view](docs/demo.webp)
+![Starting a WebTime session on a site, a nudge, the usage popup, and the session ending at the gate](docs/demo.webp)
 
 A browser extension that tracks how long you spend on each site, with a timer in the corner of the page. On the sites you choose, it splits that time into sessions you start on purpose.
 
