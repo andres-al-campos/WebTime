@@ -1,13 +1,13 @@
 # WebTime
 
+![Starting a WebTime session on a site, a nudge, the usage popup, and the session ending at the gate](docs/demo.webp)
+
+A browser extension that turns browsing into sessions you start on purpose. When a session ends, the site rests for a cooldown; end one early and the unused time rolls over. The tools are strict enough to actually lower usage and lenient enough that you keep the extension installed.
+
 [![Release](https://img.shields.io/github/v/release/andres-al-campos/WebTime?color=007ec6)](https://github.com/andres-al-campos/WebTime/releases/latest)
 [![Chrome](https://img.shields.io/badge/Chrome-555555?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI%2BPHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDJhMjIgMjIgMCAwIDEgMTkuMDUgMTFIMjRhMTEgMTEgMCAwIDAtMTAuMiA2LjlMNS42IDEyQTIyIDIyIDAgMCAxIDI0IDJ6Ii8%2BPHBhdGggZmlsbD0iIzM0QTg1MyIgZD0iTTQuOTUgMTMgMTQuNDcgMjkuNUExMSAxMSAwIDAgMCAyNiAzNC44TDIxIDQ1LjhBMjIgMjIgMCAwIDEgNC45NSAxM3oiLz48cGF0aCBmaWxsPSIjRkJCQzA0IiBkPSJNNDMuMDUgMTNBMjIgMjIgMCAwIDEgMjEuNSA0NS45TDMzLjUgMjkuNUExMSAxMSAwIDAgMCAzMCAxM3oiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxMC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iOC40IiBmaWxsPSIjNDI4NUY0Ii8%2BPC9zdmc%2B)](https://chromewebstore.google.com/detail/web-time/jhjogglmncdgcneifchfiopinepbmbce)
 [![Firefox](https://img.shields.io/badge/Firefox-555555?logo=firefoxbrowser&logoColor=FF7139)](https://addons.mozilla.org/en-US/firefox/addon/web-time/)
 [![License](https://img.shields.io/github/license/andres-al-campos/WebTime?color=2a8f3a)](LICENSE)
-
-![Starting a WebTime session on a site, a nudge, the usage popup, and the session ending at the gate](docs/demo.webp)
-
-A browser extension that turns browsing into sessions you start on purpose. When a session ends, the site rests for a cooldown; end one early and the unused time rolls over. The tools are strict enough to actually lower usage and lenient enough that you keep the extension installed.
 
 ## Why WebTime
 
