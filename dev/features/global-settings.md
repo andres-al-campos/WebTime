@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-02 16:30, at 3.0.1.
+Updated 2026-12-02 16:52, at 3.0.1.
 
 Settings that apply to every site.
 
@@ -48,9 +48,10 @@ countdown down, types a start question, saves, and checks storage holds them and
 the untouched Inactivity value. `npm run drive -- daily-row` checks the gate asks
 the question that was set.
 
-Last driven: 2026-11-18, Chrome headless. Saved `scalingPower: 0.95`,
+Last driven: 2026-12-02, Chrome headless. Saved `scalingPower: 0.95`,
 `startCountdownS: 2` and `startQuestion: "Worth it?"`, `inactivityTimeoutS` kept,
-and the gate asked "Worth it?". A gate using a changed countdown was not driven.
+and the gate asked "Worth it?". `npm run drive -- instant-start`
+drives a gate with the countdown at 0.
 
 ## Gotchas
 
