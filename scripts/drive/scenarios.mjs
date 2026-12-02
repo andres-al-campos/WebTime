@@ -896,6 +896,57 @@ async function popupTime(opts) {
   }
 }
 
+/** With the start countdown at 0, the used dot still drains before the session begins. */
+async function instantStart(opts) {
+  const run = await startRun({ ...opts, storage: rules({ sessionLimitEnabled: true, sessionLimit: 5, sessionsPerDay: 3 }, { startCountdownS: 0 }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(800);
+    // Frame by frame, from the press until the gate starts to leave.
+    const watch = page.evaluate(() => new Promise((done) => {
+      const gate = document.querySelector('.web-time-gate-overlay');
+      const dot = gate.querySelector('.web-time-gate-dots').children[2];
+      const button = gate.querySelector('.web-time-gate-buttons');
+      let pressed = 0, drained = null, dimmed = 1;
+      const titles = new Set();
+      gate.querySelector('.web-time-gate-ok').addEventListener('click', () => { pressed = performance.now(); });
+      const frame = () => {
+        const now = performance.now();
+        if (pressed) {
+          const fill = parseFloat(getComputedStyle(dot).getPropertyValue('--wt-gate-fill'));
+          if (fill <= 0.1 && drained === null) drained = Math.round(now - pressed);
+          dimmed = Math.min(dimmed, +getComputedStyle(button).opacity);
+          titles.add(gate.querySelector('.web-time-gate-title').textContent);
+          if (gate.style.opacity === '0' || now - pressed > 6000) {
+            return done({ fill, drained, left: Math.round(now - pressed), dimmed, titles: [...titles] });
+          }
+        }
+        requestAnimationFrame(frame);
+      };
+      frame();
+    }));
+    await page.click('.web-time-gate-ok');
+    const w = await watch;
+    console.log(`  dot empty at ${w.drained}ms, gate left at ${w.left}ms with the dot ${w.fill}% full; buttons' lowest opacity ${w.dimmed}, titles ${w.titles.join(' / ')}`);
+    if (w.drained === null || w.drained >= w.left) {
+      return fail(`The gate left after ${w.left}ms with the used dot still ${w.fill}% full.`,
+        'the start should wait for the drain: check gateCountdownEndsAt in gateOk (content.ts).');
+    }
+    if (w.left > 1500) {
+      return fail(`With the countdown at 0 the session took ${w.left}ms to start.`,
+        'it should be the drain and a short pause: check GATE_START_PAUSE_MS in content.ts.');
+    }
+    if (w.dimmed < 1 || w.titles.length > 1) {
+      return fail('With no countdown the gate still started to show the start question.',
+        'there is no time to answer it, so the text should hold still: check `asking` in renderGate (content.ts).');
+    }
+    return pass(`dot empty at ${w.drained}ms, session began at ${w.left}ms`);
+  } finally {
+    await run.close();
+  }
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -907,6 +958,7 @@ export const scenarios = {
   'average-popup': { run: averagePopup, about: '7-day average popup pauses the clock (~1 min)' },
   'session-rules': { run: sessionRules, about: 'Session rules toggle in the popup reaches the page (~10s)' },
   'popup-time': { run: popupTime, about: 'The popup\'s time left keeps step with the page timer (~40s)' },
+  'instant-start': { run: instantStart, about: 'A start countdown of 0 lets the used dot drain first (~5s)' },
   'old-settings': { run: oldSettings, about: 'A site stored by 2.8.2 gets the default counts (~5s)' },
   'wind-down': { run: windDown, about: 'Wind-down dims the page as a session ends (~45s)' },
   overview: { run: overview, about: 'All-sites overview lists stored sites; switching back keeps the site chart (~6s)' },

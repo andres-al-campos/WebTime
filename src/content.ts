@@ -739,6 +739,9 @@ const GATE_TEXT_OUT_MS = 300;
 const GATE_TEXT_IN_MS = 300;
 // A used session drains over the whole text switch, so both settle together.
 const GATE_DRAIN_MS = GATE_TEXT_OUT_MS + GATE_TEXT_IN_MS;
+// A beat on the empty ring before the session begins, so the drain is seen to
+// finish. It only shows with a start countdown of 0; any other outlasts the two.
+const GATE_START_PAUSE_MS = 200;
 // The gaps above and below the pill and its line, and under the buttons, are
 // half the pill's height: 24 + 23 title + 21 + 68 pill and line + 21 + 36
 // buttons + 21. A two-line question adds its line above, with the bottom edge
@@ -911,7 +914,10 @@ function gateOk(): void {
   if (!canStart(gateState.budget, gateState.rules, gateState.budget.day)) return;
   if (cooldownLeft(gateState.cooldownUntil, now) > 0) return;
   gateView = 'starting';
-  gateCountdownEndsAt = now + gateState.countdownSeconds * 1000;
+  const wait = Math.max(gateState.countdownSeconds * 1000, GATE_DRAIN_MS + GATE_START_PAUSE_MS);
+  gateCountdownEndsAt = now + wait;
+  // The ticker alone would be up to a tick late.
+  setTimeout(renderGate, wait);
   renderGate();
 }
 
@@ -949,6 +955,9 @@ function renderGate(): void {
 
   const q = (c: string) => gateDialog!.querySelector(`.web-time-gate-${c}`) as HTMLElement;
   const starting = gateView === 'starting';
+  // With no countdown there is no time to answer the question or to cancel, so
+  // the text holds still and the draining dot is the only thing that moves.
+  const asking = starting && gateState.countdownSeconds > 0;
   const waiting = !starting && !canStart(budget, rules, today);
   const cooldownSecs = starting || waiting ? 0 : cooldownLeft(gateState.cooldownUntil, now);
   const onCooldown = cooldownSecs > 0;
@@ -965,7 +974,7 @@ function renderGate(): void {
   // The old text fades out and the new in, written while nothing is visible.
   // Only what changes fades: a cooldown ending keeps "Session Ended", and
   // fading it out and back in to itself would pull the eye to nothing new.
-  const screen = starting ? 'starting' : waiting ? 'waiting' : onCooldown ? 'cooldown' : 'ready';
+  const screen = asking ? 'starting' : waiting ? 'waiting' : onCooldown ? 'cooldown' : 'ready';
   const titleOf = (s: typeof screen) => s === 'starting' ? gateState!.startQuestion
     : s === 'waiting' ? 'Final Session Ended'
     : 'Session Ended';
@@ -1002,9 +1011,9 @@ function renderGate(): void {
   }
 
   const left = Math.max(0, Math.ceil((gateCountdownEndsAt - now) / 1000));
-  q('cancel').textContent = starting && left > 0 ? `Cancel (${left})` : 'Cancel';
-  q('cancel').style.display = starting ? '' : 'none';
-  q('ok').style.display = starting || waiting ? 'none' : '';
+  q('cancel').textContent = asking && left > 0 ? `Cancel (${left})` : 'Cancel';
+  q('cancel').style.display = asking ? '' : 'none';
+  q('ok').style.display = asking || waiting ? 'none' : '';
   q('buttons').style.display = waiting ? 'none' : 'flex';
   // The cooldown is the start button waiting: same place, its countdown inside.
   const ok = q('ok');
