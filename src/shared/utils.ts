@@ -109,6 +109,9 @@ export function dayResetMinutesOf(global?: { dayResetTime?: number; dayResetMinu
   return (global?.dayResetTime || 0) * 60 + (global?.dayResetMinute || 0);
 }
 
+/** Seconds between OK on the gate and the session starting, unless set. */
+export const DEFAULT_START_COUNTDOWN_S = 3;
+
 export const DEFAULT_START_QUESTION = 'Are you sure?';
 
 /** What the gate asks during the start countdown. A blank setting asks the default. */

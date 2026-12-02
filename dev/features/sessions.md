@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-02 16:05, at 3.0.1.
+Updated 2026-12-02 16:30, at 3.0.1.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -18,7 +18,7 @@ row of them, and each one is started by hand at a gate.
   a start would give. Media pauses and anything that starts
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
-- OK starts a countdown inside the Cancel button (10 seconds unless changed
+- OK starts a countdown inside the Cancel button (3 seconds unless changed
   in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the gate and uses nothing.
   With the countdown set to 0 there is no question and no Cancel: the dot drains, rests a beat, and the session starts. `npm run drive -- instant-start` checks it.
   At zero the session starts, the page unblurs and paused media plays again

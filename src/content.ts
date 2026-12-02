@@ -741,7 +741,7 @@ const GATE_TEXT_IN_MS = 300;
 const GATE_DRAIN_MS = GATE_TEXT_OUT_MS + GATE_TEXT_IN_MS;
 // A beat on the empty ring before the session begins, so the drain is seen to
 // finish. It only shows with a start countdown of 0; any other outlasts the two.
-const GATE_START_PAUSE_MS = 200;
+const GATE_START_PAUSE_MS = 100;
 // The gaps above and below the pill and its line, and under the buttons, are
 // half the pill's height: 24 + 23 title + 21 + 68 pill and line + 21 + 36
 // buttons + 21. A two-line question adds its line above, with the bottom edge

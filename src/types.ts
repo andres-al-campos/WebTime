@@ -42,7 +42,7 @@ export interface GlobalSettings {
   inactivityTimeoutS?: number; // Seconds before tab considered inactive (default: 30)
   scalingPower?: number; // Chart bar scaling power (default: 0.8, range 0.3-1.0)
   endSessionShortcut?: string | null; // Keyboard shortcut to end session early; null = disabled, undefined = default (Ctrl+E)
-  startCountdownS?: number; // Seconds between OK on the gate and the session starting (default 10)
+  startCountdownS?: number; // Seconds between OK on the gate and the session starting (undefined = default)
   startQuestion?: string; // What the gate asks during that countdown; blank = the default
   nudgesPerSession?: number; // Nudges in each session, spaced by φ (0 = off, undefined = default)
 }

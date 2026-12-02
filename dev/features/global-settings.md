@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-11-24 21:16, at 2.10.0.
+Updated 2026-12-02 16:30, at 3.0.1.
 
 Settings that apply to every site.
 
@@ -19,7 +19,7 @@ row each.
   a silent tab stops counting.
 - Chart scale: 0.3–1.0 (default 1.0). Compresses tall bars so short days stay
   visible.
-- Start countdown: 0–60s in 1s steps (default 10). How long the gate counts
+- Start countdown: 0–60s in 1s steps (default 3). How long the gate counts
   down after OK before the session starts; 0 starts it at once. Read when the
   gate is shown, so an open gate keeps the old value.
 - Ask before starting: the gate's title during that countdown, up to 70
@@ -49,7 +49,7 @@ the untouched Inactivity value. `npm run drive -- daily-row` checks the gate ask
 the question that was set.
 
 Last driven: 2026-11-18, Chrome headless. Saved `scalingPower: 0.95`,
-`startCountdownS: 9` and `startQuestion: "Worth it?"`, `inactivityTimeoutS` kept,
+`startCountdownS: 2` and `startQuestion: "Worth it?"`, `inactivityTimeoutS` kept,
 and the gate asked "Worth it?". A gate using a changed countdown was not driven.
 
 ## Gotchas

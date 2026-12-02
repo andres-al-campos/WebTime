@@ -1,6 +1,6 @@
 import { Constants } from './shared/constants.js';
 import { MSG, STORAGE, ALARM, PORT } from './shared/protocol.js';
-import { extractDomain, getLocalDateStr, log, compute7DayStats, dayResetMinutesOf, nextDayResetAt, startQuestionOf } from './shared/utils.js';
+import { extractDomain, getLocalDateStr, log, compute7DayStats, dayResetMinutesOf, nextDayResetAt, startQuestionOf, DEFAULT_START_COUNTDOWN_S } from './shared/utils.js';
 import {
   type ActiveSession,
   startSession,
@@ -192,9 +192,6 @@ const sessionsStartedToday: Record<Domain, number> = {};
 // Each site's cooldown, epoch ms. Kept with the day's session state: the day
 // reset ends every cooldown, since the new day starts fresh.
 const cooldowns: Record<Domain, { from: number; until: number }> = {};
-
-/** Seconds between OK on the gate and the session starting, unless set. */
-const DEFAULT_START_COUNTDOWN_SECONDS = 10;
 
 // The session rules as last read, per domain. The clock gate and the wake
 // scheduler are synchronous and must not await a settings read, so they ask
@@ -1859,7 +1856,7 @@ async function syncGate(domain: Domain, tabId?: number): Promise<void> {
       rules,
       sessionLengthSeconds,
       resetAt: nextDayResetAt(Date.now(), dayResetMinutes),
-      countdownSeconds: Math.max(0, settings.global?.startCountdownS ?? DEFAULT_START_COUNTDOWN_SECONDS),
+      countdownSeconds: Math.max(0, settings.global?.startCountdownS ?? DEFAULT_START_COUNTDOWN_S),
       startQuestion: startQuestionOf(settings.global),
       cooldownFrom: cooldowns[domain]?.from ?? 0,
       cooldownUntil: cooldowns[domain]?.until ?? 0,

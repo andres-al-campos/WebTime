@@ -15,7 +15,7 @@ import {
   highlightBar,
   type DomainPieData
 } from './chart-builder.js';
-import { formatDuration, formatDurationHM, getLocalDateStr, formatDateWithDayOfWeek, dayResetMinutesOf, formatTimeOfDay, parseTimeOfDay, DEFAULT_START_QUESTION } from '../shared/utils.js';
+import { formatDuration, formatDurationHM, getLocalDateStr, formatDateWithDayOfWeek, dayResetMinutesOf, formatTimeOfDay, parseTimeOfDay, DEFAULT_START_COUNTDOWN_S, DEFAULT_START_QUESTION } from '../shared/utils.js';
 import { renderSessionCard, renderSessionSettingsCard, stepper } from './session-card.js';
 import { renderPastDayCards, backToTodayButton } from './past-day-cards.js';
 import { sessionsFor } from '../shared/session-history.js';
@@ -398,7 +398,7 @@ export async function loadSettings(): Promise<void> {
     mountSettingsStepper('chart-scaling-stepper', chartScalingEl, 'Chart scale', '',
       { value: scalingVal, min: 0.3, max: 1.0, step: 0.05 });
     const countdownEl = document.getElementById('start-countdown') as HTMLInputElement | null;
-    const countdownVal = global.startCountdownS ?? 10;
+    const countdownVal = global.startCountdownS ?? DEFAULT_START_COUNTDOWN_S;
     if (countdownEl) countdownEl.value = String(countdownVal);
     mountSettingsStepper('start-countdown-stepper', countdownEl, 'Start countdown', 's',
       { value: countdownVal, min: 0, max: 60, step: 1 });
@@ -482,8 +482,8 @@ export async function saveSettings(): Promise<void> {
       inactivityTimeoutS: parseInt(inactivityTimeoutEl?.value || '30') || 30,
       scalingPower: clampedScaling,
       endSessionShortcut,
-      // 0 is a real choice (start at once), so no `|| 10` here.
-      startCountdownS: Math.max(0, parseInt(countdownEl?.value ?? '10', 10) || 0),
+      // 0 is a real choice (start at once), so it isn't replaced by the default.
+      startCountdownS: Math.max(0, parseInt(countdownEl?.value ?? String(DEFAULT_START_COUNTDOWN_S), 10) || 0),
       startQuestion: startQuestionEl?.value.trim() ?? '',
       // 0 is a real choice (no nudges), so no `|| 1` here.
       nudgesPerSession: Math.max(0, Math.min(10, parseInt(nudgesEl?.value ?? '1', 10) || 0)),
