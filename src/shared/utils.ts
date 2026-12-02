@@ -79,6 +79,26 @@ export function formatClock(totalSeconds: number): string {
   return `${minutes}:${ss}`;
 }
 
+/** Minutes and seconds with their units, "5m 15s", for a setting in seconds. */
+export function formatMinSec(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  return `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
+/**
+ * A typed length as seconds: "5" and "5m" are minutes, "5:15", "5m 15s", "15s".
+ * Null for anything else, so the field can put back what it had.
+ */
+export function parseMinSec(text: string): number | null {
+  const t = text.trim().toLowerCase();
+  const clock = /^(\d+):(\d{1,2})$/.exec(t);
+  if (clock) return Number(clock[2]) < 60 ? Number(clock[1]) * 60 + Number(clock[2]) : null;
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t) * 60);
+  const units = /^(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?$/.exec(t);
+  if (!units || (units[1] === undefined && units[2] === undefined)) return null;
+  return Number(units[1] ?? 0) * 60 + Number(units[2] ?? 0);
+}
+
 /**
  * Get current date as YYYY-MM-DD string in local timezone,
  * adjusted for custom day reset time

@@ -557,6 +557,20 @@ async function sessionRules(opts) {
     await popup.waitForTimeout(1000);
     const card = await cardText(popup, '#session-card');
     const saved = (await run.storage('webTimeSettings'))?.domains?.localhost;
+    // The base cooldown: the arrows step 15 seconds, and minutes and seconds share its box.
+    const cooldown = popup.locator('#session-settings-card .sc-stepper-group', { hasText: 'Base cooldown' });
+    const cooldownReads = async () => (await cooldown.locator('.sc-stepper-val').textContent()).trim();
+    const readings = [await cooldownReads()];
+    await cooldown.locator('.sc-stepper-btn').first().click();
+    readings.push(await cooldownReads());
+    await cooldown.locator('.sc-stepper-num').click();
+    await popup.keyboard.press('ControlOrMeta+A');
+    await popup.keyboard.type('1:40');
+    await popup.keyboard.press('Enter');
+    readings.push(await cooldownReads());
+    await popup.waitForTimeout(500);
+    const savedCooldown = (await run.storage('webTimeSettings'))?.domains?.localhost?.cooldownMinutes;
+    console.log(`  base cooldown: ${readings.join(' → ')}, saved ${savedCooldown} minutes`);
     await popup.close();
 
     await page.bringToFront();
@@ -571,6 +585,10 @@ async function sessionRules(opts) {
     if (!saved?.sessionLimitEnabled) {
       return fail('The toggle did not save sessionLimitEnabled for localhost.',
         'check the toggle handler and writeDomainLimits in popup/session-card.ts.');
+    }
+    if (readings.join() !== '5m 0s,5m 15s,1m 40s' || Math.round(savedCooldown * 60) !== 100) {
+      return fail(`The base cooldown read ${readings.join(', ')} and saved ${savedCooldown} minutes.`,
+        'expected 5m 0s, 5m 15s after one ▲, 1m 40s after typing 1:40, and 100 seconds saved: check its stepper in popup/session-card.ts and parseMinSec in utils.ts.');
     }
     if (!gated) {
       return fail('The toggle saved, but the page never showed a gate that starts a session.',

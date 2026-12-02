@@ -8,7 +8,7 @@
 //   Idle   — rules on, no session: the sessions held and when they refill.
 //   Off    — rules off for this domain.
 
-import { formatClock, formatDuration, getLocalDateStr, nextDayResetAt } from '../shared/utils.js';
+import { formatClock, formatDuration, formatMinSec, getLocalDateStr, nextDayResetAt, parseMinSec } from '../shared/utils.js';
 import { MSG, STORAGE } from '../shared/protocol.js';
 import { displayFor, type ActiveSession } from '../shared/session-model.js';
 import { DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
@@ -415,10 +415,12 @@ export async function renderSessionSettingsCard(
     }).el,
     stepper({
       // The first cooldown; later ones grow by √n (session-cooldowns.ts).
-      label: 'Cooldown', value: cur.cooldownMinutes, unit: 'min',
+      label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
       hint: 'Each cooldown is a little longer than the last, and shorter if you end early.',
-      min: 0, max: 60, step: 1, zeroLabel: 'None',
-      onChange: v => { cur.cooldownMinutes = v; persist(); },
+      // In seconds here, stored in minutes as it always was. Any second can be typed.
+      min: 0, max: 3600, step: 15, quantum: 1, zeroLabel: 'None',
+      format: formatMinSec, parse: parseMinSec,
+      onChange: v => { cur.cooldownMinutes = v / 60; persist(); },
     }).el
   );
 
