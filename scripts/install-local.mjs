@@ -240,7 +240,20 @@ async function install() {
   } else {
     console.log(`🚀 Starting ${browserName}...`);
   }
-  execFileSync('open', ['-a', browser]);
+  // Right after a quit, open can fail while macOS is still finishing it, which
+  // left the browser closed. A moment later the same open works.
+  for (let i = 0; ; i++) {
+    try {
+      execFileSync('open', ['-a', browser], { stdio: ['ignore', 'ignore', 'pipe'] });
+      break;
+    } catch (e) {
+      if (i >= 10) {
+        fail(`${browserName} is closed and didn't reopen: ${String(e.stderr ?? e.message).trim()}`,
+          `open ${browserName} by hand. It installs this build as it starts.`);
+      }
+      await sleep(1000);
+    }
+  }
 
   // The policy install runs after startup and the profile records it a moment
   // later, so poll rather than read once.
