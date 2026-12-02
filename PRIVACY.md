@@ -1,6 +1,6 @@
 # Privacy Policy for Web Time
 
-Last updated: September 2, 2026
+Last updated: December 2, 2026
 
 Web Time is a browser extension that tracks how long you spend on websites and
 lets you set session limits. It is built so that your data never leaves your
@@ -25,7 +25,7 @@ All of this lives in your browser's local extension storage
   enabled session limits.
 - **Your settings.** Session length, cooldown length, sessions per day and banked
   sessions, nudges per session, inactivity threshold, day reset time, start
-  countdown, and your keyboard shortcut.
+  countdown and question, chart scale, and your keyboard shortcut.
 - **Sessions held.** How many sessions each site has used today and holds in
   its bank, and when its cooldown between sessions ends.
 
