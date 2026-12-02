@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-02 02:25, at 2.10.0.
+Updated 2026-12-02 03:07, at 2.10.11.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [gate](sessions.md).
@@ -13,7 +13,7 @@ each started at the [gate](sessions.md).
   5m 0s; 0 shows "None"). The arrows step 15 seconds, and any second can be typed
   ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ reads
   "Each cooldown is a little longer than the last, and shorter if you end early."
-- Sessions per day: 1–10 (default 5), also the dots on the gate. The row is full again at each day reset. Its ⓘ says unused sessions roll over into the bank.
+- Sessions per day: 1–10 (default 4), also the dots on the gate. The row is full again at each day reset. Its ⓘ says unused sessions roll over into the bank.
 - Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens a sentence just above it; this one says banked sessions don't expire and a full bank loses the extra sessions. Sessions left when the day resets and minutes an early end leaves are saved here; a full
   bank earns nothing more. Stored as `bankSessions`; a `maxSessions` stored
   before it is read as the bank above the day.
@@ -34,6 +34,9 @@ Popup → site view → "Session rules" card (today only; hidden on past days).
 `npm run drive -- session-rules` (~25s): opens the popup for `localhost`,
 clicks the toggle, steps and types the base cooldown, starts a session at the gate that
 appears, and checks the saved settings and the page timer.
+
+`npm run drive -- old-settings` (~5s): seeds a site as 2.8.2 stored it and checks it
+gets the default counts.
 
 Last driven: 2026-12-02, Chrome headless. Saved 40-minute sessions; the base
 cooldown went 5m 0s → 5m 15s on ▲ → 1m 40s typed as 1:40, saved as 100 seconds; after

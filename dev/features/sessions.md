@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-02 02:25, at 2.10.0.
+Updated 2026-12-02 03:07, at 2.10.11.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -32,7 +32,7 @@ row of them, and each one is started by hand at a gate.
   300ms out, 300ms in. A cooldown ending fades only the button, since the title stays "Session Ended". A used dot drains over the same 600ms. The dots stay put and the countdowns tick without fading.
 - The gate has OK and nothing else: a site with rules on is either in a
   session or behind the gate, so there is nothing to cancel there.
-- The row is 5 sessions a day by default and is full again at the day reset.
+- The row is 4 sessions a day by default and is full again at the day reset.
   Only a start or the reset moves it: a start costs exactly one dot.
 - Lowering sessions per day or the bank hides what no longer fits instead of
   removing it, so raising the setting again brings it back.
@@ -99,9 +99,9 @@ over its bar. The pills, the cooldown and the fades are not yet checked in Floor
   a `carryover` field for those older records; new ones start at 0.
 - Cooldowns are stored with the day's session state as `cooldowns: { site: { from,
   until } }`, so the reset clears them with it.
-- A site with rules on that never stored its counts read the old defaults
-  (3 a day, a bank of 1). The background writes those in at load, so the new
-  defaults don't change a site already in use.
+- A site with rules on that never stored its counts, as everyone updating from
+  2.8.2 has, gets the defaults (4 a day, a bank of 2). The background writes them
+  in at load, so changing the defaults later doesn't change a site already in use.
 - The popup's session card is titled with the session's number and shows the time left with "Sessions refill in" beside
   it, the same row of dots, and "+1 banked" when the bank holds a whole
   session, ticking while it is open. The card fits the panel with no scroll:

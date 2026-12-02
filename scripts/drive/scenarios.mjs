@@ -604,6 +604,26 @@ async function sessionRules(opts) {
   }
 }
 
+/** A site as 2.8.2 stored it, with no counts: updating gives it the defaults. */
+async function oldSettings(opts) {
+  const old = { sessionLimitEnabled: true, sessionLimit: 25, cooldownIncrement: 3, nudgeCount: 2 };
+  const run = await startRun({ ...opts, storage: { webTimeSettings: { global: {}, domains: { localhost: old } } } });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    const line = await page.locator('.web-time-gate-line').textContent();
+    const saved = (await run.storage('webTimeSettings'))?.domains?.localhost;
+    console.log(`  gate "${line}", saved ${JSON.stringify(saved)}`);
+    if (line !== '4/4 sessions left' || saved?.sessionsPerDay !== 4 || saved?.bankSessions !== 2 || saved?.sessionLimit !== 25) {
+      return fail(`A site stored by 2.8.2 shows "${line}" and saved ${JSON.stringify(saved)}.`,
+        'expected "4/4 sessions left", 4 a day, a bank of 2 and its own 25 minutes: check storeCounts in background.ts and the defaults in session-budget.ts.');
+    }
+    return pass(`a site from 2.8.2 gets the defaults: "${line}", a bank of ${saved.bankSessions}, its own ${saved.sessionLimit} minutes`);
+  } finally {
+    await run.close();
+  }
+}
+
 /** Wind-down: a 1-minute session is all wind-down, so the page should dim
  *  further as it goes. */
 async function windDown(opts) {
@@ -834,6 +854,7 @@ export const scenarios = {
   'end-early': { run: endEarly, about: 'End session early via Ctrl+E (~40s)' },
   'average-popup': { run: averagePopup, about: '7-day average popup pauses the clock (~1 min)' },
   'session-rules': { run: sessionRules, about: 'Session rules toggle in the popup reaches the page (~10s)' },
+  'old-settings': { run: oldSettings, about: 'A site stored by 2.8.2 gets the default counts (~5s)' },
   'wind-down': { run: windDown, about: 'Wind-down dims the page as a session ends (~45s)' },
   overview: { run: overview, about: 'All-sites overview lists stored sites; switching back keeps the site chart (~6s)' },
   'past-day': { run: pastDay, about: 'Past-day sessions from a clicked bar (~5s)' },

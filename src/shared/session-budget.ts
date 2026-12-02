@@ -32,16 +32,9 @@ export interface BudgetRules {
   bankSessions: number;
 }
 
-export const DEFAULT_SESSIONS_PER_DAY = 5;
+export const DEFAULT_SESSIONS_PER_DAY = 4;
 /** Sessions that can be saved up beyond a day's worth. */
 export const DEFAULT_BANK_SESSIONS = 2;
-/**
- * The defaults before 2.11. A site that turned rules on without touching a
- * stepper stored no counts and read these; it gets them written in so the
- * new defaults don't move it.
- */
-export const LEGACY_SESSIONS_PER_DAY = 3;
-export const LEGACY_BANK_SESSIONS = 1;
 
 /**
  * Fractions are kept to 4 places (a quarter second of a 40-minute session) so

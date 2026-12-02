@@ -28,8 +28,8 @@ import {
   settle,
   spend,
   deposit,
-  LEGACY_SESSIONS_PER_DAY,
-  LEGACY_BANK_SESSIONS,
+  DEFAULT_SESSIONS_PER_DAY,
+  DEFAULT_BANK_SESSIONS,
 } from './shared/session-budget.js';
 import {
   type ClockState,
@@ -660,7 +660,7 @@ async function loadBudgets(): Promise<void> {
   try {
     const data = await browser.storage.local.get([STORAGE.SESSION_BUDGET, STORAGE.SETTINGS, STORAGE.SESSION_EXTRA]);
     const settings: WebTimeSettings = data[STORAGE.SETTINGS] || { global: {}, domains: {} };
-    if (keepLegacyCounts(settings)) await browser.storage.local.set({ [STORAGE.SETTINGS]: settings });
+    if (storeCounts(settings)) await browser.storage.local.set({ [STORAGE.SETTINGS]: settings });
     for (const [domain, cfg] of Object.entries(settings.domains || {})) cacheRules(domain, cfg);
     for (const [domain, b] of Object.entries(data[STORAGE.SESSION_BUDGET] || {})) {
       budgets[domain] = readBudget(b, budgetRules(settings.domains?.[domain]), currentDateStr);
@@ -681,11 +681,12 @@ async function loadBudgets(): Promise<void> {
 }
 
 /**
- * A site with rules on that never had its counts stored read the old
- * defaults; write those in so the new defaults don't change it. Also moves a
- * setting stored under an earlier name. Returns whether anything was written.
+ * A site with rules on that never had its counts stored, as from before there
+ * were counts, gets the defaults written in, so changing the defaults later
+ * doesn't move it. Also moves a setting stored under an earlier name. Returns
+ * whether anything was written.
  */
-function keepLegacyCounts(settings: WebTimeSettings): boolean {
+function storeCounts(settings: WebTimeSettings): boolean {
   let changed = false;
   for (const cfg of Object.values(settings.domains || {})) {
     // Cooldowns were called breaks in the first 2.10.0 builds.
@@ -695,8 +696,8 @@ function keepLegacyCounts(settings: WebTimeSettings): boolean {
       changed = true;
     }
     if (!cfg?.sessionLimitEnabled) continue;
-    if (cfg.sessionsPerDay === undefined) { cfg.sessionsPerDay = LEGACY_SESSIONS_PER_DAY; changed = true; }
-    if (cfg.bankSessions === undefined && cfg.maxSessions === undefined) { cfg.bankSessions = LEGACY_BANK_SESSIONS; changed = true; }
+    if (cfg.sessionsPerDay === undefined) { cfg.sessionsPerDay = DEFAULT_SESSIONS_PER_DAY; changed = true; }
+    if (cfg.bankSessions === undefined && cfg.maxSessions === undefined) { cfg.bankSessions = DEFAULT_BANK_SESSIONS; changed = true; }
   }
   return changed;
 }

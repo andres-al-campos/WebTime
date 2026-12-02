@@ -113,7 +113,7 @@ test('a start from a lowered bank uses what is shown', () => {
 });
 
 test('the bank setting falls back to a total stored before it existed', () => {
-  assert.deepEqual(budgetRules({}), { sessionsPerDay: 5, bankSessions: 2 });
+  assert.deepEqual(budgetRules({}), { sessionsPerDay: 4, bankSessions: 2 });
   assert.deepEqual(budgetRules({ sessionsPerDay: 2, bankSessions: 0 }), { sessionsPerDay: 2, bankSessions: 0 });
   assert.deepEqual(budgetRules({ sessionsPerDay: 3, maxSessions: 5 }), { sessionsPerDay: 3, bankSessions: 2 });
 });
