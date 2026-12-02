@@ -33,6 +33,14 @@ export interface ClockState {
   runningSince: number | null;
 }
 
+/**
+ * The largest gap credited between a save and now. Generous enough to cover any
+ * real death-and-wake cycle (measured at seconds to a couple of minutes), small
+ * enough that a closed laptop or a suspended machine never turns into hours of
+ * phantom screen time.
+ */
+export const MAX_RECOVERABLE_GAP_MS = 5 * 60 * 1000;
+
 export function createClock(banked = 0): ClockState {
   return { banked, runningSince: null };
 }

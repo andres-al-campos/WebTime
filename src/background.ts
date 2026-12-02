@@ -42,6 +42,7 @@ import {
   setTotal,
   bank,
   restore,
+  MAX_RECOVERABLE_GAP_MS,
 } from './shared/time-clock.js';
 import { clockVerdict as gatesVerdict, type ClockVerdict } from './shared/clock-gates.js';
 import {
@@ -95,6 +96,10 @@ function clockStart(): void {
   if (isRunning(dailyClock)) return;
   dailyClock = start(dailyClock, Date.now());
   log('Clock started.');
+  // The popup counts on from the saved anchor, and recoverTime() needs one to
+  // recover from, so a start that waited for the next save would be missing from
+  // both. Safe here: the stateLoaded gate means the history is already read.
+  void saveTimeData();
   onClockTransition();
 }
 
@@ -138,11 +143,6 @@ const SAVE_INTERVAL_SECONDS = Constants.SAVE_INTERVAL_SECONDS;
 // by recoverTime(), as soon as the tracked domain is known.
 let pendingRecovery: { since: number; domain: Domain | null } | null = null;
 
-// The largest gap we'll credit when recovering time after a worker death.
-// Generous enough to cover any real death-and-wake cycle (measured at seconds
-// to a couple of minutes), small enough that a closed laptop or a suspended
-// machine never turns into hours of phantom screen time.
-const MAX_RECOVERABLE_GAP_MS = 5 * 60 * 1000;
 const tabLastActivity: Record<number, number> = {};
 let trackedTabDomain: Domain | null = null;
 // Whether the browser is the foreground OS app. When you alt-tab to another
@@ -158,6 +158,7 @@ let timeHistory: TimeHistory = {};
 let dayResetMinutes = 0;
 let nudgesPerSession = DEFAULT_NUDGES_PER_SESSION;
 let isSaving = false;
+let saveAgain = false;
 
 let interventionState: InterventionState = {
   averagePopupShown: {}
@@ -816,18 +817,28 @@ function initDefaultTimeData(): void {
   log("Initialized with default values");
 }
 
-async function saveTimeData(): Promise<void> {
-  if (isSaving) {
-    log('Save already in progress, skipping...');
-    return;
-  }
-
-  isSaving = true;
+/** Put the clock's total into the in-memory history, under the site it belongs to. */
+function recordTime(): void {
   // Checkpoint the clock so what we persist and what we hold in memory are the
   // same number. dailyTotal() would be correct either way — it is derived, not
   // additive — but banking here keeps a later stop() from re-deriving across an
   // interval that has already been written.
   dailyClock = bank(dailyClock, Date.now());
+  if (trackedTimeReadOnly) return;
+  if (!timeHistory[currentDateStr]) timeHistory[currentDateStr] = {};
+  if (trackedTabDomain) timeHistory[currentDateStr][trackedTabDomain] = dailyTotal();
+}
+
+async function saveTimeData(): Promise<void> {
+  // Before the in-flight check: a domain switch moves trackedTabDomain right
+  // after this call, so time not recorded now is lost, not late.
+  recordTime();
+  if (isSaving) {
+    saveAgain = true;
+    return;
+  }
+
+  isSaving = true;
   if (trackedTimeReadOnly) {
     log('saveTimeData() skipped: stored history is read-only this run.');
     isSaving = false;
@@ -837,14 +848,6 @@ async function saveTimeData(): Promise<void> {
   log(`saveTimeData() ${currentDateStr}: ${dailyTotal()} seconds`);
 
   try {
-    if (!timeHistory[currentDateStr]) {
-      timeHistory[currentDateStr] = {};
-    }
-
-    if (trackedTabDomain) {
-      timeHistory[currentDateStr][trackedTabDomain] = dailyTotal();
-    }
-
     const storageData = {
       lastDate: currentDateStr,
       timeHistory: timeHistory,
@@ -865,6 +868,10 @@ async function saveTimeData(): Promise<void> {
     console.error("Error saving time data to storage:", error);
   } finally {
     isSaving = false;
+    if (saveAgain) {
+      saveAgain = false;
+      void saveTimeData();
+    }
   }
 }
 

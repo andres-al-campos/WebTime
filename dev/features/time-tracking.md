@@ -1,6 +1,6 @@
 # Time tracking
 
-Updated 2026-11-18 20:40, at 2.10.0.
+Updated 2026-12-02 13:56, at 3.0.1.
 
 WebTime counts the seconds you spend on each site per day, in the background,
 on any http or https page. Nothing to turn on.
@@ -19,7 +19,7 @@ on any http or https page. Nothing to turn on.
   you're in.
 - The day rolls over at the "Day resets at" time (any hour and minute), not at
   midnight, so late-night use counts toward the previous day.
-- Time is saved once a minute and on every site switch. After a Chrome worker
+- Time is saved once a minute, each time the clock starts or stops, and on every site switch. After a Chrome worker
   restart the unsaved gap is credited back to the site it belonged to, unless
   the machine is idle or the browser unfocused at restart.
 

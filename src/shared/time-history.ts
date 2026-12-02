@@ -14,6 +14,7 @@
  * there is still just one version to read.
  */
 
+import { MAX_RECOVERABLE_GAP_MS, restore, totalSeconds } from './time-clock.js';
 import type { DateString, Domain, TimeHistory, TrackedTimeData } from '../types.js';
 
 /**
@@ -88,6 +89,23 @@ export function readTrackedTime(raw: unknown): TrackedTimeRead {
     runningDomain: typeof stored.runningDomain === 'string' ? stored.runningDomain : null,
     fromFuture: false,
   };
+}
+
+/**
+ * The history as of `nowMs` rather than as of the last save.
+ *
+ * The background saves about once a minute, so a reader of the store alone is
+ * up to a minute behind the page's timer. Credits what restore() would, so the
+ * popup and a recovering background agree on how much a gap is worth.
+ */
+export function liveHistory(read: TrackedTimeRead, today: DateString, nowMs: number): TimeHistory {
+  const { history, lastDate, runningSince, runningDomain } = read;
+  if (runningSince === null || !runningDomain || lastDate !== today) return history;
+  const day = history[today] ?? {};
+  const saved = day[runningDomain] ?? 0;
+  const live = totalSeconds(restore(saved, runningSince, nowMs, MAX_RECOVERABLE_GAP_MS), nowMs);
+  if (live === saved) return history;
+  return { ...history, [today]: { ...day, [runningDomain]: live } };
 }
 
 /** Days held in the history, for showing the user what they have. */

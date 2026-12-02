@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-02 03:07, at 2.10.11.
+Updated 2026-12-02 13:56, at 3.0.1.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -105,8 +105,11 @@ over its bar. The pills, the cooldown and the fades are not yet checked in Floor
 - The popup's session card is titled with the session's number and shows the time left with "Sessions refill in" beside
   it, the same row of dots, and "+1 banked" when the bank holds a whole
   session, ticking while it is open. The card fits the panel with no scroll:
-  the percent in its title is the share left, so there is no "left of" line. Only the row and that line tick: re-rendering the
+  the percent in its title is the share left, so there is no "left of" line. Only the text and fill tick: re-rendering the
   card each second would replace the End button under a click.
+- The background saves about once a minute, so the popup adds the time since the
+  last save (`liveHistory`) to keep step with the page's timer.
+  `npm run drive -- popup-time` checks it.
 
 ## Calls
 

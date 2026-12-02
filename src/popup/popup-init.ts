@@ -1,6 +1,6 @@
-import { extractDomain, dayResetMinutesOf } from '../shared/utils.js';
+import { extractDomain, dayResetMinutesOf, getLocalDateStr } from '../shared/utils.js';
 import { readStored } from '../shared/session-history.js';
-import { readTrackedTime } from '../shared/time-history.js';
+import { liveHistory, readTrackedTime } from '../shared/time-history.js';
 import { AppState } from './state.js';
 import { STORAGE } from '../shared/protocol.js';
 import { UIManager } from './ui-manager.js';
@@ -94,7 +94,7 @@ export const App = {
     AppState.dayResetMinutes = dayResetMinutesOf(settings.global);
 
     AppState.setCurrentDomain(currentDomain);
-    AppState.setTimeHistory(tracked.history);
+    AppState.setTimeHistory(liveHistory(tracked, getLocalDateStr(AppState.dayResetMinutes), Date.now()));
     AppState.sessionHistory = sessions.history;
 
     // After both stores are in AppState — the measurement reads them.

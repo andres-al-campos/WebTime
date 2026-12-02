@@ -20,7 +20,7 @@ await build({
   format: 'esm',
   outfile: outFile,
 });
-const { readTrackedTime, dayCount, TRACKED_TIME_VERSION } =
+const { readTrackedTime, liveHistory, dayCount, TRACKED_TIME_VERSION } =
   await import(pathToFileURL(outFile).href);
 
 const HISTORY = { '2026-01-01': { 'a.com': 120 } };
@@ -96,4 +96,44 @@ test('a malformed anchor reads as absent rather than as a number', () => {
 test('dayCount counts days', () => {
   assert.equal(dayCount({}), 0);
   assert.equal(dayCount({ '2026-01-01': {}, '2026-01-02': {} }), 2);
+});
+
+// --- liveHistory(): the history as of now, not as of the last save ---------
+
+const T = 1700000000000;
+const DAY = '2026-01-01';
+const running = (over = {}) => readTrackedTime({
+  lastDate: DAY, version: 1, runningSince: T, runningDomain: 'a.com',
+  timeHistory: { [DAY]: { 'a.com': 120, 'b.com': 30 } }, ...over,
+});
+
+test('a running clock adds the time since the save to its own site only', () => {
+  const live = liveHistory(running(), DAY, T + 45_900);
+  assert.deepEqual(live[DAY], { 'a.com': 165, 'b.com': 30 });
+});
+
+test('a site that started after the last save of it still counts', () => {
+  const live = liveHistory(running({ timeHistory: {} }), DAY, T + 5000);
+  assert.deepEqual(live[DAY], { 'a.com': 5 });
+});
+
+test('a stopped clock adds nothing', () => {
+  const read = running({ runningSince: null, runningDomain: null });
+  assert.deepEqual(liveHistory(read, DAY, T + 45_000), read.history);
+});
+
+test('an anchor too old to be a live clock adds nothing', () => {
+  const read = running();
+  assert.deepEqual(liveHistory(read, DAY, T + 60 * 60_000), read.history);
+});
+
+test('yesterday\'s anchor does not count toward today', () => {
+  const read = running();
+  assert.deepEqual(liveHistory(read, '2026-01-02', T + 5000), read.history);
+});
+
+test('liveHistory leaves the stored history alone', () => {
+  const read = running();
+  liveHistory(read, DAY, T + 45_000);
+  assert.equal(read.history[DAY]['a.com'], 120);
 });

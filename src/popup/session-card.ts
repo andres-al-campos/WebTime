@@ -16,6 +16,7 @@ import {
   budgetRules, canStart, readBudget,
   DEFAULT_SESSIONS_PER_DAY, bankOf, heldAt, type Budget, type BudgetRules,
 } from '../shared/session-budget.js';
+import { liveHistory, readTrackedTime, type TrackedTimeRead } from '../shared/time-history.js';
 
 declare const browser: typeof chrome;
 
@@ -25,6 +26,8 @@ declare const browser: typeof chrome;
 let liveDomain: string | null = null;
 let liveDayReset = 0;
 let storageListenerWired = false;
+// The last save seen. The card's clock counts on from it between saves.
+let tracked: TrackedTimeRead = readTrackedTime(undefined);
 
 /**
  * Make the session card REACTIVE: re-render whenever the background mutates
@@ -37,6 +40,9 @@ function ensureStorageListener(): void {
   storageListenerWired = true;
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    // Not a re-render: saves come every minute and at every clock start and
+    // stop, and the ticker reads this on its next pass.
+    if (STORAGE.TRACKED_TIME in changes) tracked = readTrackedTime(changes[STORAGE.TRACKED_TIME].newValue);
     if (!(STORAGE.SESSION_STATE in changes) && !(STORAGE.SETTINGS in changes)
       && !(STORAGE.SESSION_BUDGET in changes) && !(STORAGE.SESSION_EXTRA in changes)) return;
     if (liveDomain === null) return;
@@ -56,10 +62,8 @@ interface SessionState {
  * the card must derive elapsed from the same per-domain figure or sessionTime
  * is wildly inflated.
  */
-function domainDailySeconds(
-  timeHistory: Record<string, Record<string, number>>, date: string, domain: string
-): number {
-  return timeHistory[date]?.[domain] || 0;
+function domainDailySeconds(date: string, domain: string): number {
+  return liveHistory(tracked, date, Date.now())[date]?.[domain] || 0;
 }
 
 function el(tag: string, cls: string, text?: string): HTMLElement {
@@ -475,9 +479,9 @@ interface Held {
   extraSec: number;
 }
 
-// The "Sessions refill in" count runs while the popup is open, so the row and
-// its line tick on their own. Only their text and fill change: re-rendering the
-// whole card each second would replace the End button under a click.
+// The time left and the "Sessions refill in" count run while the popup is open,
+// so they tick on their own. Only text and fill change: re-rendering the whole
+// card each second would replace the End button under a click.
 let heldTicker: ReturnType<typeof setInterval> | null = null;
 
 /**
@@ -485,7 +489,7 @@ let heldTicker: ReturnType<typeof setInterval> | null = null;
  * them. With `running` the line is when the row refills; without, it also says
  * what the gate would offer right now.
  */
-function heldBlock(h: Held, running: boolean): HTMLElement[] {
+function heldBlock(h: Held, running: boolean, onTick: () => void = () => {}): HTMLElement[] {
   const dots = el('div', 'sc-dots');
   const count = Math.max(1, Math.min(10, Math.ceil(h.rules.sessionsPerDay)));
   for (let i = 0; i < count; i++) dots.append(el('span', 'sc-dot'));
@@ -513,7 +517,7 @@ function heldBlock(h: Held, running: boolean): HTMLElement[] {
     line.style.display = line.textContent ? '' : 'none';
   };
   update();
-  heldTicker = setInterval(update, 1000);
+  heldTicker = setInterval(() => { update(); onTick(); }, 1000);
   return [dots, line];
 }
 
@@ -534,21 +538,25 @@ function timeRow(time: HTMLElement, line: HTMLElement): HTMLElement {
 }
 
 /** Active session state. */
-function renderActive(host: HTMLElement, s: ActiveSession, dailyTotal: number, shortcut: string | null, h: Held): void {
-  const { sessionTime, sessionLimitSeconds } = displayFor(s, dailyTotal);
-  const remaining = Math.max(0, sessionLimitSeconds - sessionTime);
-  // Percent LEFT (not spent), so the number moves the same direction as the
-  // countdown timer on the page.
-  const pctLeft = sessionLimitSeconds > 0 ? Math.round((remaining / sessionLimitSeconds) * 100) : 0;
-  const leftColor = pctLeft < 15 ? 'var(--warn)' : 'var(--good)';
-
+function renderActive(host: HTMLElement, s: ActiveSession, dailyTotal: () => number, shortcut: string | null, h: Held): void {
   const card = cardShell();
-  const [dots, line] = heldBlock(h, true);
-
   const head = el('div', 'sc-head');
   const title = el('span', 'sc-title', `Session ${s.sessionNum}`);
-  const pctEl = el('span', 'sc-title-pct', ` · ${pctLeft}% left`);
-  pctEl.style.color = leftColor;
+  const pctEl = el('span', 'sc-title-pct');
+  const timeEl = el('div', 'sc-time');
+  const paintLeft = () => {
+    const { sessionTime, sessionLimitSeconds } = displayFor(s, dailyTotal());
+    const remaining = Math.max(0, sessionLimitSeconds - sessionTime);
+    // Percent LEFT (not spent), so the number moves the same direction as the
+    // countdown timer on the page.
+    const pctLeft = sessionLimitSeconds > 0 ? Math.round((remaining / sessionLimitSeconds) * 100) : 0;
+    pctEl.textContent = ` · ${pctLeft}% left`;
+    pctEl.style.color = pctLeft < 15 ? 'var(--warn)' : 'var(--good)';
+    timeEl.textContent = formatClock(remaining);
+  };
+  paintLeft();
+  const [dots, line] = heldBlock(h, true, paintLeft);
+
   title.append(pctEl);
   head.append(title);
 
@@ -558,7 +566,7 @@ function renderActive(host: HTMLElement, s: ActiveSession, dailyTotal: number, s
 
   card.append(
     head,
-    timeRow(el('div', 'sc-time', formatClock(remaining)), line),
+    timeRow(timeEl, line),
     dots,
     btn,
   );
@@ -591,6 +599,7 @@ export async function renderSessionCard(domain: string | null, dayResetMinutes: 
   if (!domain) { host.replaceChildren(); return; }
 
   const data = await browser.storage.local.get([STORAGE.SESSION_STATE, STORAGE.SETTINGS, STORAGE.TRACKED_TIME, STORAGE.SESSION_BUDGET, STORAGE.SESSION_EXTRA]);
+  tracked = readTrackedTime(data[STORAGE.TRACKED_TIME]);
   const settings = data[STORAGE.SETTINGS] || { global: {}, domains: {} };
   const domainSettings = settings.domains?.[domain] || {};
 
@@ -610,9 +619,8 @@ export async function renderSessionCard(domain: string | null, dayResetMinutes: 
   // State from another day doesn't drive the card: rules are on, so it's Idle.
   const session = state && state.date === today ? state.sessions?.[domain] : undefined;
   if (session) {
-    const timeHistory = data[STORAGE.TRACKED_TIME]?.timeHistory || {};
-    const dailyTotal = domainDailySeconds(timeHistory, today, domain);
-    const { remaining } = displayFor(session, dailyTotal);
+    const dailyTotal = () => domainDailySeconds(today, domain);
+    const { remaining } = displayFor(session, dailyTotal());
     // Running only while time remains; otherwise the background has moved on.
     if (remaining > 0) {
       const sc = settings.global?.endSessionShortcut;

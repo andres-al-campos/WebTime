@@ -483,6 +483,18 @@ test('the save early-return does not strand the re-entry flag', () => {
     'the early return must clear isSaving, or saving deadlocks forever');
 });
 
+test('a save during another save keeps its time and is written after', () => {
+  // A domain switch saves and then moves trackedTabDomain in the same turn, so a
+  // save that returned early without recording lost that site's time for good.
+  const save = /async function saveTimeData[\s\S]*?\n\}/.exec(src)[0];
+  const inFlight = /if \(isSaving\) \{[^}]*saveAgain = true;[^}]*return;/.exec(save);
+  assert.ok(inFlight, 'a save that finds one in flight must ask for another');
+  assert.ok(save.indexOf('recordTime()') !== -1 && save.indexOf('recordTime()') < inFlight.index,
+    'saveTimeData must call recordTime() before it can return for a save in flight');
+  assert.match(save, /finally \{[\s\S]*if \(saveAgain\)[\s\S]*saveTimeData\(\)/,
+    'the save in flight must run the one that was asked for');
+});
+
 test('the popup reads both stores through the guarded readers', () => {
   // A popup that reads ?.timeHistory directly would draw a newer build's data
   // with this build's assumptions, and export empty stand-ins as a backup.

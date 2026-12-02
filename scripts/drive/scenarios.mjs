@@ -844,6 +844,58 @@ function exportData(opts) {
   });
 }
 
+/** The popup's time left keeps step with the page's timer. */
+async function popupTime(opts) {
+  const run = await startRun({ ...opts, storage: rules({ sessionLimitEnabled: true, sessionLimit: 5 }) });
+  try {
+    const page = await openPage(run);
+    await stay(page, 4);
+    // The popup is a tab here, so opening it stops the clock; going back to the
+    // page starts it again with the popup still open behind.
+    const popup = await openPopup(run);
+    await page.bringToFront();
+    await popup.waitForTimeout(1000);
+    const reading = async () => {
+      const [timer, text] = await Promise.all([readTimer(page), popup.locator('#session-card .sc-time').textContent({ timeout: 2000 }).catch(() => null)]);
+      return { page: clockSeconds(timer.text), popup: clockSeconds(text) };
+    };
+    const apart = (r) => r.page === null || r.popup === null || Math.abs(r.page - r.popup) > 2;
+
+    await stay(page, 12);
+    const open = await reading();
+    console.log(`  popup open for 12s: page ${open.page}s left, popup ${open.popup}s`);
+    await popup.reload();
+    await popup.waitForTimeout(800);
+    const fresh = await reading();
+    console.log(`  popup just opened: page ${fresh.page}s left, popup ${fresh.popup}s`);
+    if (apart(fresh)) {
+      return fail(`A popup opened mid-session showed ${fresh.popup}s left while the page's timer showed ${fresh.page}s.`,
+        'the background saves once a minute, so the popup must add the time since the save: check liveHistory (time-history.ts) and that clockStart saves its anchor (background.ts).');
+    }
+    if (apart(open)) {
+      return fail(`A popup left open showed ${open.popup}s left while the page's timer showed ${open.page}s.`,
+        'its ticker should repaint the time left each second: check renderActive in popup/session-card.ts.');
+    }
+    // Leaving the page stops its clock, and the popup has to stop with it.
+    await popup.bringToFront();
+    await popup.waitForTimeout(1500);
+    const stopped = clockSeconds(await popup.locator('#session-card .sc-time').textContent());
+    await popup.waitForTimeout(3000);
+    const later = clockSeconds(await popup.locator('#session-card .sc-time').textContent());
+    console.log(`  clock stopped: popup ${stopped}s, 3s later ${later}s`);
+    if (stopped !== later) {
+      return fail(`The popup kept counting (${stopped}s to ${later}s) after the page's clock stopped.`,
+        'a stop saves with no anchor: check that the storage listener in popup/session-card.ts reads TRACKED_TIME.');
+    }
+    if (popup.errors.length) {
+      return fail(`The popup threw: ${popup.errors.join(' | ')}`, 'the first error is usually the cause.');
+    }
+    return pass(`popup ${fresh.popup}s and page ${fresh.page}s at open, ${open.popup}s and ${open.page}s while open, held at ${later}s once stopped`);
+  } finally {
+    await run.close();
+  }
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -854,6 +906,7 @@ export const scenarios = {
   'end-early': { run: endEarly, about: 'End session early via Ctrl+E (~40s)' },
   'average-popup': { run: averagePopup, about: '7-day average popup pauses the clock (~1 min)' },
   'session-rules': { run: sessionRules, about: 'Session rules toggle in the popup reaches the page (~10s)' },
+  'popup-time': { run: popupTime, about: 'The popup\'s time left keeps step with the page timer (~40s)' },
   'old-settings': { run: oldSettings, about: 'A site stored by 2.8.2 gets the default counts (~5s)' },
   'wind-down': { run: windDown, about: 'Wind-down dims the page as a session ends (~45s)' },
   overview: { run: overview, about: 'All-sites overview lists stored sites; switching back keeps the site chart (~6s)' },
