@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-11-29 17:47, at 2.10.0.
+Updated 2026-12-02 02:25, at 2.10.0.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -8,8 +8,8 @@ row of them, and each one is started by hand at a gate.
 ## Sub-features
 
 - With rules on and no session running, every tab of the site is blurred
-  behind the gate: "Session Ended", however you got there, a row of dots on a
-  blue pill (one per session a day, solid blue for each one left, a 2px blue
+  behind the gate: "Session Ended", however you got there, a row of dots
+  (one per session a day, solid blue for each one left, a 2px blue
   ring for each used) over "2/3 sessions left", and a "Start Session" button.
   The bank isn't shown while the row has any left. Once the row is used up, the
   bank's slots take its place on a purple pill, over "2/3 banked sessions
@@ -19,12 +19,12 @@ row of them, and each one is started by hand at a gate.
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
 - OK starts a countdown inside the Cancel button (10 seconds unless changed
-  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the pill, below its line and under the button are half the pill's height. Cancel during it goes back to the gate and uses nothing.
+  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the gate and uses nothing.
   At zero the session starts, the page unblurs and paused media plays again
   in the tab you're on; the site's other tabs unblur and stay paused.
 - After a session the gate is on a cooldown: the Start button reads "Next session
   in 4:12", greyed, and a bar along the bottom runs out with it; at zero it
-  turns back into Start Session. The first cooldown is 5 minutes unless changed in
+  turns back into Start Session. The base cooldown is 5 minutes unless changed in
   [session rules](session-rules.md), and session n's is that times √n (5, 7, 9,
   10, 11). A session ended early takes the cooldown in proportion to what it used.
   The day reset ends any cooldown.
@@ -143,7 +143,9 @@ over its bar. The pills, the cooldown and the fades are not yet checked in Floor
   growth (5, 10, 15…) adds up to over an hour at six sessions; √n keeps growing
   more gently. An early end takes a share of the cooldown, since a full one after
   stopping early reads as a penalty. Applies *It doesn't scold*.
-- 2026-11-24 17:38, 2.10.0. **Each set of dots sits on a pill; the bank's is purple.** Orange was tried
+- 2026-12-02 02:25, 2.10.0. **Only the banked dots sit on a pill, and it's purple.** The day's row had a
+  blue one until just before 2.10's release, which the owner took off: "the normal sessions
+  shouldn't have the pill on them, just the banked sessions". Orange was tried
   for the bank, as a ring and as a fill, and read as "way too much". Purple
   is close to the blue, so the pill also carries the line's "banked". Red-green
   colour blindness can merge the two; the line and the set's size still tell

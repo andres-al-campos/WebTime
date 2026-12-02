@@ -755,12 +755,12 @@ let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
 const GATE_BLUE = '#4571e7';
-// The dots are the row pill's border blue, a step darker than the button. Each
-// set sits on its own pill; the bank's purple says these are the saved ones.
-// The fill is see-through so the pill lifts the card rather than sinking into it.
+// The dots are a step darker than the button. Only the bank sits on a pill: its
+// purple says these are the saved ones, and the day's row is plain. The fill is
+// see-through so the pill lifts the card rather than sinking into it.
 const GATE_DOT_BLUE = 'oklch(50% 0.17 265)';
 const GATE_PILL = {
-  row: { border: GATE_DOT_BLUE, fill: 'oklch(60% 0.12 265 / 0.21)' },
+  row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
 };
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
@@ -1052,7 +1052,7 @@ function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: 
 }
 
 /**
- * One dot per slot on its pill, the day's row or the bank; `held` of them
+ * One dot per slot, the day's row or the bank on its pill; `held` of them
  * filled. A fractional `held` (the bank) fills the next dot that far.
  * `adding`, past `held`, is drawn at half strength: saved only once confirmed.
  */
