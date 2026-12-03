@@ -30,8 +30,9 @@ test('extension/images holds only what the manifest loads', () => {
 
 test('the screenshots are still on disk, just not in the extension', () => {
   // Moving them must not mean losing them; the store listing needs these.
-  for (const f of ['GeneralView-1280x800.png', 'SingleDomainView-1280x800.png']) {
-    assert.ok(existsSync(`store-assets/${f}`), `store-assets/${f} must exist`);
+  for (const store of ['chrome', 'firefox']) {
+    const pictures = readdirSync(`store-assets/${store}`).filter((f) => f.endsWith('.png'));
+    assert.ok(pictures.length > 0, `store-assets/${store} must hold that store's pictures`);
   }
 });
 
@@ -63,11 +64,12 @@ test('every local link and image in the README resolves', () => {
   assert.deepEqual(broken, [], `README points at files that do not exist: ${broken}`);
 });
 
-test('the README screenshots are committed, not just on disk', () => {
+test('the README images are committed, not just on disk', () => {
   // GitHub renders from the repo, so an untracked image is a broken image
   // there while looking fine locally.
-  const tracked = execFileSync('git', ['ls-files', 'store-assets'], { encoding: 'utf8' });
-  for (const f of ['GeneralView.png', 'SingleDomainView.png']) {
-    assert.ok(tracked.includes(f), `store-assets/${f} must be tracked by git`);
-  }
+  const images = [...readFileSync('README.md', 'utf8').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)]
+    .map((m) => m[1]).filter((t) => !/^https?:/.test(t));
+  assert.ok(images.length > 0, 'the README should show at least its demo');
+  const tracked = execFileSync('git', ['ls-files', '--', ...images], { encoding: 'utf8' }).split('\n');
+  for (const f of images) assert.ok(tracked.includes(f), `${f} must be tracked by git`);
 });
