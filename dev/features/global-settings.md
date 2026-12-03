@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-02 18:00, at 3.0.1.
+Updated 2026-12-02 18:09, at 3.0.1.
 
 Settings that apply to every site.
 
@@ -35,7 +35,7 @@ row each.
 ## How to get to it
 
 Popup → gear icon (top right). The sheet slides over the right half; the gear
-closes it again.
+turns and lights blue while it is open, and closes it again. Clicking the chart leaves it open.
 
 ## Driving it
 

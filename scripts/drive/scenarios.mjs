@@ -781,6 +781,29 @@ function pastDay(opts) {
 /** Global settings: the panel fits, each change saves itself, and a day reset being stepped waits for its last click. */
 function globalSettings(opts) {
   return withPopup(opts, async (popup, run) => {
+    // The gear lights while the sheet is open, fading there and back. The mouse
+    // stays on it, as it does after a real click.
+    const toggleGear = () => popup.evaluate(() => new Promise((done) => {
+      const gear = document.getElementById('settings-toggle-btn');
+      const seen = [getComputedStyle(gear).color];
+      gear.click();
+      const end = performance.now() + 600;
+      const frame = () => {
+        const c = getComputedStyle(gear).color;
+        if (c !== seen.at(-1)) seen.push(c);
+        if (performance.now() < end) requestAnimationFrame(frame); else done(seen);
+      };
+      frame();
+    }));
+    await popup.hover('#settings-toggle-btn');
+    await popup.waitForTimeout(400);
+    const lit = await toggleGear();
+    const unlit = await toggleGear();
+    console.log(`  gear: ${lit[0]} to ${lit.at(-1)} in ${lit.length - 1} steps, back in ${unlit.length - 1}`);
+    if (lit.at(-1) !== 'rgb(79, 134, 247)' || unlit.at(-1) !== lit[0] || lit.length < 4 || unlit.length < 4) {
+      return fail(`The gear went ${lit[0]} to ${lit.at(-1)} (${lit.length - 1} steps) on opening and to ${unlit.at(-1)} (${unlit.length - 1} steps) on closing.`,
+        'it should fade to --accent while settings are open and back when they close, hovered or not: check #settings-toggle-btn.is-open in popup.css.');
+    }
     await popup.click('#settings-toggle-btn');
     await popup.waitForTimeout(400);
     await popup.click('#chart-scaling-stepper .sc-stepper-btn:has-text("▼")');

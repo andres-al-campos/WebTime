@@ -167,13 +167,16 @@ body {
 
 /* The topbar gear gets the same outline as the nav button so it reads as a real
    control. Same button opens AND closes the panel: it rotates on open and back
-   on close, which (with the panel slide-in) signals it's a reversible toggle. */
+   on close, and is lit while open, which (with the panel slide-in) signals it's
+   a reversible toggle. The colour takes as long as the turn and the slide. */
 #settings-toggle-btn {
   border: 1px solid var(--line-strong);
   background: var(--bg-input);
   color: var(--text);
+  transition: background 0.15s, color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 #settings-toggle-btn:hover { background: var(--bg-hover); color: var(--text); }
+#settings-toggle-btn.is-open { color: var(--accent); border-color: var(--accent); }
 
 /* Inline SVG gear — crisp at any size and flex-centered (fixes the old ⚙ glyph
    sitting below center). Rotates a notch when settings open, reverses on close. */
@@ -181,7 +184,6 @@ body {
   display: block;
   transition: transform 0.32s var(--ease);
 }
-.gear-btn.is-open { color: var(--text); }
 .gear-btn.is-open .gear-icon { transform: rotate(90deg); }
 
 @media (prefers-reduced-motion: reduce) {
