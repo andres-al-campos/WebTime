@@ -20,7 +20,7 @@ import { renderSessionCard, renderSessionSettingsCard, stepper } from './session
 import { renderPastDayCards, backToTodayButton } from './past-day-cards.js';
 import { sessionsFor } from '../shared/session-history.js';
 import { DEFAULT_NUDGES_PER_SESSION } from '../shared/session-model.js';
-import type { ChartInstance } from '../types.js';
+import type { ChartInstance, WebTimeSettings } from '../types.js';
 
 declare const browser: typeof chrome;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,6 +43,8 @@ interface ExtendedChart {
  *  path that string-matched it turned a label into a serialization boundary. */
 const SHORTCUT_DISABLED_LABEL = 'Disabled';
 
+const CAPTURING_LABEL = 'Press a key combo…';
+
 function setupShortcutCapture(input: HTMLInputElement): void {
   if (input.dataset.captureSetup === 'true') return;
   input.dataset.captureSetup = 'true';
@@ -62,7 +64,7 @@ function setupShortcutCapture(input: HTMLInputElement): void {
   input.addEventListener('focus', () => {
     capturing = true;
     priorValue = input.value;
-    input.value = 'Press a key combo…';
+    input.value = CAPTURING_LABEL;
   });
 
   input.addEventListener('blur', () => {
@@ -70,7 +72,7 @@ function setupShortcutCapture(input: HTMLInputElement): void {
       // Aborted without pressing anything — restore previous
       capturing = false;
       // Blurred without pressing anything: restore exactly what was there.
-      if (input.value === 'Press a key combo…') {
+      if (input.value === CAPTURING_LABEL) {
         input.value = priorValue;
       }
     }
@@ -99,6 +101,7 @@ function setupShortcutCapture(input: HTMLInputElement): void {
     input.value = parts.join('+');
     delete input.dataset.disabled;
     stopCapture();
+    void saveSettings();
   });
 }
 
@@ -115,6 +118,7 @@ export function openSettings(): void {
 export function closeSettings(): void {
   const overlay = document.getElementById('settings-overlay');
   if (overlay) overlay.classList.remove('open');
+  flushDayReset();
   document.getElementById('settings-toggle-btn')?.classList.remove('is-open');
   document.getElementById('settings-toggle-btn')?.setAttribute('aria-expanded', 'false');
 }
@@ -351,6 +355,7 @@ function mountSettingsStepper(
   label: string,
   unit: string,
   opts: { value: number; min: number; max: number; step: number } & Partial<Parameters<typeof stepper>[0]>,
+  onChange: (v: number) => void = (v) => { input!.value = String(v); void saveSettings(); },
 ): void {
   const mount = document.getElementById(mountId);
   if (!mount || !input) return;
@@ -358,7 +363,7 @@ function mountSettingsStepper(
   if (existing) { existing.setValue(opts.value); return; }
   const s = stepper({
     ...opts, label, unit,
-    onChange: v => { input.value = String(v); },
+    onChange,
   });
   mount.replaceChildren(s.el);
   settingsSteppers[mountId] = s;
@@ -377,7 +382,7 @@ export async function loadSettings(): Promise<void> {
     mountSettingsStepper('day-reset-stepper', dayResetEl, 'Day resets at', '', {
       value: dayResetVal, min: 0, max: 1439, step: 5, quantum: 1, cycle: true,
       format: formatTimeOfDay, parse: parseTimeOfDay,
-    });
+    }, stageDayReset);
 
     const inactivityEl = document.getElementById('inactivity-timeout') as HTMLInputElement | null;
     const chartScalingEl = document.getElementById('chart-scaling') as HTMLInputElement | null;
@@ -412,6 +417,8 @@ export async function loadSettings(): Promise<void> {
     if (startQuestionEl) {
       startQuestionEl.placeholder = DEFAULT_START_QUESTION;
       startQuestionEl.value = global.startQuestion ?? '';
+      // Each keystroke: closing the popup doesn't fire a change event.
+      startQuestionEl.oninput = () => void saveSettings();
     }
 
     // End-session shortcut: undefined = default Ctrl+E, null = disabled, string = custom
@@ -440,8 +447,10 @@ export async function loadSettings(): Promise<void> {
         if (!field) return;
         field.value = SHORTCUT_DISABLED_LABEL;
         field.dataset.disabled = 'true';
+        void saveSettings();
       });
     }
+    lastSettings = settings;
     // Per-site session limits moved to the in-panel "Session rules" card
     // (session-card.ts). The settings overlay is now global-only.
 
@@ -450,61 +459,129 @@ export async function loadSettings(): Promise<void> {
   }
 }
 
+// The settings as last read or written, for a save that can't wait for a read.
+let lastSettings: WebTimeSettings = { global: {}, domains: {} };
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[STORAGE.SETTINGS]?.newValue) lastSettings = changes[STORAGE.SETTINGS].newValue;
+});
+
+// A day reset that moves today ends the day, so the arrows stepping past the
+// current time must not each be saved: it waits for the last click.
+const DAY_RESET_SETTLE_MS = 1000;
+let stagedDayReset: { minutes: number; timer: ReturnType<typeof setTimeout> } | null = null;
+
+function dayResetInput(): HTMLInputElement | null {
+  return document.getElementById('day-reset-minutes') as HTMLInputElement | null;
+}
+
+function stageDayReset(minutes: number): void {
+  if (stagedDayReset) clearTimeout(stagedDayReset.timer);
+  stagedDayReset = null;
+  const input = dayResetInput();
+  if (!input) return;
+  if (getLocalDateStr(minutes) === getLocalDateStr(dayResetMinutesOf(lastSettings.global))) {
+    input.value = String(minutes);
+    void saveSettings();
+  } else {
+    stagedDayReset = { minutes, timer: setTimeout(flushDayReset, DAY_RESET_SETTLE_MS) };
+  }
+}
+
+/** Save a day reset that is still waiting. */
+function flushDayReset(): void {
+  if (!stagedDayReset) return;
+  clearTimeout(stagedDayReset.timer);
+  const input = dayResetInput();
+  if (input) input.value = String(stagedDayReset.minutes);
+  stagedDayReset = null;
+  void saveSettings();
+}
+
+// Closing the popup ends this page, so nothing after an await would run.
+window.addEventListener('pagehide', () => {
+  if (!stagedDayReset) return;
+  const input = dayResetInput();
+  if (input) input.value = String(stagedDayReset.minutes);
+  stagedDayReset = null;
+  void writeSettings(lastSettings);
+  browser.runtime.sendMessage({ type: MSG.SETTINGS_UPDATED });
+});
+
+let redrawTimer: ReturnType<typeof setTimeout> | undefined;
+/** Redraw the chart once its scale settles: each redraw replays the bars growing in. */
+function redrawSoon(): void {
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(() => {
+    if (AppState.currentView === ViewState.GENERAL) renderGeneralView();
+    else renderDetailView(AppState.selectedDomain);
+  }, 300);
+}
+
+/** Save every global setting as the sheet shows it. Called on each change. */
 export async function saveSettings(): Promise<void> {
   try {
     const data = await browser.storage.local.get(STORAGE.SETTINGS);
-    const settings = data[STORAGE.SETTINGS] || { global: {}, domains: {} };
-
-    const dayResetEl = document.getElementById('day-reset-minutes') as HTMLInputElement | null;
-    const dayResetMinutes = Math.max(0, Math.min(1439, parseInt(dayResetEl?.value || '0', 10) || 0));
-    const inactivityTimeoutEl = document.getElementById('inactivity-timeout') as HTMLInputElement | null;
-    const chartScalingEl = document.getElementById('chart-scaling') as HTMLInputElement | null;
-    const countdownEl = document.getElementById('start-countdown') as HTMLInputElement | null;
-    const startQuestionEl = document.getElementById('start-question') as HTMLInputElement | null;
-    const nudgesEl = document.getElementById('nudges-per-session') as HTMLInputElement | null;
-
-    const scalingPower = parseFloat(chartScalingEl?.value || '1.0') || 1.0;
-
-    const endSessionShortcutEl = document.getElementById('end-session-shortcut') as HTMLInputElement | null;
-    let endSessionShortcut: string | null | undefined;
-    if (endSessionShortcutEl?.dataset.disabled === 'true') {
-      endSessionShortcut = null;
-    } else if (endSessionShortcutEl?.value) {
-      endSessionShortcut = endSessionShortcutEl.value;
-    } else {
-      endSessionShortcut = undefined; // use default
-    }
-
-    const clampedScaling = Math.max(0.3, Math.min(1.0, scalingPower));
-    settings.global = {
-      dayResetTime: Math.floor(dayResetMinutes / 60),
-      dayResetMinute: dayResetMinutes % 60,
-      inactivityTimeoutS: parseInt(inactivityTimeoutEl?.value || '30') || 30,
-      scalingPower: clampedScaling,
-      endSessionShortcut,
-      // 0 is a real choice (start at once), so it isn't replaced by the default.
-      startCountdownS: Math.max(0, parseInt(countdownEl?.value ?? String(DEFAULT_START_COUNTDOWN_S), 10) || 0),
-      startQuestion: startQuestionEl?.value.trim() ?? '',
-      // 0 is a real choice (no nudges), so no `|| 1` here.
-      nudgesPerSession: Math.max(0, Math.min(10, parseInt(nudgesEl?.value ?? '1', 10) || 0)),
-    };
-    // Apply the new scale to the live chart config so the currently open chart
-    // reflects it immediately — otherwise it only took effect on the NEXT popup
-    // open (popup-init sets CONFIG.scalingPower on load), making the setting look
-    // like it did nothing. The caller re-renders the active view after saving.
-    CONFIG.scalingPower = clampedScaling;
-    // Per-site limits are persisted by the in-panel "Session rules" card
-    // (session-card.ts) on each change, so saveSettings only writes globals
-    // and preserves whatever domains map already exists.
-    if (!settings.domains) settings.domains = {};
-
-    await browser.storage.local.set({ webTimeSettings: settings });
+    await writeSettings(data[STORAGE.SETTINGS] || { global: {}, domains: {} });
     browser.runtime.sendMessage({ type: MSG.SETTINGS_UPDATED });
-    // No success flash — the panel closing (see the save handler) is the
-    // confirmation that the save went through.
   } catch (error) {
     console.error('Error saving settings:', error);
   }
+}
+
+/** Put the sheet's values over `stored` and write it, with nothing awaited before the write. */
+function writeSettings(stored: WebTimeSettings): Promise<void> {
+  const settings: WebTimeSettings = { ...stored };
+
+  const dayResetEl = document.getElementById('day-reset-minutes') as HTMLInputElement | null;
+  const dayResetMinutes = Math.max(0, Math.min(1439, parseInt(dayResetEl?.value || '0', 10) || 0));
+  const inactivityTimeoutEl = document.getElementById('inactivity-timeout') as HTMLInputElement | null;
+  const chartScalingEl = document.getElementById('chart-scaling') as HTMLInputElement | null;
+  const countdownEl = document.getElementById('start-countdown') as HTMLInputElement | null;
+  const startQuestionEl = document.getElementById('start-question') as HTMLInputElement | null;
+  const nudgesEl = document.getElementById('nudges-per-session') as HTMLInputElement | null;
+
+  const scalingPower = parseFloat(chartScalingEl?.value || '1.0') || 1.0;
+
+  const endSessionShortcutEl = document.getElementById('end-session-shortcut') as HTMLInputElement | null;
+  let endSessionShortcut: string | null | undefined;
+  if (endSessionShortcutEl?.dataset.disabled === 'true') {
+    endSessionShortcut = null;
+  } else if (endSessionShortcutEl?.value === CAPTURING_LABEL) {
+    endSessionShortcut = stored.global?.endSessionShortcut; // still being pressed
+  } else if (endSessionShortcutEl?.value) {
+    endSessionShortcut = endSessionShortcutEl.value;
+  } else {
+    endSessionShortcut = undefined; // use default
+  }
+
+  const clampedScaling = Math.max(0.3, Math.min(1.0, scalingPower));
+  settings.global = {
+    dayResetTime: Math.floor(dayResetMinutes / 60),
+    dayResetMinute: dayResetMinutes % 60,
+    inactivityTimeoutS: parseInt(inactivityTimeoutEl?.value || '30') || 30,
+    scalingPower: clampedScaling,
+    endSessionShortcut,
+    // 0 is a real choice (start at once), so it isn't replaced by the default.
+    startCountdownS: Math.max(0, parseInt(countdownEl?.value ?? String(DEFAULT_START_COUNTDOWN_S), 10) || 0),
+    startQuestion: startQuestionEl?.value.trim() ?? '',
+    // 0 is a real choice (no nudges), so no `|| 1` here.
+    nudgesPerSession: Math.max(0, Math.min(10, parseInt(nudgesEl?.value ?? '1', 10) || 0)),
+  };
+  // Apply the new scale to the live chart config so the currently open chart
+  // reflects it — otherwise it only took effect on the NEXT popup open
+  // (popup-init sets CONFIG.scalingPower on load), making the setting look
+  // like it did nothing.
+  if (CONFIG.scalingPower !== clampedScaling) {
+    CONFIG.scalingPower = clampedScaling;
+    redrawSoon();
+  }
+  // Per-site limits are persisted by the in-panel "Session rules" card
+  // (session-card.ts) on each change, so saveSettings only writes globals
+  // and preserves whatever domains map already exists.
+  if (!settings.domains) settings.domains = {};
+
+  lastSettings = settings;
+  return browser.storage.local.set({ [STORAGE.SETTINGS]: settings });
 }
 
 export function renderGeneralView(): void {

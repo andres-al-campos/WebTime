@@ -31,7 +31,6 @@ export const App = {
     // Merged topbar: one nav button toggles between the two carousel pages.
     const navToggleBtn = document.getElementById('nav-toggle-btn');
     const settingsToggleBtn = document.getElementById('settings-toggle-btn');
-    const saveSettingsBtn = document.getElementById('save-settings-btn');
 
     if (navToggleBtn) {
       navToggleBtn.addEventListener('click', () => {
@@ -46,19 +45,6 @@ export const App = {
     // One button toggles the right-half settings overlay; the gear rotates while it is open.
     if (settingsToggleBtn) {
       settingsToggleBtn.addEventListener('click', () => UIManager.toggleSettings());
-    }
-
-    if (saveSettingsBtn) {
-      saveSettingsBtn.addEventListener('click', async () => {
-        await UIManager.saveSettings();
-        UIManager.closeSettings();
-        // Re-render so chart-affecting settings (e.g. scale) show immediately.
-        if (AppState.currentView === ViewState.GENERAL) {
-          UIManager.renderGeneralView();
-        } else {
-          UIManager.renderDetailView(AppState.selectedDomain);
-        }
-      });
     }
   },
 

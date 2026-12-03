@@ -432,14 +432,6 @@ body {
 .time-inputs input { width: 64px; }
 .time-inputs span { font: 400 11px 'IBM Plex Sans'; color: var(--text-faint); }
 
-.settings-footer { padding-top: 14px; flex: none; }
-.save-btn {
-  width: 100%; height: var(--control-h); border: none; border-radius: var(--radius-control);
-  background: var(--accent); color: #fff; font: 600 12.5px 'IBM Plex Sans'; cursor: pointer;
-  transition: background 0.15s;
-}
-.save-btn:hover { background: #5e90f8; }
-
 /* ===========================================================================
    SESSION CARD (.sc-*) — rendered by session-card.ts into #session-card
    =========================================================================== */

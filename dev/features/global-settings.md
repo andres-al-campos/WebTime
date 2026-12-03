@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-02 16:52, at 3.0.1.
+Updated 2026-12-02 18:00, at 3.0.1.
 
 Settings that apply to every site.
 
@@ -28,7 +28,9 @@ row each.
 - End session shortcut: click the field and press a combo; × disables it.
   Default Ctrl+E.
 - "Your data" row: see [your-data.md](your-data.md).
-- Save applies and closes the sheet; the chart redraws with the new scale.
+- There is no Save button: each change saves itself, like the session rules, so
+  closing the popup loses nothing. The chart redraws once its scale settles. Every
+  setting fits with no scroll bar.
 
 ## How to get to it
 
@@ -39,13 +41,14 @@ closes it again.
 
 Preconditions: `./build.sh`.
 
-1. Open the popup, click the gear, change Inactivity, Save.
+1. Open the popup, click the gear, change Inactivity.
 2. Expected: `webTimeSettings.global.inactivityTimeoutS` in storage holds the
    new value.
 
 `npm run drive -- global-settings` (~5s): steps Chart scale and Start
-countdown down, types a start question, saves, and checks storage holds them and
-the untouched Inactivity value. `npm run drive -- daily-row` checks the gate asks
+countdown down, types a start question, and checks storage holds them and
+the untouched Inactivity value, that the panel doesn't scroll, and that closing
+the popup right after a change keeps it. `npm run drive -- daily-row` checks the gate asks
 the question that was set.
 
 Last driven: 2026-12-02, Chrome headless. Saved `scalingPower: 0.95`,
@@ -55,8 +58,10 @@ drives a gate with the countdown at 0.
 
 ## Gotchas
 
-- Nothing saves until Save; closing with the gear discards changes. Per-site
-  session rules, by contrast, save on every click.
+- A day reset that would move "today" waits a second after the last click, or for
+  the sheet or popup to close: each click saved, stepping past the current time
+  would end the day. Closing a real toolbar popup inside that second is untested;
+  the drive closes the popup's page.
 - Changing the reset time can move "today" immediately.
 - Stored as `dayResetTime` (the hour) plus `dayResetMinute`, so settings saved
   when it was an hour alone read the same.

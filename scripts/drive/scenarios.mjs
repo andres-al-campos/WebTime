@@ -778,7 +778,7 @@ function pastDay(opts) {
   });
 }
 
-/** Global settings: step Chart scale down, Save, and find it in storage. */
+/** Global settings: the panel fits, each change saves itself, and a day reset being stepped waits for its last click. */
 function globalSettings(opts) {
   return withPopup(opts, async (popup, run) => {
     await popup.click('#settings-toggle-btn');
@@ -787,10 +787,23 @@ function globalSettings(opts) {
     await popup.click('#start-countdown-stepper .sc-stepper-btn:has-text("▼")');
     await popup.click('#day-reset-stepper .sc-stepper-btn:has-text("▼")');
     await popup.fill('#start-question', '  Worth it?  ');
-    await popup.click('#save-settings-btn');
-    await popup.waitForTimeout(500);
-    const saved = (await run.storage('webTimeSettings'))?.global;
+    await popup.waitForTimeout(300);
+    const stored = async () => (await run.storage('webTimeSettings'))?.global;
+    // 00:00 to 23:55 moves today to yesterday, so it waits for a second click.
+    const early = await stored();
+    const [room, needs] = await popup.locator('.settings-body').evaluate((b) => [b.clientHeight, b.scrollHeight]);
+    await popup.waitForTimeout(1200);
+    const saved = await stored();
+    console.log(`  panel: ${needs}px of settings in ${room}px; day reset 0.3s after the click ${early?.dayResetTime ?? 0}:${early?.dayResetMinute ?? 0}`);
     console.log(`  saved global settings: ${JSON.stringify(saved)}`);
+    if (needs > room) {
+      return fail(`The settings need ${needs}px and the panel has ${room}px, so it scrolls.`,
+        'every setting should fit with no scroll bar: check .settings-body and .field in popup.css.');
+    }
+    if ((early?.dayResetTime ?? 0) !== 0) {
+      return fail(`A day reset that moves today was saved at once (${early.dayResetTime}:${early.dayResetMinute}), so stepping past the current time would end the day.`,
+        'it should wait for the last click: check stageDayReset in popup/ui-manager.ts.');
+    }
     if (!(saved?.scalingPower < 1)) {
       return fail(`Stepped Chart scale down from 1.0 and saved; storage holds ${saved?.scalingPower}.`,
         'check the stepper mirrors into #chart-scaling (mountSettingsStepper) and saveSettings in popup/ui-manager.ts.');
@@ -810,6 +823,17 @@ function globalSettings(opts) {
     if (saved.startQuestion !== 'Worth it?') {
       return fail(`Typed a start question and saved; storage holds "${saved.startQuestion}".`,
         'saveSettings rewrites every global from the form: check it writes #start-question (popup/ui-manager.ts).');
+    }
+    // Closing the popup inside that second still saves what it showed.
+    await popup.click('#day-reset-stepper .sc-stepper-btn:has-text("▲")');
+    await popup.click('#nudges-stepper .sc-stepper-btn:has-text("▲")');
+    await popup.close();
+    await new Promise((r) => setTimeout(r, 800));
+    const closed = await stored();
+    console.log(`  closed right after two clicks: day reset ${closed.dayResetTime}:${closed.dayResetMinute}, nudges ${closed.nudgesPerSession}`);
+    if (closed.dayResetTime !== 0 || closed.dayResetMinute !== 0 || closed.nudgesPerSession !== 2) {
+      return fail('Closing the popup right after a change lost it.',
+        'check the pagehide handler and flushDayReset in popup/ui-manager.ts.');
     }
     return pass(`Chart scale saved as ${saved.scalingPower}, start countdown as 2s, start question kept, day reset wrapped to 23:55; untouched settings kept`);
   });

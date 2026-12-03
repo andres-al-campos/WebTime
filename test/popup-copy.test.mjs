@@ -112,19 +112,19 @@ test('aborting a shortcut capture restores what was there, not the default', () 
   // which reads the dataset flag, not the text — still stored null. Two deciders
   // for one state, disagreeing. It also forgot custom shortcuts on a stray focus.
   assert.match(uiMgr, /let priorValue = input\.value;/, 'capture must remember the prior value');
-  assert.match(uiMgr, /priorValue = input\.value;[\s\S]{0,120}input\.value = 'Press a key combo/,
+  assert.match(uiMgr, /priorValue = input\.value;[\s\S]{0,120}input\.value = CAPTURING_LABEL/,
     'the prior value must be captured on focus, before the placeholder overwrites it');
   assert.match(uiMgr, /input\.value = priorValue;/, 'abort must restore it');
   assert.doesNotMatch(uiMgr, /input\.value = 'Ctrl\+E';/, "abort must not hardcode the default");
 });
 
 test('the shortcut label is display text, not program state', () => {
-  // "(disabled)" was BOTH the label and a sentinel that saveSettings compared
+  // "(disabled)" was BOTH the label and a sentinel that writeSettings compared
   // against. That made rewording the label a behaviour change: rename it and the
   // comparison stops matching, so a disabled shortcut saves as enabled. The
   // dataset flag is the one decider now, and the label is free to be reworded.
-  const save = /export async function saveSettings[\s\S]*?\n\}/.exec(uiMgr);
-  assert.ok(save, 'saveSettings must be findable');
+  const save = /function writeSettings[\s\S]*?\n\}/.exec(uiMgr);
+  assert.ok(save, 'writeSettings must be findable');
   assert.doesNotMatch(save[0], /value !== SHORTCUT_DISABLED_LABEL|value !== '\(disabled\)'/,
     'save must not decide disabled-ness by comparing the displayed text');
   assert.match(save[0], /dataset\.disabled === 'true'/, 'the dataset flag is the decider');
@@ -132,6 +132,13 @@ test('the shortcut label is display text, not program state', () => {
   // One definition of the word, so it cannot drift between the three sites.
   assert.match(uiMgr, /const SHORTCUT_DISABLED_LABEL = /, 'the label must be defined once');
   assert.doesNotMatch(uiMgr, /'\(disabled\)'/, 'no stray literal copies of the label');
+});
+
+test('a save while a shortcut is being pressed keeps the stored shortcut', () => {
+  // Every change saves, so one can land while the field shows its prompt.
+  const save = /function writeSettings[\s\S]*?\n\}/.exec(uiMgr)[0];
+  assert.match(save, /value === CAPTURING_LABEL\) \{\s*endSessionShortcut = stored\.global\?\.endSessionShortcut/,
+    'writeSettings must keep the stored shortcut while the field shows CAPTURING_LABEL');
 });
 
 test('reopening the settings sheet keeps a disabled shortcut disabled', () => {
