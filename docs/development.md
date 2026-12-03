@@ -71,9 +71,11 @@ copy `images/` wholesale.
 ## Releasing
 
 [`release.sh`](../release.sh) tags a version and publishes its build to
-[GitHub Releases](https://github.com/andres-al-campos/WebTime/releases). The version is
-read from [`manifest.json`](../extension/manifest.json) — the single source of
-truth — so the tag and the build can never disagree.
+[GitHub Releases](https://github.com/andres-al-campos/WebTime/releases). It takes the
+next patch number after the last dev build, so the number never goes backwards
+for a browser running dev builds, and commits it to
+[`manifest.json`](../extension/manifest.json) before building, so the tag and
+the build can never disagree.
 
 ```bash
 ./release.sh
@@ -83,12 +85,13 @@ It is deliberately strict, and will refuse to run if:
 
 - the working tree is **dirty** (a release tag must match committed code),
 - local commits are **not pushed** to `origin`,
-- a release for the current version **already exists** (bump the version first).
+- a release with that number **already exists** (run it again: each run takes the next number).
 
 When the checks pass it builds fresh via `build.sh` and attaches both zips to
 a `v<version>` release, with notes auto-generated from the commits since the last
-release. To cut a new release: bump `version` in `manifest.json` (and
-`package.json`), commit, push, then run `./release.sh`.
+release. To cut a new release: commit, push, then run `./release.sh`. Only a new
+major or minor version (3.1.0, 4.0.0) is set by hand first, in `manifest.json`
+and `package.json`; the release is then its next patch (3.1.0 releases as 3.1.1).
 
 ## Testing
 
