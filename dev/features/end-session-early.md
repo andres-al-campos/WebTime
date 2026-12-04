@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-04 13:28, at 3.0.7.
+Updated 2026-12-04 13:48, at 3.1.1.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the gate comes up on a shorter cooldown.
@@ -12,13 +12,13 @@ and the gate comes up on a shorter cooldown.
 - Popup button "End session (Ctrl+E)" on the live session card; it closes the
   popup and opens the same confirm on the page.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
-  holds solid and the slice ending would add filling in at half strength,
-  breathing slowly (0.5 Hz, down to a quarter; still under reduced motion), and the time that is kept
+  holds solid and the slice ending would add filling in and pulsing from a
+  quarter to full strength every 2 seconds (held at half strength under reduced motion), and the time that is kept
   ("1:50 rolls over to banked sessions"). When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
   share going back to the row. With a full bank, or none, it shows
   the day's row and "2/5 sessions left" instead, the slice going back to the
-  row filling in at half strength, and "1:50 goes back to today's sessions". Enter
+  row filling in and pulsing the same way, and "1:50 goes back to today's sessions". Enter
   confirms; Escape or the shortcut again cancels. Media pauses while it's
   open and resumes on cancel; the clock is frozen while it's open and its tab
   is the one in front. Other tabs and sites keep counting.

@@ -782,9 +782,8 @@ const GATE_PILL = {
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
 };
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
-// Half strength is only for a slice not saved yet, the one the end dialog
-// shows OK would add, so the fill says what you have and what you'd get.
-const GATE_ADDING_FILL = 'oklch(50% 0.17 265 / 0.5)';
+// Only a slice not saved yet, the one the end dialog shows OK would add, is
+// ever less than solid, so the fill says what you have and what you'd get.
 // More sessions than this and the row would outgrow the 350px box.
 const GATE_MAX_DOTS = 10;
 // How long to wait for the background to answer a start before offering the
@@ -1076,9 +1075,10 @@ function renderGate(): void {
 // the two antialiased separately and left a dark seam between them.
 const GATE_DOT_STYLE = `position: relative; border: 2px solid ${GATE_DOT_BLUE}; background: conic-gradient(${GATE_DOT_BLUE} var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
 // The slice not saved yet is a layer of its own so it can breathe while the
-// rest holds still: slow (0.5 Hz) and down to a quarter, a pulse that reads as
-// "not yours yet" without turning into a warning.
-const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_ADDING_FILL} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
+// rest holds still: from a quarter up to full strength every 2 seconds. Full at
+// the top reads as "about to be yours"; at half strength it was too faint, and
+// faster reads as a warning.
+const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_DOT_BLUE} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
 const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
   keyframes: [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
@@ -1097,7 +1097,7 @@ function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: 
 /**
  * One dot per slot, the day's row or the bank on its pill; `held` of them
  * filled. A fractional `held` (the bank) fills the next dot that far.
- * `adding`, past `held`, is drawn at half strength: saved only once confirmed.
+ * `adding`, past `held`, pulses: saved only once confirmed.
  */
 function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, slots: number, adding = held): void {
   const count = Math.max(1, Math.min(GATE_MAX_DOTS, Math.ceil(slots)));
@@ -1127,7 +1127,10 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
     // Kept in a map, not read back with getAnimations: that lays out the dots
     // still to be set, and they then transition from 0% to full.
     const pulse = ghostPulses.get(ghost);
-    if (upTo > fill && !pulse && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Without the pulse a full-strength slice would pass for saved.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ghost.style.opacity = still ? '0.5' : '';
+    if (upTo > fill && !pulse && !still) {
       const started = animateEl(ghost, GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
       if (started) ghostPulses.set(ghost, started);
     } else if (upTo <= fill && pulse) {

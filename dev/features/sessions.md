@@ -177,10 +177,11 @@ dot by half. Neither was looked at on screen yet.
   the first 2.10.0 builds. The owner went back to cooldown: "it kind of adds to the gamification
   aspect like in videogames your abilities go on cooldown. break sounds a bit
   more like time out". ScreenZen uses the same word for the same wait.
-- 2026-11-24 20:18, 2.10.0. **Saved is solid; only the slice not yet saved is faint.** Partial dots were
+- 2026-12-04 13:48, 3.1.1. **Saved is solid; only the slice not yet saved is faint.** Partial dots were
   half strength at first, and on the end dialog the filling slice was hard to
-  see. Now the end dialog's added slice is the only faint one, animating in:
-  "if you missed the animation well then how do you know what you get?"
+  see. Now the end dialog's added slice is the only one that isn't solid,
+  animating in and then pulsing from a quarter to full strength every 2
+  seconds: "if you missed the animation well then how do you know what you get?"
 - 2026-11-24 20:18, 2.10.0. **Cooldowns keep growing, explained in one line.** A flat cooldown was
   weighed as simpler. The owner kept the growth if one line could explain it,
   since it gives "just a tiny subconscious" reason to skip the next session,
