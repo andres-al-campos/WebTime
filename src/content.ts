@@ -1441,7 +1441,8 @@ function showEndSessionConfirm(): void {
   // timer the number is read against.
   const body = makeEl('div', {
     style: 'font-size: 14px; color: #ccc; margin-bottom: 20px; line-height: 1.5;',
-    text: `${formatClock(remaining)} rolls over to banked sessions`,
+    // Where it goes is the dots' job: the bank, the row or both.
+    text: `${formatClock(remaining)} rolls over`,
   });
   const domain = extractDomain(location.href);
   if (domain) {
@@ -1463,8 +1464,7 @@ function showEndSessionConfirm(): void {
         if (back > left) setTimeout(() => renderGateDots(dots, 'row', left, rules.sessionsPerDay, back), 350);
         rowLine.textContent = sessionsLeftLine(left);
         rowLine.style.display = '';
-        if (back > left) body.textContent = `${formatClock(remaining)} goes back to today's sessions`;
-        else body.style.display = 'none';
+        if (!(back > left)) body.style.display = 'none';
         return;
       }
       const deposited = deposit(budget, rules, today, remaining / lengthS);

@@ -188,9 +188,9 @@ async function dailyRow(opts) {
       return fail(`The confirm's slice going back to the row pulses on ${pulsing} dots, not 1.`,
         'the ghost layer of the dot being added to should run GATE_GHOST_PULSE: check renderGateDots in content.ts.');
     }
-    if (!said.includes("goes back to today's sessions")) {
+    if (!/\d:\d\d rolls over/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
-        "expected \"… goes back to today's sessions\": check the full-bank branch of the end-session confirm in content.ts.");
+        "expected \"1:58 rolls over\": check the full-bank branch of the end-session confirm in content.ts.");
     }
     await page.locator('.web-time-end-ok').click();
     await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
@@ -366,8 +366,8 @@ async function endEarly(opts) {
     }
     console.log(`  verdict while confirming: ${run.lastVerdict()}`);
     const confirmText = await page.locator('.web-time-end-session-overlay').innerText();
-    if (!/rolls over to banked sessions/.test(confirmText)) {
-      return fail(`The confirm should say the unused time rolls over to banked sessions; it reads "${confirmText.replace(/\n/g, ' / ')}".`,
+    if (!/\d:\d\d rolls over/.test(confirmText)) {
+      return fail(`The confirm should say how much of the unused time rolls over; it reads "${confirmText.replace(/\n/g, ' / ')}".`,
         'check the body line in showEndSessionConfirm (content.ts).');
     }
     // The shortcut toggles the confirm: closed as a cancel, then open again.
