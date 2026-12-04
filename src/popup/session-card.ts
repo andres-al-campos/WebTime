@@ -434,7 +434,7 @@ export async function renderSessionSettingsCard(
       // The row each day brings. Also the dots on the gate, so 10 is as many
       // as its row can hold.
       label: 'Sessions per day', value: cur.sessionsPerDay,
-      hint: 'Unused sessions roll over into your bank when the day resets.',
+      hint: "Sessions refill every day, and the ones you don't use roll over. End one early and its unused time rolls over too.",
       min: 1, max: 10, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,
