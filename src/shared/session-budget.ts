@@ -133,6 +133,22 @@ export function heldAt(b: Budget, rules: BudgetRules, today: string): { daily: n
   return { daily: Math.max(0, perDay - now.used), bank: Math.min(bankMax, now.bank) };
 }
 
+/**
+ * A count of sessions as the gate writes it: one decimal, rounded down so it
+ * never claims more than is held, and a whole number written plainly ("3",
+ * not "3.0"). Fractions show so saving visibly moves the number.
+ */
+export function sessionCount(n: number): string {
+  const v = Math.floor(tidy(Math.max(0, n)) * 10) / 10;
+  return Number.isInteger(v) ? `${v}` : v.toFixed(1);
+}
+
+/** "2.4 sessions left", "1 banked session left". */
+export function sessionsLeftLine(n: number, banked = false): string {
+  const count = sessionCount(n);
+  return `${count} ${banked ? 'banked ' : ''}${count === '1' ? 'session' : 'sessions'} left`;
+}
+
 /** Whether a session can start on `today`. */
 export function canStart(b: Budget, rules: BudgetRules, today: string): boolean {
   const { daily, bank } = heldAt(b, rules, today);

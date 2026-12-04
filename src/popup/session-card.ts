@@ -13,7 +13,7 @@ import { MSG, STORAGE } from '../shared/protocol.js';
 import { displayFor, type ActiveSession } from '../shared/session-model.js';
 import { DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
 import {
-  budgetRules, canStart, readBudget,
+  budgetRules, canStart, readBudget, sessionCount,
   DEFAULT_SESSIONS_PER_DAY, bankOf, heldAt, type Budget, type BudgetRules,
 } from '../shared/session-budget.js';
 import { liveHistory, readTrackedTime, type TrackedTimeRead } from '../shared/time-history.js';
@@ -501,8 +501,7 @@ function heldBlock(h: Held, running: boolean, onTick: () => void = () => {}): HT
     const now = Date.now();
     const today = getLocalDateStr(liveDayReset);
     const { daily, bank: banked } = heldAt(h.budget, h.rules, today);
-    // Whole sessions only: a dot still being saved can't be started.
-    bank.textContent = banked >= 1 ? `+${Math.floor(banked)} banked` : '';
+    bank.textContent = sessionCount(banked) !== '0' ? `+${sessionCount(banked)} banked` : '';
     for (let i = 0; i < count; i++) {
       dots.children[i].classList.toggle('is-full', i < Math.floor(daily));
     }

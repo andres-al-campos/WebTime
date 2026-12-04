@@ -148,9 +148,9 @@ async function dailyRow(opts) {
       return fail(`Yesterday left 2 of 3: expected a full row and 2 banked, got ${row} dots and ${JSON.stringify(banked)}.`,
         'check settle in session-budget.ts and budgetOf in background.ts.');
     }
-    if (said !== '3/3 sessions left') {
+    if (said !== '3 sessions left') {
       return fail(`Under a full row of 3 the gate says "${said}".`,
-        'expected "3/3 sessions left", and nothing about the bank while the row has some: check renderGate in content.ts.');
+        'expected "3 sessions left", and nothing about the bank while the row has some: check renderGate in content.ts.');
     }
     if (!(await passGate(page))) return fail('The gate did not start a session.', 'check beginSession in background.ts.');
     await stay(page, 3);
@@ -254,15 +254,15 @@ async function dailyRow(opts) {
     await page.waitForTimeout(900);
     const shown = { kind: await kind(page), slots: await slots(page), filled: await filled(page), line: await line(page) };
     console.log(`  row used up: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.slots !== 3 || shown.filled !== 2 || shown.line !== '2/3 banked sessions left') {
+    if (shown.kind !== 'bank' || shown.slots !== 3 || shown.filled !== 2 || shown.line !== '2 banked sessions left') {
       return fail(`With the row used up and 2 of 3 banked the gate shows ${JSON.stringify(shown)}.`,
-        'expected the bank\'s 3 slots in the row\'s place, 2 filled, over "2/3 banked sessions left": check renderGate and renderGateDots in content.ts.');
+        'expected the bank\'s 3 slots in the row\'s place, 2 filled, over "2 banked sessions left": check renderGate and renderGateDots in content.ts.');
     }
     await page.locator('.web-time-gate-ok').click();
     await page.waitForTimeout(900);
     const starting = { filled: await filled(page), line: await line(page) };
     console.log(`  counting down from the bank: ${JSON.stringify(starting)}`);
-    if (starting.filled !== 1 || starting.line !== '1/3 banked sessions left') {
+    if (starting.filled !== 1 || starting.line !== '1 banked session left') {
       return fail(`Starting from the bank shows ${JSON.stringify(starting)}.`,
         'during the countdown one banked dot should drain and stay as an empty slot: check renderGate in content.ts.');
     }
@@ -281,9 +281,9 @@ async function dailyRow(opts) {
       (el) => ({ shown: getComputedStyle(el).display !== 'none', fill: el.style.getPropertyValue('--wt-gate-fill') }));
     const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
     console.log(`  half left on the row: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3/3 banked sessions left') {
+    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3.5 banked sessions left') {
       return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
-        'expected the full bank on its pill and a half-filled dot beside it, over "3/3 banked sessions left": check dotsShown in session-budget.ts and renderGate in content.ts.');
+        'expected the full bank on its pill and a half-filled dot beside it, over "3.5 banked sessions left": check dotsShown in session-budget.ts and renderGate in content.ts.');
     }
     await page.locator('.web-time-gate-ok').click();
     await page.waitForTimeout(900);
@@ -718,9 +718,9 @@ async function oldSettings(opts) {
     const line = await page.locator('.web-time-gate-line').textContent();
     const saved = (await run.storage('webTimeSettings'))?.domains?.localhost;
     console.log(`  gate "${line}", saved ${JSON.stringify(saved)}`);
-    if (line !== '4/4 sessions left' || saved?.sessionsPerDay !== 4 || saved?.bankSessions !== 2 || saved?.sessionLimit !== 25) {
+    if (line !== '4 sessions left' || saved?.sessionsPerDay !== 4 || saved?.bankSessions !== 2 || saved?.sessionLimit !== 25) {
       return fail(`A site stored by 2.8.2 shows "${line}" and saved ${JSON.stringify(saved)}.`,
-        'expected "4/4 sessions left", 4 a day, a bank of 2 and its own 25 minutes: check storeCounts in background.ts and the defaults in session-budget.ts.');
+        'expected "4 sessions left", 4 a day, a bank of 2 and its own 25 minutes: check storeCounts in background.ts and the defaults in session-budget.ts.');
     }
     return pass(`a site from 2.8.2 gets the defaults: "${line}", a bank of ${saved.bankSessions}, its own ${saved.sessionLimit} minutes`);
   } finally {

@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, sessionCount, sessionsLeftLine,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -229,4 +229,19 @@ test('a deposit on a new day banks yesterday first', () => {
 
 test('the gate shows a partly saved bank dot as a fraction', () => {
   assert.deepEqual(dotsShown({ used: 3, bank: 1.5, day: D1 }, roomy, D1), { kind: 'bank', held: 1.5, slots: 3 });
+});
+
+test('the count rounds down to one decimal and writes whole numbers plainly', () => {
+  assert.equal(sessionCount(3), '3');
+  assert.equal(sessionCount(2.4), '2.4');
+  assert.equal(sessionCount(0.96), '0.9');
+  assert.equal(sessionCount(0.04), '0');
+  assert.equal(sessionCount(2.9999), '2.9');
+  assert.equal(sessionCount(0.7 + 0.2), '0.9');
+});
+
+test('the line says session for exactly one', () => {
+  assert.equal(sessionsLeftLine(1), '1 session left');
+  assert.equal(sessionsLeftLine(1.5, true), '1.5 banked sessions left');
+  assert.equal(sessionsLeftLine(0), '0 sessions left');
 });

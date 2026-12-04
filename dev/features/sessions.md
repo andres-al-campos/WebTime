@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-04 13:22, at 3.0.7.
+Updated 2026-12-04 14:07, at 3.1.1.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -10,11 +10,12 @@ row of them, and each one is started by hand at a gate.
 - With rules on and no session running, every tab of the site is blurred
   behind the gate: "Session Ended", however you got there, a row of dots
   (one per session a day, solid blue for each one left, a 2px blue
-  ring for each used) over "2/3 sessions left", and a "Start Session" button.
+  ring for each used) over "2 sessions left", and a "Start Session" button.
   The bank isn't shown while the row has any left. Once the row is used up, the
-  bank's slots take its place on a purple pill, over "2/3 banked sessions
+  bank's slots take its place on a purple pill, over "2 banked sessions
   left". A dot still being saved shows its share as a solid pie inside a whole
-  ring, and the count leaves it out. The on-page timer shows the length
+  ring, and the count includes it to one decimal, rounded down: "2.4 sessions
+  left", "1 banked session left". The on-page timer shows the length
   a start would give. Media pauses and anything that starts
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
@@ -128,10 +129,11 @@ dot by half. Neither was looked at on screen yet.
 
 ## Calls
 
-- 2026-12-04 14:03, 3.1.1. **The count is in sessions, not minutes.** Minutes left looks like the
+- 2026-12-04 14:07, 3.1.1. **The count is in sessions, not minutes.** Minutes left looks like the
   clearer number, but "minutes might make people want to spend them more,
-  cause everyone knows that currency". A decimal count with no "/4" was weighed
-  and left for later.
+  cause everyone knows that currency". It counts to one decimal with no "/4",
+  so saving moves the number and the line agrees with the dots. Applies
+  *Saving pays later*.
 - 2026-12-04 13:51, 3.1.1. **A short session costs only what it used.** A one-minute check gets
   nearly its whole dot back and a sliver of the cooldown, which looks like a
   loophole worth a minimum cooldown. It is the point: "quick checking is

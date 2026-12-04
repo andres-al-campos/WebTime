@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-04 13:48, at 3.1.1.
+Updated 2026-12-04 14:07, at 3.1.1.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the gate comes up on a shorter cooldown.
@@ -17,7 +17,7 @@ and the gate comes up on a shorter cooldown.
   ("1:50 rolls over to banked sessions"). When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
   share going back to the row. With a full bank, or none, it shows
-  the day's row and "2/5 sessions left" instead, the slice going back to the
+  the day's row and "2 sessions left" instead, the slice going back to the
   row filling in and pulsing the same way, and "1:50 goes back to today's sessions". Enter
   confirms; Escape or the shortcut again cancels. Media pauses while it's
   open and resumes on cancel; the clock is frozen while it's open and its tab

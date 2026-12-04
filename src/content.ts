@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, type Budget, type BudgetRules } from './shared/session-budget.js';
+import { canStart, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, type Budget, type BudgetRules } from './shared/session-budget.js';
 import { cooldownLeft } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -1089,9 +1089,8 @@ const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptio
 function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: Budget):
   { kind: 'row' | 'bank'; held: number; slots: number; scrap?: number; line: string } {
   const dots = dotsShown(budget, rules, today, shown);
-  // A dot still being saved isn't one you can start, so the count is whole dots.
-  const count = `${Math.floor(dots.held)}/${dots.slots}`;
-  return { ...dots, line: dots.kind === 'bank' ? `${count} banked sessions left` : `${count} sessions left` };
+  // The count matches the dots, a part-saved one and the row's scrap included.
+  return { ...dots, line: sessionsLeftLine(dots.held + (dots.scrap ?? 0), dots.kind === 'bank') };
 }
 
 /**
@@ -1462,7 +1461,7 @@ function showEndSessionConfirm(): void {
         const back = lengthS > 0 ? heldAt(deposit(budget, rules, today, remaining / lengthS), rules, today).daily : left;
         renderGateDots(dots, 'row', left, rules.sessionsPerDay);
         if (back > left) setTimeout(() => renderGateDots(dots, 'row', left, rules.sessionsPerDay, back), 350);
-        rowLine.textContent = `${Math.floor(left)}/${rules.sessionsPerDay} sessions left`;
+        rowLine.textContent = sessionsLeftLine(left);
         rowLine.style.display = '';
         if (back > left) body.textContent = `${formatClock(remaining)} goes back to today's sessions`;
         else body.style.display = 'none';
