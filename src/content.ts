@@ -1444,7 +1444,7 @@ function showEndSessionConfirm(): void {
   const body = makeEl('div', {
     style: 'font-size: 14px; color: #ccc; margin-bottom: 20px; line-height: 1.5;',
     // Where it goes is the dots' job: the bank, the row or both.
-    text: `${formatClock(remaining)} rolls over`,
+    text: `Unused ${formatClock(remaining)} rolls over`,
   });
   const domain = extractDomain(location.href);
   if (domain) {

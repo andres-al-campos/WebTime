@@ -194,7 +194,7 @@ async function dailyRow(opts) {
     }
     if (!/\d:\d\d rolls over/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
-        "expected \"1:58 rolls over\": check the full-bank branch of the end-session confirm in content.ts.");
+        "expected \"Unused 1:58 rolls over\": check the full-bank branch of the end-session confirm in content.ts.");
     }
     await page.locator('.web-time-end-ok').click();
     await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
