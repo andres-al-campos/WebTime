@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, sessionCount, sessionsLeftLine,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, sessionCount, sessionsLeftLine, sessionsChangeLine,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -244,4 +244,11 @@ test('the line says session for exactly one', () => {
   assert.equal(sessionsLeftLine(1), '1 session left');
   assert.equal(sessionsLeftLine(1.5, true), '1.5 banked sessions left');
   assert.equal(sessionsLeftLine(0), '0 sessions left');
+});
+
+test('an early end reads as the count moving', () => {
+  assert.equal(sessionsChangeLine(2, 2.92), '2 → 2.9 sessions');
+  assert.equal(sessionsChangeLine(0.4, 1.3, true), '0.4 → 1.3 banked sessions');
+  assert.equal(sessionsChangeLine(0.1, 1, true), '0.1 → 1 banked session');
+  assert.equal(sessionsChangeLine(2, 2.04), '2 sessions left');
 });

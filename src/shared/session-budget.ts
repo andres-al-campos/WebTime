@@ -149,6 +149,14 @@ export function sessionsLeftLine(n: number, banked = false): string {
   return `${count} ${banked ? 'banked ' : ''}${count === '1' ? 'session' : 'sessions'} left`;
 }
 
+/** What ending early does to the count: "2 → 2.9 sessions", or the plain line if it doesn't move it. */
+export function sessionsChangeLine(from: number, to: number, banked = false): string {
+  const a = sessionCount(from);
+  const b = sessionCount(to);
+  if (a === b) return sessionsLeftLine(from, banked);
+  return `${a} → ${b} ${banked ? 'banked ' : ''}${b === '1' ? 'session' : 'sessions'}`;
+}
+
 /** Whether a session can start on `today`. */
 export function canStart(b: Budget, rules: BudgetRules, today: string): boolean {
   const { daily, bank } = heldAt(b, rules, today);

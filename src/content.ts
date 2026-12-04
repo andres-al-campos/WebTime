@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, type Budget, type BudgetRules } from './shared/session-budget.js';
+import { canStart, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, type Budget, type BudgetRules } from './shared/session-budget.js';
 import { cooldownLeft } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -1433,7 +1433,9 @@ function showEndSessionConfirm(): void {
     className: 'web-time-end-to-row',
     style: 'display: none; padding: 8px 0 8px 8px; border: 2px solid transparent; height: 42px; box-sizing: border-box; vertical-align: top;',
   });
-  const rowLine = makeEl('div', { style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px; display: none;' });
+  // Held at one line's height from the start, so the count arriving from
+  // storage doesn't grow the dialog under the cursor.
+  const rowLine = makeEl('div', { style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px;', text: '\u00a0' });
   const dotsRow = makeEl('div', { style: 'margin-bottom: 20px; min-height: 42px;', children: [dots, toRow, rowLine] });
 
   // #ccc, same as the gate's body line: these two dialogs sit in the same flow
@@ -1462,8 +1464,7 @@ function showEndSessionConfirm(): void {
         const back = lengthS > 0 ? heldAt(deposit(budget, rules, today, remaining / lengthS), rules, today).daily : left;
         renderGateDots(dots, 'row', left, rules.sessionsPerDay);
         if (back > left) setTimeout(() => renderGateDots(dots, 'row', left, rules.sessionsPerDay, back), 350);
-        rowLine.textContent = sessionsLeftLine(left);
-        rowLine.style.display = '';
+        rowLine.textContent = sessionsChangeLine(left, back);
         if (!(back > left)) body.style.display = 'none';
         return;
       }
@@ -1473,6 +1474,8 @@ function showEndSessionConfirm(): void {
       const rowBack = heldAt(deposited, rules, today).daily - rowNow;
       const rowFrom = rowNow - Math.floor(rowNow);
       renderGateDots(dots, 'bank', now, slots);
+      const sideTo = rowBack > 0 ? Math.min(1, rowFrom + rowBack) : 0;
+      rowLine.textContent = sessionsChangeLine(now + (rowBack > 0 ? rowFrom : 0), after + sideTo, true);
       if (rowBack > 0) {
         toRow.style.display = 'inline-flex';
         renderGateDots(toRow, 'row', rowFrom, 1);
@@ -1480,7 +1483,7 @@ function showEndSessionConfirm(): void {
       // A moment later, so the slice OK would add visibly fills in.
       setTimeout(() => {
         renderGateDots(dots, 'bank', now, slots, after);
-        if (rowBack > 0) renderGateDots(toRow, 'row', rowFrom, 1, Math.min(1, rowFrom + rowBack));
+        if (rowBack > 0) renderGateDots(toRow, 'row', rowFrom, 1, sideTo);
       }, 350);
     }).catch(() => {});
   }

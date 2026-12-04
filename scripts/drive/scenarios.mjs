@@ -188,6 +188,10 @@ async function dailyRow(opts) {
       return fail(`The confirm's slice going back to the row pulses on ${pulsing} dots, not 1.`,
         'the ghost layer of the dot being added to should run GATE_GHOST_PULSE: check renderGateDots in content.ts.');
     }
+    if (!said.includes('2 → 2.9 sessions')) {
+      return fail(`With the bank full the confirm's count reads ${JSON.stringify(said)}.`,
+        'expected "2 → 2.9 sessions", the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
+    }
     if (!/\d:\d\d rolls over/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
         "expected \"1:58 rolls over\": check the full-bank branch of the end-session confirm in content.ts.");
@@ -229,7 +233,12 @@ async function dailyRow(opts) {
       add: el.firstElementChild?.firstElementChild?.style.getPropertyValue('--wt-gate-add'),
       pulsing: !!el.firstElementChild?.firstElementChild?.getAnimations().length,
     }));
-    console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}`);
+    const splitLine = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.lastElementChild.innerText);
+    console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}, "${splitLine}"`);
+    if (splitLine !== '2.5 → 3.4 banked sessions') {
+      return fail(`With half a dot of room in the bank the confirm's count reads "${splitLine}".`,
+        'expected "2.5 → 3.4 banked sessions", the bank and the dot beside it before and after: check the bank branch of the end-session confirm in content.ts.');
+    }
     if (!toRow.shown || !toRow.pulsing || !(parseFloat(toRow.add) > 40 && parseFloat(toRow.add) < 50)) {
       return fail(`With half a dot of room in the bank the confirm's row dot is ${JSON.stringify(toRow)}.`,
         'expected a pulsing dot beside the pill filling about 47% (what the bank had no room for): check the bank branch of the end-session confirm in content.ts.');
