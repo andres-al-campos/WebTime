@@ -414,6 +414,7 @@ export async function renderSessionSettingsCard(
   rowOne.append(
     stepper({
       label: 'Session length', value: cur.sessionLimit, unit: 'min',
+      hint: 'End a session early and its unused time rolls over.',
       min: 1, max: 240, step: 1,
       onChange: v => { cur.sessionLimit = v; showMath(); persist(); },
     }).el,
@@ -434,7 +435,7 @@ export async function renderSessionSettingsCard(
       // The row each day brings. Also the dots on the gate, so 10 is as many
       // as its row can hold.
       label: 'Sessions per day', value: cur.sessionsPerDay,
-      hint: "Sessions refill every day, and the ones you don't use roll over. End one early and its unused time rolls over too.",
+      hint: "Sessions refill every day, and the ones you don't use roll over.",
       min: 1, max: 10, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,
