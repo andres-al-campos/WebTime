@@ -516,7 +516,7 @@ body {
 }
 .sc-stepper-info:hover { color: var(--text); border-color: var(--text); }
 .sc-hint-pop {
-  position: fixed; z-index: 1000; width: 220px; padding: 9px 11px;
+  position: fixed; z-index: 1000; width: max-content; box-sizing: border-box; padding: 9px 11px;
   background: var(--bg-input); border: 1px solid var(--line-strong); border-radius: var(--radius-control-sm);
   box-shadow: 0 6px 20px rgba(0,0,0,0.45);
   font: 400 11.5px/1.45 'IBM Plex Sans'; color: var(--text);

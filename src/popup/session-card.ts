@@ -123,7 +123,8 @@ let openHint: { el: HTMLElement; close: () => void } | null = null;
  * An ⓘ that opens its sentence in a box just above it. On click, not hover:
  * something that only answers a hover reads as decoration, and nobody finds it.
  * The box lives on <body> with fixed position, so a card's scroll or clipping
- * can't cut it off, and it is kept inside the popup's edges.
+ * can't cut it off. It is kept inside its card's content edges, which also caps
+ * its width: wide enough that each hint fits on two lines.
  */
 function hintButton(text: string): HTMLElement {
   const btn = el('button', 'sc-stepper-info', 'i');
@@ -135,12 +136,18 @@ function hintButton(text: string): HTMLElement {
     if (wasThis) return;
 
     const pop = el('div', 'sc-hint-pop', text);
+    const card = btn.closest('.sc-card') as HTMLElement | null;
+    const box = card?.getBoundingClientRect();
+    const pad = card ? parseFloat(getComputedStyle(card).paddingLeft) : 8;
+    const minLeft = box ? box.left + pad : 8;
+    const maxRight = box ? box.right - pad : document.documentElement.clientWidth - 8;
+    pop.style.maxWidth = `${maxRight - minLeft}px`;
     document.body.append(pop);
     const r = btn.getBoundingClientRect();
     const margin = 8;
     const left = Math.min(
-      Math.max(margin, r.left + r.width / 2 - pop.offsetWidth / 2),
-      document.documentElement.clientWidth - pop.offsetWidth - margin,
+      Math.max(minLeft, r.left + r.width / 2 - pop.offsetWidth / 2),
+      maxRight - pop.offsetWidth,
     );
     pop.style.left = `${left}px`;
     pop.style.top = `${Math.max(margin, r.top - pop.offsetHeight - 6)}px`;
@@ -414,14 +421,14 @@ export async function renderSessionSettingsCard(
   rowOne.append(
     stepper({
       label: 'Session length', value: cur.sessionLimit, unit: 'min',
-      hint: 'End a session early and its unused time rolls over.',
+      hint: 'How long sessions last. End one early and its unused time rolls over.',
       min: 1, max: 240, step: 1,
       onChange: v => { cur.sessionLimit = v; showMath(); persist(); },
     }).el,
     stepper({
       // The first cooldown; later ones grow by √n (session-cooldowns.ts).
       label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
-      hint: 'Each cooldown is a little longer than the last, and shorter if you end early.',
+      hint: 'Wait this long before starting a new session. Each wait is a little longer, and shorter if you end early.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.
       min: 0, max: 3600, step: 15, quantum: 1, zeroLabel: 'None',
       format: formatMinSec, parse: parseMinSec,
@@ -435,14 +442,14 @@ export async function renderSessionSettingsCard(
       // The row each day brings. Also the dots on the gate, so 10 is as many
       // as its row can hold.
       label: 'Sessions per day', value: cur.sessionsPerDay,
-      hint: "Sessions refill every day, and the ones you don't use roll over.",
+      hint: "Refills this many at the start of the day. Unused ones go to your bank.",
       min: 1, max: 10, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,
     stepper({
       // Sessions left over from quiet days, kept past a day's worth.
       label: 'Banked sessions', value: cur.bankSessions,
-      hint: "Banked sessions don't expire. Once the bank is full, extra sessions are lost.",
+      hint: "Only refills with time you didn't use. Gets spent when you run out of daily sessions.",
       min: 0, max: 10, step: 1,
       onChange: v => { cur.bankSessions = v; persist(); },
     }).el

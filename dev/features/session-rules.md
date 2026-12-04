@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-04 15:56, at 3.1.1.
+Updated 2026-12-04 16:10, at 3.1.1.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [gate](sessions.md).
@@ -8,13 +8,13 @@ each started at the [gate](sessions.md).
 ## Sub-features
 
 - On/off toggle per site. Off means tracking only.
-- Session length: 1–240 min (default 40). Its ⓘ says ending a session early rolls its unused time over.
+- Session length: 1–240 min (default 40). Its ⓘ: "How long sessions last. End one early and its unused time rolls over."
 - Base cooldown: 0–60 min in one box of minutes and seconds ("5m 15s"; default
   5m 0s; 0 shows "None"). The arrows step 15 seconds, and any second can be typed
   ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ reads
-  "Each cooldown is a little longer than the last, and shorter if you end early."
-- Sessions per day: 1–10 (default 4), also the dots on the gate. The row is full again at each day reset. Its ⓘ says sessions refill every day and the unused ones roll over.
-- Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens a sentence just above it; this one says banked sessions don't expire and a full bank loses the extra sessions. Sessions left when the day resets and minutes an early end leaves are saved here; a full
+  "Wait this long before starting a new session. Each wait is a little longer, and shorter if you end early."
+- Sessions per day: 1–10 (default 4), also the dots on the gate. The row is full again at each day reset. Its ⓘ: "Refills this many at the start of the day. Unused ones go to your bank."
+- Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens its hint just above it, kept inside the card's content edges and at most two lines; this one: "Only refills with time you didn't use. Gets spent when you run out of daily sessions." Nothing says what a full bank loses: the number is its size. Sessions left when the day resets and minutes an early end leaves are saved here; a full
   bank takes no more, and an early end's minutes then go back to the day's row. Stored as `bankSessions`; a `maxSessions` stored
   before it is read as the bank above the day.
 - Under the steppers, sessions per day × length = the average a day,
@@ -32,8 +32,10 @@ Popup → site view → "Session rules" card (today only; hidden on past days).
 ## Driving it
 
 `npm run drive -- session-rules` (~25s): opens the popup for `localhost`,
-clicks the toggle, steps and types the base cooldown, starts a session at the gate that
-appears, and checks the saved settings and the page timer.
+clicks the toggle, steps and types the base cooldown, opens each ⓘ and checks it
+stays inside the card in two lines or fewer (`DRIVE_SHOTS=dir` saves a screenshot of
+each), starts a session at the gate that appears, and checks the saved settings and
+the page timer.
 
 `npm run drive -- old-settings` (~5s): seeds a site as 2.8.2 stored it and checks it
 gets the default counts.

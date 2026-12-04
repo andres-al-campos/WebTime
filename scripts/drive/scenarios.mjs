@@ -684,6 +684,30 @@ async function sessionRules(opts) {
     await popup.waitForTimeout(500);
     const savedCooldown = (await run.storage('webTimeSettings'))?.domains?.localhost?.cooldownMinutes;
     console.log(`  base cooldown: ${readings.join(' → ')}, saved ${savedCooldown} minutes`);
+    // Each stepper's hint: inside the card's content edges, two lines at most.
+    const hints = [];
+    for (const info of await popup.locator('#session-settings-card .sc-stepper-info').all()) {
+      await info.click();
+      await popup.waitForTimeout(250);
+      hints.push(await popup.evaluate(() => {
+        const pop = document.querySelector('.sc-hint-pop');
+        const card = document.querySelector('#session-settings-card');
+        const p = pop.getBoundingClientRect();
+        const c = card.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(card).paddingLeft);
+        const cs = getComputedStyle(pop);
+        const lines = Math.round((p.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) / parseFloat(cs.lineHeight));
+        return { text: pop.textContent, lines, inside: p.left >= c.left + pad - 0.5 && p.right <= c.right - pad + 0.5 };
+      }));
+      if (process.env.DRIVE_SHOTS) await popup.screenshot({ path: `${process.env.DRIVE_SHOTS}/hint-${hints.length}.png` });
+      await popup.keyboard.press('Escape');
+    }
+    console.log(`  hints: ${hints.map((h) => `${h.lines} line(s)${h.inside ? '' : ' OUTSIDE'} "${h.text}"`).join('; ')}`);
+    const badHint = hints.find((h) => h.lines > 2 || !h.inside);
+    if (hints.length !== 4 || badHint) {
+      return fail(`The session rules' hints: ${JSON.stringify(hints)}.`,
+        'expected four, each inside the card\'s content edges and no more than two lines: shorten the wording or check hintButton in popup/session-card.ts.');
+    }
     await popup.close();
 
     await page.bringToFront();
