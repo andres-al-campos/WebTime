@@ -1396,15 +1396,18 @@ function showEndSessionConfirm(): void {
       const lengthS = (cfg?.sessionLimit || 0) * 60;
       const slots = Math.floor(rules.bankSessions);
       const now = Math.min(slots, budget.bank);
-      // With nowhere for the minutes to go, the bank has nothing to show, and
-      // a full one would only say the time is about to be thrown away. The
-      // day's row is what is worth a glance instead.
+      // With no bank, or a full one, the minutes go back to the day's row, so
+      // the row is what fills. A full bank would only say the time is about to
+      // be thrown away.
       if (slots <= 0 || lengthS <= 0 || now >= slots) {
         const left = heldAt(budget, rules, today).daily;
+        const back = lengthS > 0 ? heldAt(deposit(budget, rules, today, remaining / lengthS), rules, today).daily : left;
         renderGateDots(dots, 'row', left, rules.sessionsPerDay);
-        rowLine.textContent = `${left}/${rules.sessionsPerDay} sessions left`;
+        if (back > left) setTimeout(() => renderGateDots(dots, 'row', left, rules.sessionsPerDay, back), 350);
+        rowLine.textContent = `${Math.floor(left)}/${rules.sessionsPerDay} sessions left`;
         rowLine.style.display = '';
-        body.style.display = 'none';
+        if (back > left) body.textContent = `${formatClock(remaining)} goes back to today's sessions`;
+        else body.style.display = 'none';
         return;
       }
       const after = Math.min(slots, deposit(budget, rules, today, remaining / lengthS).bank);

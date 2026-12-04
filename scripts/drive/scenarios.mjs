@@ -169,6 +169,36 @@ async function dailyRow(opts) {
     await run.close();
   }
 
+  // A full bank: what an early end leaves goes back to the row instead.
+  run = await startRun({ ...opts, storage: seeded({ used: 0, bank: 3, day: today }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    if (!(await passGate(page))) return fail('The gate did not start a session.', 'check beginSession in background.ts.');
+    await stay(page, 3);
+    await page.keyboard.press('Control+e');
+    await page.locator('.web-time-end-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(600);
+    // The dots sit in a row inside the dialog, which has no class of its own.
+    const said = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.parentElement.innerText);
+    console.log(`  full bank confirm: ${JSON.stringify(said)}`);
+    if (!said.includes("goes back to today's sessions")) {
+      return fail('With the bank full the confirm does not say the time goes back to the row.',
+        "expected \"… goes back to today's sessions\": check the full-bank branch of the end-session confirm in content.ts.");
+    }
+    await page.locator('.web-time-end-ok').click();
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(900);
+    const back = await stored(run);
+    console.log(`  full bank, ended early: stored ${JSON.stringify(back)}`);
+    if (!(back?.used > 0 && back.used < 0.2) || back?.bank !== 3) {
+      return fail(`Ending early with a full bank stored ${JSON.stringify(back)}.`,
+        'expected the bank still at 3 and most of the dot back on the row (used just above 0): check deposit in session-budget.ts.');
+    }
+  } finally {
+    await run.close();
+  }
+
   // The row used up, the bank holding 2 of 3: the bank takes the row's place.
   run = await startRun({ ...opts, storage: seeded({ used: 3, bank: 2, day: today }) });
   try {
@@ -240,7 +270,7 @@ async function dailyRow(opts) {
   } finally {
     await run.close();
   }
-  return pass('the row refills at the reset, a start costs one dot, the bank shows once the row is used up, an empty row waits, old budgets carry over');
+  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, the bank shows once the row is used up, an empty row waits, old budgets carry over');
 }
 
 /** End session early with the shortcut: confirm, the gate, and the unused

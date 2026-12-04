@@ -1,14 +1,18 @@
 // How many sessions a site holds.
 //
 // A site with rules on gets a fixed row of sessions each day. Starting a session
-// uses one whole dot, and nothing else moves the row until the day resets, so
-// the count can be planned against. Every unspent minute goes to the bank, up
-// to its size: sessions left when the day ends, and what an early end or the
-// reset leaves of a running one. The bank is spent last and doesn't expire.
+// uses one whole dot, so the count can be planned against. Every unspent minute
+// goes to the bank, up to its size: sessions left when the day ends, and what an
+// early end or the reset leaves of a running one. The bank is spent last and
+// doesn't expire. Minutes an early end leaves past a full bank go back to the
+// day's row instead, so ending early pays even then; the day reset is what
+// stops saving turning into hoarding.
 //
-// The bank counts sessions in fractions, so minutes saved fill a dot. Only a
-// whole dot starts: a partial one is something to finish saving, and starting
-// it would bring back short sessions, each with its own gate and cooldown.
+// Row and bank count sessions in fractions, so minutes saved fill a dot. Only a
+// whole session starts: a partial one is something to finish saving, and
+// starting it would bring back short sessions, each with its own gate and
+// cooldown. A start takes the row's fraction first and the rest from the bank,
+// so the leftover piece is always the last one.
 //
 // The row is stored as how many were used, not how many are left: lowering a
 // setting and raising it again then gives back the same row by construction.
@@ -105,14 +109,21 @@ export function settle(b: Budget, rules: BudgetRules, today: string): Budget {
 }
 
 /**
- * Save `sessions` (a fraction is fine) to the bank. A bank already at or over
- * its size keeps what it has and takes no more.
+ * Save `sessions` (a fraction is fine): to the bank up to its size, then back
+ * to the day's row up to what it has used. Past both they're lost. A bank
+ * already at or over its size keeps what it has and takes no more.
  */
 export function deposit(b: Budget, rules: BudgetRules, today: string, sessions: number): Budget {
   const now = settle(b, rules, today);
+  if (sessions <= 0) return now;
   const { bankMax } = capsOf(rules);
-  if (sessions <= 0 || now.bank >= bankMax) return now;
-  return { ...now, bank: tidy(Math.min(bankMax, now.bank + sessions)) };
+  const toBank = Math.min(Math.max(0, bankMax - now.bank), sessions);
+  const toRow = Math.min(Math.max(0, now.used), sessions - toBank);
+  return {
+    ...now,
+    used: toRow > 0 ? tidy(now.used - toRow) : now.used,
+    bank: toBank > 0 ? tidy(now.bank + toBank) : now.bank,
+  };
 }
 
 /** What is held on `today`: the day's row and the bank, within the current settings. */
@@ -125,7 +136,7 @@ export function heldAt(b: Budget, rules: BudgetRules, today: string): { daily: n
 /** Whether a session can start on `today`. */
 export function canStart(b: Budget, rules: BudgetRules, today: string): boolean {
   const { daily, bank } = heldAt(b, rules, today);
-  return daily >= 1 || bank >= 1;
+  return tidy(daily + bank) >= 1;
 }
 
 /**
@@ -133,22 +144,29 @@ export function canStart(b: Budget, rules: BudgetRules, today: string): boolean 
  * budget, or what it becomes once a start that is counting down is spent, so
  * the dot drains in place. The bank is a backup, not something to
  * plan the day around, so it is shown only once the day's row is empty, and
- * then in the row's place, every slot of it. A bank's `held` can end in a
- * fraction: the dot still being saved.
+ * then in the row's place, every slot of it. A row with less than one session
+ * left counts as used up, and its fraction is shown in the bank, where the next
+ * start takes it from. `held` can end in a fraction: the dot still being saved.
  */
 export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: Budget = b):
   { kind: 'row' | 'bank'; held: number; slots: number } {
   const { perDay, bankMax } = capsOf(rules);
   const before = heldAt(b, rules, today);
   const after = heldAt(shown, rules, today);
-  if (before.daily === 0 && before.bank > 0) return { kind: 'bank', held: after.bank, slots: bankMax };
+  if (before.daily < 1 && before.bank > 0) {
+    return { kind: 'bank', held: Math.min(bankMax, tidy(after.bank + after.daily)), slots: bankMax };
+  }
   return { kind: 'row', held: after.daily, slots: perDay };
 }
 
-/** Start a session: one from the row, or a whole dot from the bank once the row is empty. */
+/**
+ * Start a session: one from the row, or, once the row has less than one left,
+ * what it has and the rest from the bank.
+ */
 export function spend(b: Budget, rules: BudgetRules, today: string): Budget | null {
   const now = settle(b, rules, today);
   const { daily, bank } = heldAt(now, rules, today);
-  if (daily >= 1) return { ...now, used: now.used + 1 };
-  return bank >= 1 ? { ...now, bank: tidy(bank - 1) } : null;
+  if (daily >= 1) return { ...now, used: tidy(now.used + 1) };
+  if (tidy(daily + bank) < 1) return null;
+  return { ...now, used: tidy(now.used + daily), bank: tidy(bank - (1 - daily)) };
 }

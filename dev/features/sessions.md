@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-02 16:30, at 3.0.1.
+Updated 2026-12-04 12:55, at 3.0.7.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -34,12 +34,15 @@ row of them, and each one is started by hand at a gate.
 - The gate has OK and nothing else: a site with rules on is either in a
   session or behind the gate, so there is nothing to cancel there.
 - The row is 4 sessions a day by default and is full again at the day reset.
-  Only a start or the reset moves it: a start costs exactly one dot.
+  A start costs exactly one dot; besides the reset, only an early end with
+  the bank full gives some back.
 - Lowering sessions per day or the bank hides what no longer fits instead of
   removing it, so raising the setting again brings it back.
 - Every session is the same length. A session that ends with time left puts
   it in the bank as part of a dot (10 minutes of a 40-minute session is a
-  quarter); it still cost its whole dot. Only whole dots start a session.
+  quarter); it still cost its whole dot. Only whole sessions start: a row
+  with less than one left counts as used up, and the gate shows its fraction
+  in the bank, where the next start takes it from first.
 - With the row and the bank both used up, the gate shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
   refill", centred together, and
@@ -48,9 +51,11 @@ row of them, and each one is started by hand at a gate.
 - The bank is for when the day runs out (2 sessions by default). Every unspent
   minute goes there, up to its size: what the row has left at the day reset,
   a day with no visit's whole row, and what a session ended early or by the
-  reset had left. Past a full bank they're lost. A start uses the row first
-  and a whole banked dot only once the row is empty. Banked sessions don't
-  expire.
+  reset had left. What an early end leaves past a full bank goes back to the
+  day's row, the dot it came from filling in as a pie; past that it's lost,
+  and so is what the reset brings past a full bank. A start uses the row
+  first and the bank only once the row has less than one left. Banked
+  sessions don't expire.
 - A session running when the day resets ends there, and what it had left goes
   to the bank.
 - Each finished session is recorded for [past-day sessions](past-day-sessions.md).
@@ -69,7 +74,8 @@ Preconditions: `npm run build`.
    clock verdicts `gate → running → gate`.
 
 `npm run drive -- daily-row` seeds the stored budget to check the new day, the
-cost of a start, the wait and a budget stored by the refilling design.
+cost of a start, an early end past a full bank, the wait and a budget stored
+by the refilling design.
 `npm run drive -- end-early` checks the cooldown and what an early end banks.
 
 Last driven: 2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
@@ -84,6 +90,11 @@ The owner checked the dots, the bank and the fades in Floorp on 2026-11-19: they
 of a 2-minute session; screenshots showed the row on its blue pill, the bank
 on purple with a half-filled dot, and the cooldown reading "Next session in 1:12"
 over its bar. The pills, the cooldown and the fades are not yet checked in Floorp.
+
+2026-12-04, Chrome headless: `daily-row` passed with a full bank: the confirm
+read "2/3 sessions left" and "1:58 goes back to today's sessions", and ending
+3 seconds in stored 0.025 used with the bank still at 3. The row's slice
+filling in, and a row fraction under one shown in the bank, were not seen.
 
 ## Gotchas
 

@@ -169,9 +169,52 @@ test('a start from the bank leaves the partial dot behind', () => {
   assert.equal(spend({ used: 3, bank: 1.4, day: D1 }, roomy, D1).bank, 0.4);
 });
 
-test('minutes past a full bank are lost', () => {
-  assert.equal(deposit({ used: 1, bank: 0.8, day: D1 }, rules, D1, 0.5).bank, 1);
-  assert.equal(deposit({ used: 1, bank: 1, day: D1 }, rules, D1, 0.5).bank, 1);
+test('minutes past a full bank go back to the row', () => {
+  assert.deepEqual(deposit({ used: 1, bank: 0.8, day: D1 }, rules, D1, 0.5), { used: 0.7, bank: 1, day: D1 });
+  assert.deepEqual(deposit({ used: 1, bank: 1, day: D1 }, rules, D1, 0.5), { used: 0.5, bank: 1, day: D1 });
+});
+
+test('minutes past a full bank and a full row are lost', () => {
+  assert.deepEqual(deposit({ used: 0.2, bank: 1, day: D1 }, rules, D1, 0.5), { used: 0, bank: 1, day: D1 });
+});
+
+test('a deposit loses nothing while the bank or the row has room', () => {
+  // Every quarter-step budget and eighth-step deposit within the caps.
+  for (let used = 0; used <= 3; used += 0.25) {
+    for (let bank = 0; bank <= 3; bank += 0.25) {
+      for (let x = 0; x <= 1; x += 0.125) {
+        const before = heldAt({ used, bank, day: D1 }, roomy, D1);
+        const after = heldAt(deposit({ used, bank, day: D1 }, roomy, D1, x), roomy, D1);
+        const want = Math.min(6, before.daily + before.bank + x);
+        assert.ok(Math.abs(after.daily + after.bank - want) < 1e-9,
+          `used ${used}, bank ${bank}, deposit ${x}: held ${after.daily + after.bank}, want ${want}`);
+        assert.ok(after.bank <= 3 && after.daily <= 3, `used ${used}, bank ${bank}, deposit ${x}: over a cap`);
+      }
+    }
+  }
+});
+
+test('a row with less than one left starts with the bank making up the rest', () => {
+  const b = { used: 2.08, bank: 1, day: D1 };
+  assert.equal(canStart(b, rules, D1), true);
+  assert.deepEqual(spend(b, rules, D1), { used: 3, bank: 0.92, day: D1 });
+});
+
+test('a row with less than one left and no bank does not start', () => {
+  const b = { used: 2.5, bank: 0, day: D1 };
+  assert.equal(canStart(b, { sessionsPerDay: 3, bankSessions: 0 }, D1), false);
+});
+
+test('a row with less than one left is shown in the bank', () => {
+  assert.deepEqual(dotsShown({ used: 2.5, bank: 1, day: D1 }, roomy, D1), { kind: 'bank', held: 1.5, slots: 3 });
+});
+
+test('a row refilled by an early end shows its fraction at the edge', () => {
+  assert.deepEqual(dotsShown({ used: 1.08, bank: 3, day: D1 }, roomy, D1), { kind: 'row', held: 1.92, slots: 3 });
+});
+
+test('a fraction left on the row goes to the bank at the reset', () => {
+  assert.equal(settle({ used: 2.5, bank: 0, day: D1 }, roomy, D2).bank, 0.5);
 });
 
 test('a deposit on a new day banks yesterday first', () => {

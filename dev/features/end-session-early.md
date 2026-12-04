@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-11-24 23:00, at 2.10.0.
+Updated 2026-12-04 12:55, at 3.0.7.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the gate comes up on a shorter cooldown.
@@ -14,13 +14,15 @@ and the gate comes up on a shorter cooldown.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
   holds solid and the slice ending would add filling in at half strength, and the time that is kept
   ("1:50 rolls over to banked sessions"). With a full bank, or none, it shows
-  the day's row and "2/5 sessions left" instead, and no line about the time. Enter
+  the day's row and "2/5 sessions left" instead, the slice going back to the
+  row filling in at half strength, and "1:50 goes back to today's sessions". Enter
   confirms; Escape or the shortcut again cancels. Media pauses while it's
   open and resumes on cancel; the clock is frozen while it's open and its tab
   is the one in front. Other tabs and sites keep counting.
 - The unused time goes to the bank as part of a dot: ending 10 seconds into a
-  2-minute session banks 0.92 of one. Past a full bank it's lost. The session
-  still costs its whole dot, and the next session is the usual length.
+  2-minute session banks 0.92 of one. Past a full bank it goes back to the
+  day's row. The session still costs its whole dot, and the next session is
+  the usual length.
 - The cooldown that follows is in proportion to what was used: stopping at a
   tenth of the session waits a tenth of the cooldown.
 
@@ -60,3 +62,10 @@ seconds into the next session. The popup's End session button and the recorded
   confirm, but a full one only says "look you're gonna throw your time away if
   you end session now". The row is the quick look at what's left; the toolbar
   popup is the higher-friction place for the bank. Applies *It doesn't scold*.
+- 2026-12-04 12:55, 3.0.7. **Past a full bank, the minutes go back to the row.** With them lost, a full
+  bank made ending early "feel like it's punishing you": a whole dot paid for
+  part of a session, so using every minute was the smart move. The row has
+  room by construction, since the session just took a dot from it, and the
+  day reset still caps saving. The leftover fraction is spent before the bank
+  and shown inside it, so the partial dot is always the last one. Applies
+  *It doesn't scold*.

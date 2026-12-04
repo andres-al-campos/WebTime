@@ -504,7 +504,7 @@ function heldBlock(h: Held, running: boolean, onTick: () => void = () => {}): HT
     // Whole sessions only: a dot still being saved can't be started.
     bank.textContent = banked >= 1 ? `+${Math.floor(banked)} banked` : '';
     for (let i = 0; i < count; i++) {
-      dots.children[i].classList.toggle('is-full', i < daily);
+      dots.children[i].classList.toggle('is-full', i < Math.floor(daily));
     }
     const refillsIn = `Sessions refill in ${formatClock(Math.ceil((nextDayResetAt(now, liveDayReset) - now) / 1000))}`;
     if (running) {
