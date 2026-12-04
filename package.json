@@ -1,6 +1,6 @@
 {
   "name": "webtime",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Track and take control of your time.",
   "scripts": {
     "test": "node --test test/*.test.mjs",
