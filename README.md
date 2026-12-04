@@ -37,7 +37,7 @@ A browser extension that turns browsing into sessions you start on purpose. When
 - **Session rules.** Set per site: session length, sessions a day, the base cooldown, and how many sessions the bank holds.
 - **The gate.** With no session running, the page is blurred and media is paused until you start one. Starting runs a countdown you can cancel, as long as you set it, and asks "Are you sure?", or a question you write.
 - **Cooldowns.** After a session there's a wait before the next. The wait is the base cooldown times the square root of the session's number, so it grows through the day. Stopping at a tenth of a session waits a tenth as long.
-- **The bank.** Sessions and minutes you don't use are saved. The bank is spent only after the day's sessions are used up, and banked sessions don't expire. Past its size, extra time is lost.
+- **The bank.** Sessions and minutes you don't use are saved. The bank is spent only after the day's sessions are used up, and banked sessions don't expire. Past its size, minutes from ending early go back to the day's sessions, and what the day leaves past it is lost.
 - **End a session early.** With Ctrl+E (or a shortcut you pick) or from the popup. The unused time fills the bank and the cooldown is shorter.
 - **Nudges.** The timer swells to 7 times its size and the page blurs for half a second. They come at golden-ratio points of the session (38%, 62%, 76%), so they get closer together near the end. You set how many, or none.
 - **Wind-down.** In the last 60 seconds, a bar across the top drains and the page dims up to 30%, so the end isn't sudden.
