@@ -181,7 +181,13 @@ async function dailyRow(opts) {
     await page.waitForTimeout(600);
     // The dots sit in a row inside the dialog, which has no class of its own.
     const said = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.parentElement.innerText);
-    console.log(`  full bank confirm: ${JSON.stringify(said)}`);
+    const pulsing = await page.locator('.web-time-end-dots').evaluate(
+      (el) => [...el.children].filter((d) => d.firstElementChild?.getAnimations().length).length);
+    console.log(`  full bank confirm: ${JSON.stringify(said)}, ${pulsing} dot(s) pulsing`);
+    if (pulsing !== 1) {
+      return fail(`The confirm's slice going back to the row pulses on ${pulsing} dots, not 1.`,
+        'the ghost layer of the dot being added to should run GATE_GHOST_PULSE: check renderGateDots in content.ts.');
+    }
     if (!said.includes("goes back to today's sessions")) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
         "expected \"… goes back to today's sessions\": check the full-bank branch of the end-session confirm in content.ts.");

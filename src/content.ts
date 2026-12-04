@@ -777,8 +777,8 @@ const GATE_MAX_DOTS = 10;
 // was restarting.
 const GATE_START_TIMEOUT_MS = 4000;
 
-// The dot's fill is a conic-gradient up to --wt-gate-fill, then the slice
-// being added up to --wt-gate-add. A custom property
+// The dot's fill is a conic-gradient up to --wt-gate-fill, and its ghost layer
+// the slice being added from there up to --wt-gate-add. A custom property
 // only transitions once it is registered with a type, which is what makes a
 // session visibly drain when it is used instead of blinking out. Where the
 // registration isn't supported the dot changes at once.
@@ -979,7 +979,6 @@ function renderGate(): void {
   scrap.style.display = view.scrap === undefined ? 'none' : 'inline-block';
   const scrapFill = `${Math.round((view.scrap ?? 0) * 1000) / 10}%`;
   scrap.style.setProperty('--wt-gate-fill', scrapFill);
-  scrap.style.setProperty('--wt-gate-add', scrapFill);
   q('line').textContent = view.line;
 
   // The old text fades out and the new in, written while nothing is visible.
@@ -1060,7 +1059,15 @@ function renderGate(): void {
 // An empty slot is a blue ring: a faint grey one disappeared against the gate.
 // The fill runs under the ring (border-box): stopped at the ring's inner edge,
 // the two antialiased separately and left a dark seam between them.
-const GATE_DOT_STYLE = `border: 2px solid ${GATE_DOT_BLUE}; background: conic-gradient(${GATE_DOT_BLUE} var(--wt-gate-fill), ${GATE_ADDING_FILL} 0 var(--wt-gate-add), transparent 0) border-box no-repeat;`;
+const GATE_DOT_STYLE = `position: relative; border: 2px solid ${GATE_DOT_BLUE}; background: conic-gradient(${GATE_DOT_BLUE} var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
+// The slice not saved yet is a layer of its own so it can breathe while the
+// rest holds still: slow (0.5 Hz) and down to a quarter, a pulse that reads as
+// "not yours yet" without turning into a warning.
+const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_ADDING_FILL} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
+const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
+  keyframes: [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
+  options: { duration: 2000, iterations: Infinity, easing: 'ease-in-out' },
+};
 
 /** The dots to draw and the line under them. */
 function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: Budget):
@@ -1084,9 +1091,11 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
   }
   row.style.borderColor = GATE_PILL[kind].border;
   row.style.backgroundColor = GATE_PILL[kind].fill;
+  const ease = `${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1)`;
   while (row.children.length < count) {
     row.appendChild(makeEl('span', {
-      style: `width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; box-sizing: border-box; ${GATE_DOT_STYLE} transition: --wt-gate-fill ${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1), --wt-gate-add ${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1);`,
+      style: `width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; box-sizing: border-box; ${GATE_DOT_STYLE} transition: --wt-gate-fill ${ease};`,
+      children: [makeEl('span', { style: `${GATE_GHOST_STYLE} transition: --wt-gate-fill ${ease}, --wt-gate-add ${ease};` })],
     }));
   }
   while (row.children.length > count) row.lastElementChild!.remove();
@@ -1095,8 +1104,13 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
     const dot = row.children[i] as HTMLElement;
     const fill = i < whole ? 1 : i === whole ? held - whole : 0;
     const upTo = Math.max(fill, Math.min(1, Math.max(0, adding - i)));
+    const ghost = dot.firstElementChild as HTMLElement;
     dot.style.setProperty('--wt-gate-fill', `${Math.round(fill * 1000) / 10}%`);
-    dot.style.setProperty('--wt-gate-add', `${Math.round(upTo * 1000) / 10}%`);
+    ghost.style.setProperty('--wt-gate-fill', `${Math.round(fill * 1000) / 10}%`);
+    ghost.style.setProperty('--wt-gate-add', `${Math.round(upTo * 1000) / 10}%`);
+    const pulsing = ghost.getAnimations().length > 0;
+    if (upTo > fill && !pulsing && !matchMedia('(prefers-reduced-motion: reduce)').matches) ghost.animate(GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
+    else if (upTo <= fill && pulsing) ghost.getAnimations().forEach((a) => a.cancel());
   }
 }
 
