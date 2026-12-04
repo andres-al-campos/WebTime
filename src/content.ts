@@ -84,6 +84,11 @@ const CSS_RESET = `
 // the 13px it started at, which read small inside the cooldown button.
 const DIALOG_BUTTON_STYLE = 'height: 36px; padding: 0; box-sizing: border-box; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 36px; font-variant-numeric: tabular-nums;';
 const DIALOG_BUTTON_WIDTH = '112px';
+// The end confirm's gaps, measured from the dots' box (the pill, or the same
+// box left transparent for the row) so both kinds are one height: the title,
+// the dots and the count are equally spaced, the two text lines sit closer.
+const END_GAP_PX = 16;
+const END_LINE_GAP_PX = 10;
 
 /**
  * Build an element via the DOM API instead of innerHTML. `style` is a static
@@ -1412,10 +1417,9 @@ function showEndSessionConfirm(): void {
     opacity: 0 !important;
     transition: opacity 0.3s ease !important;
   `;
-  // Title, then what happens to the unused time. The gap under the title is
-  // what makes it read as a heading rather than the first of three equal lines.
+  // Title, then what happens to the unused time.
   const title = makeEl('div', {
-    style: 'font-size: 18px; font-weight: 600; color: #eee; margin-bottom: 21px; line-height: 1.3;',
+    style: `font-size: 18px; font-weight: 600; color: #eee; margin-bottom: ${END_GAP_PX}px; line-height: 1.3;`,
     text: `End Session ${lastSessionNum ?? ''}?`,
   });
 
@@ -1435,14 +1439,14 @@ function showEndSessionConfirm(): void {
   });
   // Held at one line's height from the start, so the count arriving from
   // storage doesn't grow the dialog under the cursor.
-  const rowLine = makeEl('div', { style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px;', text: '\u00a0' });
-  const dotsRow = makeEl('div', { style: 'margin-bottom: 20px; min-height: 42px;', children: [dots, toRow, rowLine] });
+  const rowLine = makeEl('div', { style: `font-size: 13px; color: #aaa; line-height: 18px; margin-top: ${END_GAP_PX}px;`, text: '\u00a0' });
+  const dotsRow = makeEl('div', { style: `margin-bottom: ${END_LINE_GAP_PX}px; min-height: 42px;`, children: [dots, toRow, rowLine] });
 
   // #ccc, same as the gate's body line: these two dialogs sit in the same flow
   // and their body copy should not step. Clock-style, same formatClock as the
   // timer the number is read against.
   const body = makeEl('div', {
-    style: 'font-size: 14px; color: #ccc; margin-bottom: 20px; line-height: 1.5;',
+    style: `font-size: 14px; color: #ccc; margin-bottom: ${END_GAP_PX}px; line-height: 1.5;`,
     // Where it goes is the dots' job: the bank, the row or both.
     text: `Unused ${formatClock(remaining)} rolls over`,
   });
@@ -1465,7 +1469,10 @@ function showEndSessionConfirm(): void {
         renderGateDots(dots, 'row', left, rules.sessionsPerDay);
         if (back > left) setTimeout(() => renderGateDots(dots, 'row', left, rules.sessionsPerDay, back), 350);
         rowLine.textContent = sessionsChangeLine(left, back);
-        if (!(back > left)) body.style.display = 'none';
+        if (!(back > left)) {
+          body.style.display = 'none';
+          dotsRow.style.marginBottom = `${END_GAP_PX}px`;
+        }
         return;
       }
       const deposited = deposit(budget, rules, today, remaining / lengthS);
