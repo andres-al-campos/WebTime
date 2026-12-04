@@ -1087,7 +1087,9 @@ const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; b
 const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
   keyframes: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }],
-  options: { duration: 2000, iterations: Infinity, easing: 'ease-in-out' },
+  // Linear, chosen over easing each half. An easing here applies to the whole
+  // cycle, not each half, and lingered at full while rushing the dim point.
+  options: { duration: 2000, iterations: Infinity, easing: 'linear' },
 };
 
 /** The dots to draw and the line under them. */
