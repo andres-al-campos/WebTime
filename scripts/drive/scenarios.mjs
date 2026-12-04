@@ -215,6 +215,14 @@ async function dailyRow(opts) {
     await stay(page, 3);
     await page.keyboard.press('Control+e');
     await page.locator('.web-time-end-ok').waitFor({ state: 'visible', timeout: 5000 });
+    // Dots already full open full: none of them is moving as the dialog appears.
+    await page.waitForFunction(() => document.querySelector('.web-time-end-dots')?.children.length > 0);
+    const moving = await page.locator('.web-time-end-dots').evaluate(
+      (el) => [...el.children].filter((d) => d.getAnimations().length).length);
+    if (moving) {
+      return fail(`Opening the confirm, ${moving} of the bank's dots animate though nothing changed in them.`,
+        'set every dot\'s fill before anything reads styles back (getAnimations, offsetHeight): a read in between lays out the dots still unset at 0%, and setting them then transitions from there. Check renderGateDots in content.ts.');
+    }
     await page.waitForTimeout(600);
     const toRow = await page.locator('.web-time-end-to-row').evaluate((el) => ({
       shown: getComputedStyle(el).display !== 'none',

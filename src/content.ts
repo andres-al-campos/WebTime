@@ -1079,6 +1079,7 @@ const GATE_DOT_STYLE = `position: relative; border: 2px solid ${GATE_DOT_BLUE}; 
 // rest holds still: slow (0.5 Hz) and down to a quarter, a pulse that reads as
 // "not yours yet" without turning into a warning.
 const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_ADDING_FILL} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
+const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
   keyframes: [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
   options: { duration: 2000, iterations: Infinity, easing: 'ease-in-out' },
@@ -1123,9 +1124,16 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
     dot.style.setProperty('--wt-gate-fill', `${Math.round(fill * 1000) / 10}%`);
     ghost.style.setProperty('--wt-gate-fill', `${Math.round(fill * 1000) / 10}%`);
     ghost.style.setProperty('--wt-gate-add', `${Math.round(upTo * 1000) / 10}%`);
-    const pulsing = ghost.getAnimations().length > 0;
-    if (upTo > fill && !pulsing && !matchMedia('(prefers-reduced-motion: reduce)').matches) animateEl(ghost, GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
-    else if (upTo <= fill && pulsing) ghost.getAnimations().forEach((a) => a.cancel());
+    // Kept in a map, not read back with getAnimations: that lays out the dots
+    // still to be set, and they then transition from 0% to full.
+    const pulse = ghostPulses.get(ghost);
+    if (upTo > fill && !pulse && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const started = animateEl(ghost, GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
+      if (started) ghostPulses.set(ghost, started);
+    } else if (upTo <= fill && pulse) {
+      pulse.cancel();
+      ghostPulses.delete(ghost);
+    }
   }
 }
 
