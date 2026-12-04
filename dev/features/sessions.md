@@ -132,11 +132,6 @@ dot by half. Neither was looked at on screen yet.
   nearly its whole dot back and a sliver of the cooldown, which looks like a
   loophole worth a minimum cooldown. It is the point: "quick checking is
   exactly the behaviour the app should incentivize". Applies *It doesn't scold*.
-- 2026-12-04 13:22, 3.0.7. **The row's scrap sits beside the bank, not in it.** Folding a row
-  fraction into the bank's gauge looks tidier, but against a full bank it
-  vanished and a start then seemed to cost a sliver. As its own blue dot to
-  the right of the pill, where a start drains first, "it doesn't hide
-  anything".
 - 2026-11-24 17:38, 2.10.0. **A session running at the day reset ends there.** Carrying it across
   looks like the obvious fix. The owner chose the ending so that "every day the
   first thing you see" is the gate. Its unused time goes to the bank.

@@ -139,6 +139,10 @@ the time and version it was made or reworded at.
   time, then you use that time at a later time", and "humans like to see
   number go up". The opposite is use-it-or-lose-it, which starts only at the
   day reset once the bank is full, so saving can't turn into endless hoarding.
+- 2026-12-04 13:52, 3.1.1. **The dots show the whole ledger.** Every fraction of a session that counts
+  is drawn where it really is, and whatever a start or an end would move is
+  shown moving, so each one looks like what it costs. Why: a hidden amount
+  makes a session's cost feel arbitrary, and what you can see you can budget.
 
 ## Calls
 
