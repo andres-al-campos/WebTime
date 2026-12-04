@@ -223,6 +223,33 @@ async function dailyRow(opts) {
     await run.close();
   }
 
+  // Half a session left on the row, the bank full: the half is a dot of its
+  // own beside the pill, and a start drains it and the rest from the bank.
+  run = await startRun({ ...opts, storage: seeded({ used: 2.5, bank: 3, day: today }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(900);
+    const scrapOf = () => page.locator('.web-time-gate-scrap').evaluate(
+      (el) => ({ shown: getComputedStyle(el).display !== 'none', fill: el.style.getPropertyValue('--wt-gate-fill') }));
+    const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
+    console.log(`  half left on the row: ${JSON.stringify(shown)}`);
+    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3/3 banked sessions left') {
+      return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
+        'expected the full bank on its pill and a half-filled dot beside it, over "3/3 banked sessions left": check dotsShown in session-budget.ts and renderGate in content.ts.');
+    }
+    await page.locator('.web-time-gate-ok').click();
+    await page.waitForTimeout(900);
+    const starting = { filled: await filled(page), scrap: await scrapOf() };
+    console.log(`  counting down from the half: ${JSON.stringify(starting)}`);
+    if (starting.filled !== 2 || starting.scrap.fill !== '0%') {
+      return fail(`Starting from half a session on the row shows ${JSON.stringify(starting)}.`,
+        'during the countdown the half dot should drain and the last banked dot drain by half: check spend in session-budget.ts.');
+    }
+  } finally {
+    await run.close();
+  }
+
   run = await startRun({ ...opts, storage: seeded({ used: 3, bank: 0, day: today }) });
   try {
     const page = await openPage(run, { gate: false });
@@ -270,7 +297,7 @@ async function dailyRow(opts) {
   } finally {
     await run.close();
   }
-  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, the bank shows once the row is used up, an empty row waits, old budgets carry over');
+  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a row scrap sits beside the bank, the bank shows once the row is used up, an empty row waits, old budgets carry over');
 }
 
 /** End session early with the shortcut: confirm, the gate, and the unused

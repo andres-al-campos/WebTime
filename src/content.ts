@@ -848,6 +848,12 @@ function buildGateDialog(): void {
     className: 'web-time-gate-dots',
     style: 'display: inline-flex; gap: 10px; padding: 8px 11px; border: 2px solid transparent; border-radius: 999px; vertical-align: top; transition: background-color 300ms ease, border-color 300ms ease;',
   });
+  // What the row has left under one session, beside the bank on the right,
+  // where a start drains first. Level with the pill's dots: its padding plus border.
+  const scrap = makeEl('span', {
+    className: 'web-time-gate-scrap',
+    style: `display: none; width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; vertical-align: top; margin: 10px 0 0 10px; ${GATE_DOT_STYLE} transition: --wt-gate-fill ${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1);`,
+  });
   // The count in words: a number reads at a glance where dots have to be counted.
   const line = makeEl('div', {
     className: 'web-time-gate-line',
@@ -855,7 +861,7 @@ function buildGateDialog(): void {
   });
   const sessions = makeEl('div', {
     className: 'web-time-gate-sessions',
-    children: [dots, line],
+    children: [dots, scrap, line],
   });
   // Only the wait has a body: its clock, and what it counts to.
   const body = makeEl('div', {
@@ -969,6 +975,11 @@ function renderGate(): void {
   // appears once the day's row is empty, and then in the row's place.
   const view = sessionsView(budget, rules, today, starting ? spend(budget, rules, today) ?? budget : budget);
   renderGateDots(q('dots'), view.kind, view.held, view.slots);
+  const scrap = q('scrap');
+  scrap.style.display = view.scrap === undefined ? 'none' : 'inline-block';
+  const scrapFill = `${Math.round((view.scrap ?? 0) * 1000) / 10}%`;
+  scrap.style.setProperty('--wt-gate-fill', scrapFill);
+  scrap.style.setProperty('--wt-gate-add', scrapFill);
   q('line').textContent = view.line;
 
   // The old text fades out and the new in, written while nothing is visible.
@@ -1053,7 +1064,7 @@ const GATE_DOT_STYLE = `border: 2px solid ${GATE_DOT_BLUE}; background: conic-gr
 
 /** The dots to draw and the line under them. */
 function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: Budget):
-  { kind: 'row' | 'bank'; held: number; slots: number; line: string } {
+  { kind: 'row' | 'bank'; held: number; slots: number; scrap?: number; line: string } {
   const dots = dotsShown(budget, rules, today, shown);
   // A dot still being saved isn't one you can start, so the count is whole dots.
   const count = `${Math.floor(dots.held)}/${dots.slots}`;

@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-04 12:55, at 3.0.7.
+Updated 2026-12-04 13:22, at 3.0.7.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -41,8 +41,9 @@ row of them, and each one is started by hand at a gate.
 - Every session is the same length. A session that ends with time left puts
   it in the bank as part of a dot (10 minutes of a 40-minute session is a
   quarter); it still cost its whole dot. Only whole sessions start: a row
-  with less than one left counts as used up, and the gate shows its fraction
-  in the bank, where the next start takes it from first.
+  with less than one left counts as used up: the gate shows the bank, with
+  the row's fraction as a blue dot of its own to the right of the pill, and
+  a start takes that first and the rest from the bank, so both drain.
 - With the row and the bank both used up, the gate shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
   refill", centred together, and
@@ -93,8 +94,10 @@ over its bar. The pills, the cooldown and the fades are not yet checked in Floor
 
 2026-12-04, Chrome headless: `daily-row` passed with a full bank: the confirm
 read "2/3 sessions left" and "1:58 goes back to today's sessions", and ending
-3 seconds in stored 0.025 used with the bank still at 3. The row's slice
-filling in, and a row fraction under one shown in the bank, were not seen.
+3 seconds in stored 0.025 used with the bank still at 3. Half a session on
+the row beside a full bank showed the 3 banked dots and a 50% dot beside the
+pill over "3/3 banked sessions left"; Start drained it and the last banked
+dot by half. Neither was looked at on screen yet.
 
 ## Gotchas
 
@@ -125,6 +128,11 @@ filling in, and a row fraction under one shown in the bank, were not seen.
 
 ## Calls
 
+- 2026-12-04 13:22, 3.0.7. **The row's scrap sits beside the bank, not in it.** Folding a row
+  fraction into the bank's gauge looks tidier, but against a full bank it
+  vanished and a start then seemed to cost a sliver. As its own blue dot to
+  the right of the pill, where a start drains first, "it doesn't hide
+  anything".
 - 2026-11-24 17:38, 2.10.0. **A session running at the day reset ends there.** Carrying it across
   looks like the obvious fix. The owner chose the ending so that "every day the
   first thing you see" is the gate. Its unused time goes to the bank.

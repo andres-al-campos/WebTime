@@ -205,8 +205,13 @@ test('a row with less than one left and no bank does not start', () => {
   assert.equal(canStart(b, { sessionsPerDay: 3, bankSessions: 0 }, D1), false);
 });
 
-test('a row with less than one left is shown in the bank', () => {
-  assert.deepEqual(dotsShown({ used: 2.5, bank: 1, day: D1 }, roomy, D1), { kind: 'bank', held: 1.5, slots: 3 });
+test('a row with less than one left is a dot beside the bank', () => {
+  assert.deepEqual(dotsShown({ used: 2.5, bank: 3, day: D1 }, roomy, D1), { kind: 'bank', held: 3, slots: 3, scrap: 0.5 });
+});
+
+test('a start from a row scrap drains the scrap and a slice of the bank', () => {
+  const b = { used: 2.5, bank: 3, day: D1 };
+  assert.deepEqual(dotsShown(b, roomy, D1, spend(b, roomy, D1)), { kind: 'bank', held: 2.5, slots: 3, scrap: 0 });
 });
 
 test('a row refilled by an early end shows its fraction at the edge', () => {
