@@ -128,6 +128,10 @@ dot by half. Neither was looked at on screen yet.
 
 ## Calls
 
+- 2026-12-04 14:03, 3.1.1. **The count is in sessions, not minutes.** Minutes left looks like the
+  clearer number, but "minutes might make people want to spend them more,
+  cause everyone knows that currency". A decimal count with no "/4" was weighed
+  and left for later.
 - 2026-12-04 13:51, 3.1.1. **A short session costs only what it used.** A one-minute check gets
   nearly its whole dot back and a sliver of the cooldown, which looks like a
   loophole worth a minimum cooldown. It is the point: "quick checking is
