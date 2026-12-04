@@ -1075,13 +1075,13 @@ function renderGate(): void {
 // the two antialiased separately and left a dark seam between them.
 const GATE_DOT_STYLE = `position: relative; border: 2px solid ${GATE_DOT_BLUE}; background: conic-gradient(${GATE_DOT_BLUE} var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
 // The slice not saved yet is a layer of its own so it can breathe while the
-// rest holds still: from a quarter up to full strength every 2 seconds. Full at
+// rest holds still: from 40% up to full strength every 2 seconds. Full at
 // the top reads as "about to be yours"; at half strength it was too faint, and
 // faster reads as a warning.
 const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_DOT_BLUE} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
 const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
-  keyframes: [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
+  keyframes: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }],
   options: { duration: 2000, iterations: Infinity, easing: 'ease-in-out' },
 };
 
