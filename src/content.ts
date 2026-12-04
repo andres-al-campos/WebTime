@@ -103,6 +103,21 @@ function makeEl(
   return el;
 }
 
+declare const cloneInto: (<T>(obj: T, target: Window) => T) | undefined;
+
+/**
+ * `el.animate` for a content script. Every animation goes through here; the
+ * firefox-xrays test fails on a direct call.
+ */
+function animateEl(el: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation | null {
+  const frames = typeof cloneInto === 'function' ? cloneInto(keyframes, window) : keyframes;
+  try {
+    return el.animate(frames, options);
+  } catch {
+    return null;
+  }
+}
+
 // Queue of popup-show functions — at most one mandatory popup visible at a time.
 // When a popup is dismissed it calls dequeuePopup() to show the next waiting one.
 const popupQueue: Array<() => void> = [];
@@ -1040,7 +1055,7 @@ function renderGate(): void {
   if (gateDialog.style.height !== height) {
     const was = gateDialog.offsetHeight;
     gateDialog.style.height = height;
-    gateDialog.animate(
+    animateEl(gateDialog,
       [{ height: `${was}px` }, { height }],
       { duration: GATE_TEXT_IN_MS, easing: 'cubic-bezier(.2,.8,.2,1)' },
     );
@@ -1109,7 +1124,7 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
     ghost.style.setProperty('--wt-gate-fill', `${Math.round(fill * 1000) / 10}%`);
     ghost.style.setProperty('--wt-gate-add', `${Math.round(upTo * 1000) / 10}%`);
     const pulsing = ghost.getAnimations().length > 0;
-    if (upTo > fill && !pulsing && !matchMedia('(prefers-reduced-motion: reduce)').matches) ghost.animate(GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
+    if (upTo > fill && !pulsing && !matchMedia('(prefers-reduced-motion: reduce)').matches) animateEl(ghost, GATE_GHOST_PULSE.keyframes, GATE_GHOST_PULSE.options);
     else if (upTo <= fill && pulsing) ghost.getAnimations().forEach((a) => a.cancel());
   }
 }
