@@ -205,6 +205,39 @@ async function dailyRow(opts) {
     await run.close();
   }
 
+  // A bank with half a dot of room: it fills, and the rest goes back to the row
+  // as a dot beside the pill.
+  run = await startRun({ ...opts, storage: seeded({ used: 0, bank: 2.5, day: today }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    if (!(await passGate(page))) return fail('The gate did not start a session.', 'check beginSession in background.ts.');
+    await stay(page, 3);
+    await page.keyboard.press('Control+e');
+    await page.locator('.web-time-end-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(600);
+    const toRow = await page.locator('.web-time-end-to-row').evaluate((el) => ({
+      shown: getComputedStyle(el).display !== 'none',
+      add: el.firstElementChild?.firstElementChild?.style.getPropertyValue('--wt-gate-add'),
+      pulsing: !!el.firstElementChild?.firstElementChild?.getAnimations().length,
+    }));
+    console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}`);
+    if (!toRow.shown || !toRow.pulsing || !(parseFloat(toRow.add) > 40 && parseFloat(toRow.add) < 50)) {
+      return fail(`With half a dot of room in the bank the confirm's row dot is ${JSON.stringify(toRow)}.`,
+        'expected a pulsing dot beside the pill filling about 47% (what the bank had no room for): check the bank branch of the end-session confirm in content.ts.');
+    }
+    await page.locator('.web-time-end-ok').click();
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    const split = await stored(run);
+    console.log(`  split, ended early: stored ${JSON.stringify(split)}`);
+    if (split?.bank !== 3 || !(split.used > 0.5 && split.used < 0.6)) {
+      return fail(`Ending early with half a dot of room in the bank stored ${JSON.stringify(split)}.`,
+        'expected the bank at 3 and the rest back on the row (used just above 0.5): check deposit in session-budget.ts.');
+    }
+  } finally {
+    await run.close();
+  }
+
   // The row used up, the bank holding 2 of 3: the bank takes the row's place.
   run = await startRun({ ...opts, storage: seeded({ used: 3, bank: 2, day: today }) });
   try {
@@ -303,7 +336,7 @@ async function dailyRow(opts) {
   } finally {
     await run.close();
   }
-  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a row scrap sits beside the bank, the bank shows once the row is used up, an empty row waits, old budgets carry over');
+  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a split shows both shares, a row scrap sits beside the bank, the bank shows once the row is used up, an empty row waits, old budgets carry over');
 }
 
 /** End session early with the shortcut: confirm, the gate, and the unused

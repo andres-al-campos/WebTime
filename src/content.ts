@@ -1401,8 +1401,15 @@ function showEndSessionConfirm(): void {
     className: 'web-time-end-dots',
     style: 'display: inline-flex; gap: 10px; padding: 8px 11px; border: 2px solid transparent; border-radius: 999px; height: 42px; box-sizing: border-box; vertical-align: top;',
   });
+  // What a bank with too little room passes back to the row: one dot to the
+  // right of the pill, 10px off it as on the gate, so the dots show the whole of
+  // what rolls over.
+  const toRow = makeEl('div', {
+    className: 'web-time-end-to-row',
+    style: 'display: none; padding: 8px 0 8px 8px; border: 2px solid transparent; height: 42px; box-sizing: border-box; vertical-align: top;',
+  });
   const rowLine = makeEl('div', { style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px; display: none;' });
-  const dotsRow = makeEl('div', { style: 'margin-bottom: 20px; min-height: 42px;', children: [dots, rowLine] });
+  const dotsRow = makeEl('div', { style: 'margin-bottom: 20px; min-height: 42px;', children: [dots, toRow, rowLine] });
 
   // #ccc, same as the gate's body line: these two dialogs sit in the same flow
   // and their body copy should not step. Clock-style, same formatClock as the
@@ -1435,10 +1442,21 @@ function showEndSessionConfirm(): void {
         else body.style.display = 'none';
         return;
       }
-      const after = Math.min(slots, deposit(budget, rules, today, remaining / lengthS).bank);
+      const deposited = deposit(budget, rules, today, remaining / lengthS);
+      const after = Math.min(slots, deposited.bank);
+      const rowNow = heldAt(budget, rules, today).daily;
+      const rowBack = heldAt(deposited, rules, today).daily - rowNow;
+      const rowFrom = rowNow - Math.floor(rowNow);
       renderGateDots(dots, 'bank', now, slots);
+      if (rowBack > 0) {
+        toRow.style.display = 'inline-flex';
+        renderGateDots(toRow, 'row', rowFrom, 1);
+      }
       // A moment later, so the slice OK would add visibly fills in.
-      setTimeout(() => renderGateDots(dots, 'bank', now, slots, after), 350);
+      setTimeout(() => {
+        renderGateDots(dots, 'bank', now, slots, after);
+        if (rowBack > 0) renderGateDots(toRow, 'row', rowFrom, 1, Math.min(1, rowFrom + rowBack));
+      }, 350);
     }).catch(() => {});
   }
 
