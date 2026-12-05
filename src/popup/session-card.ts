@@ -13,7 +13,7 @@ import { MSG, STORAGE } from '../shared/protocol.js';
 import { displayFor, type ActiveSession } from '../shared/session-model.js';
 import { DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
 import {
-  budgetRules, canStart, readBudget, sessionCount,
+  budgetRules, canStart, nextShare, readBudget, sessionCount,
   DEFAULT_SESSIONS_PER_DAY, bankOf, heldAt, type Budget, type BudgetRules,
 } from '../shared/session-budget.js';
 import { liveHistory, readTrackedTime, type TrackedTimeRead } from '../shared/time-history.js';
@@ -428,7 +428,7 @@ export async function renderSessionSettingsCard(
     stepper({
       // The first cooldown; later ones grow by √n (session-cooldowns.ts).
       label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
-      hint: 'Wait this long before starting a new session. Each wait is a little longer, and shorter if you end early.',
+      hint: 'A break between sessions. Each wait is a little longer, and shorter if you end early.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.
       min: 0, max: 3600, step: 10, quantum: 1, zeroLabel: 'None',
       format: formatMinSec, parse: parseMinSec,
@@ -517,7 +517,8 @@ function heldBlock(h: Held, running: boolean, onTick: () => void = () => {}): HT
     if (running) {
       line.textContent = refillsIn;
     } else if (canStart(h.budget, h.rules, today)) {
-      line.textContent = `A ${formatClock(h.lengthSec + h.extraSec)} session is ready on the site. ${refillsIn}`;
+      const offered = Math.round(h.lengthSec * nextShare(h.budget, h.rules, today)) + h.extraSec;
+      line.textContent = `A ${formatClock(offered)} session is ready on the site. ${refillsIn}`;
     } else {
       line.textContent = h.rules.sessionsPerDay > 0 ? refillsIn : 'No sessions refill.';
     }

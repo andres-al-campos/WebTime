@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, sessionCount, sessionsLeftLine, sessionsChangeLine,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -159,10 +159,23 @@ test('unspent minutes fill the bank a fraction at a time', () => {
   assert.equal(b.bank, 1);
 });
 
-test('a partly saved dot does not start a session', () => {
+test('a partly saved dot left last starts a shorter final session', () => {
   const b = { used: 3, bank: 0.9, day: D1 };
+  assert.equal(canStart(b, rules, D1), true);
+  assert.equal(nextShare(b, rules, D1), 0.9);
+  assert.deepEqual(spend(b, rules, D1), { used: 3, bank: 0, day: D1 });
+});
+
+test('a piece too small to count as a tenth does not start', () => {
+  const b = { used: 3, bank: 0.05, day: D1 };
   assert.equal(canStart(b, rules, D1), false);
   assert.equal(spend(b, rules, D1), null);
+});
+
+test('a whole session held always starts whole', () => {
+  assert.equal(nextShare({ used: 3, bank: 1.4, day: D1 }, roomy, D1), 1);
+  assert.equal(nextShare({ used: 2.5, bank: 0.5, day: D1 }, roomy, D1), 1);
+  assert.equal(nextShare({ used: 0, bank: 0, day: D1 }, roomy, D1), 1);
 });
 
 test('a start from the bank leaves the partial dot behind', () => {
@@ -200,9 +213,12 @@ test('a row with less than one left starts with the bank making up the rest', ()
   assert.deepEqual(spend(b, rules, D1), { used: 3, bank: 0.92, day: D1 });
 });
 
-test('a row with less than one left and no bank does not start', () => {
+test('a row with less than one left and no bank starts what it has', () => {
+  const noBank = { sessionsPerDay: 3, bankSessions: 0 };
   const b = { used: 2.5, bank: 0, day: D1 };
-  assert.equal(canStart(b, { sessionsPerDay: 3, bankSessions: 0 }, D1), false);
+  assert.equal(nextShare(b, noBank, D1), 0.5);
+  assert.deepEqual(spend(b, noBank, D1), { used: 3, bank: 0, day: D1 });
+  assert.equal(canStart({ used: 3, bank: 0, day: D1 }, noBank, D1), false);
 });
 
 test('a row with less than one left is a dot beside the bank', () => {

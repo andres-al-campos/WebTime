@@ -23,6 +23,12 @@ export interface ActiveSession {
   /** Base limit in seconds, AS IT APPLIES TO THIS SESSION. Live-editable. */
   baseLength: number;
   /**
+   * The part of a full session this one is: under 1 only for a final session
+   * started from a leftover piece. Absent means 1. A length change keeps it,
+   * and what it leaves unused is banked against the full length.
+   */
+  share?: number;
+  /**
    * Seconds on top of baseLength: time an early end carried over.
    */
   carryover: number;
@@ -71,11 +77,13 @@ export function startSession(opts: {
   baseLength: number;
   sessionNum?: number;
   carryover?: number;
+  share?: number;
 }): ActiveSession {
   return {
     sessionNum: opts.sessionNum ?? 1,
     startDaily: opts.dailyTotal,
     baseLength: opts.baseLength,
+    ...(opts.share !== undefined && opts.share < 1 ? { share: opts.share } : {}),
     carryover: opts.carryover ?? 0,
     firedNudges: [],
     // Fresh randomness every session — the single Math.random call in this module.

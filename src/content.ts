@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, type Budget, type BudgetRules } from './shared/session-budget.js';
+import { canStart, nextShare, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, type Budget, type BudgetRules } from './shared/session-budget.js';
 import { cooldownLeft } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -257,7 +257,8 @@ function hasSession(): boolean {
 
 /** How long a session started at the gate right now would run; null if none can start. */
 function offeredSeconds(state: ShowGateMessage): number | null {
-  return canStart(state.budget, state.rules, state.budget.day) ? state.sessionLengthSeconds : null;
+  const share = nextShare(state.budget, state.rules, state.budget.day);
+  return share > 0 ? Math.round(state.sessionLengthSeconds * share) : null;
 }
 
 /**

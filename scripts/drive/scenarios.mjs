@@ -306,6 +306,32 @@ async function dailyRow(opts) {
     await run.close();
   }
 
+  // The row used up and 0.9 banked: the piece starts as a shorter final session.
+  run = await startRun({ ...opts, storage: seeded({ used: 3, bank: 0.9, day: today }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(900);
+    const offer = { title: await page.locator('.web-time-gate-title').innerText(), line: await line(page),
+      button: await page.locator('.web-time-gate-ok').innerText(), timer: (await readTimer(page)).text };
+    console.log(`  0.9 banked: ${JSON.stringify(offer)}`);
+    if (offer.title !== 'Session Ended' || offer.line !== '0.9 banked sessions left' || offer.button !== 'Start Session' || !offer.timer.includes('01:48')) {
+      return fail(`With the row used up and 0.9 banked the gate shows ${JSON.stringify(offer)}.`,
+        'expected "Session Ended", "0.9 banked sessions left", Start Session and the timer at 01:48 (0.9 of 2 minutes): check nextShare in session-budget.ts and offeredSeconds in content.ts.');
+    }
+    if (!(await passGate(page))) return fail('The gate did not start the final partial session.', 'check beginSession in background.ts.');
+    await stay(page, 2);
+    const running = (await readTimer(page)).text;
+    const left = await stored(run);
+    console.log(`  final partial running: timer "${running}", stored ${JSON.stringify(left)}`);
+    if (!/01:4\d/.test(running) || left?.bank !== 0) {
+      return fail(`The final partial session runs with timer "${running}" and stored ${JSON.stringify(left)}.`,
+        'expected about 1:46 left and the bank emptied: check beginSession (length × nextShare) in background.ts.');
+    }
+  } finally {
+    await run.close();
+  }
+
   run = await startRun({ ...opts, storage: seeded({ used: 3, bank: 0, day: today }) });
   try {
     const page = await openPage(run, { gate: false });
@@ -353,7 +379,7 @@ async function dailyRow(opts) {
   } finally {
     await run.close();
   }
-  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a split shows both shares, a row scrap sits beside the bank, the bank shows once the row is used up, an empty row waits, old budgets carry over');
+  return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a split shows both shares, a row scrap sits beside the bank, a last piece starts a shorter session, the bank shows once the row is used up, an empty row waits, old budgets carry over');
 }
 
 /** End session early with the shortcut: confirm, the gate, and the unused

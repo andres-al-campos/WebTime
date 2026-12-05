@@ -1,6 +1,6 @@
 # Sessions and the gate
 
-Updated 2026-12-04 14:07, at 3.1.1.
+Updated 2026-12-04 19:50, at 3.1.1.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a gate.
@@ -39,13 +39,16 @@ row of them, and each one is started by hand at a gate.
   the bank full gives some back.
 - Lowering sessions per day or the bank hides what no longer fits instead of
   removing it, so raising the setting again brings it back.
-- Every session is the same length. A session that ends with time left puts
+- Every session is the same length, but for a last piece. A session that ends with time left puts
   it in the bank as part of a dot (10 minutes of a 40-minute session is a
-  quarter); it still cost its whole dot. Only whole sessions start: a row
+  quarter); it still cost its whole dot. A start takes a whole session while
+  one is held. Once less than one is left in all, that piece (a tenth or more)
+  starts as a shorter final session: 0.9 of a 40-minute session runs 36
+  minutes, the gate's timer offering it first. A row
   with less than one left counts as used up: the gate shows the bank, with
   the row's fraction as a blue dot of its own to the right of the pill, and
   a start takes that first and the rest from the bank, so both drain.
-- With the row and the bank both used up, the gate shows no dots: "Final
+- With the row and the bank both used up (under a tenth left), the gate shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
   refill", centred together, and
   becomes the gate again on its own.
@@ -129,6 +132,11 @@ dot by half. Neither was looked at on screen yet.
 
 ## Calls
 
+- 2026-12-04 19:50, 3.1.1. **The last piece starts as a shorter session.** Only whole sessions used
+  to start, so a piece left last waited for more savings. Ending the final
+  session early then locked the day with time still in the bank. The owner:
+  "it should not lock you out! it should show you the final partial session."
+  Applies *Saving pays later*.
 - 2026-12-04 14:07, 3.1.1. **The count is in sessions, not minutes.** Minutes left looks like the
   clearer number, but "minutes might make people want to spend them more,
   cause everyone knows that currency". It counts to one decimal with no "/4",
@@ -159,13 +167,13 @@ dot by half. Neither was looked at on screen yet.
   The owner went back to banked: "it even makes you think of resources like
   money, and here your time is the resource." When the bank shows is the gate's
   business, not the name's. Applies *Saving pays later*.
-- 2026-11-24 19:39, 2.10.0. **Every session is one length; unspent minutes go to the bank.** Early-end
+- 2026-12-04 19:50, 3.1.1. **Every session is one length; unspent minutes go to the bank.** Early-end
   minutes used to stack onto the next session, which looks generous. In use
   there was "0 incentive to end a session early", the stacked minutes made "this
   huge first session" the next day, and with no gaps between sessions "it kind
-  of does encourage binging". Now the minutes fill a banked dot, and only a
-  whole dot starts: a partial one would bring back short sessions, each with its
-  own gate and cooldown. Applies *Saving pays later*.
+  of does encourage binging". Now the minutes fill a banked dot, and a whole
+  session starts while one is held; only the last piece runs short (see *The
+  last piece starts as a shorter session*). Applies *Saving pays later*.
 - 2026-11-24 19:39, 2.10.0. **Cooldowns between sessions grow by √n.** The old cooldowns were removed
   when sessions began refilling, and nothing kept sessions from running back to back. Linear
   growth (5, 10, 15…) adds up to over an hour at six sessions; √n keeps growing

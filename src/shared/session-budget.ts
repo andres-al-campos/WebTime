@@ -8,11 +8,11 @@
 // day's row instead, so ending early pays even then; the day reset is what
 // stops saving turning into hoarding.
 //
-// Row and bank count sessions in fractions, so minutes saved fill a dot. Only a
-// whole session starts: a partial one is something to finish saving, and
-// starting it would bring back short sessions, each with its own gate and
-// cooldown. A start takes the row's fraction first and the rest from the bank,
-// so the leftover piece is always the last one.
+// Row and bank count sessions in fractions, so minutes saved fill a dot. A start
+// takes a whole session while one is held: the row's fraction first and the
+// rest from the bank, so the leftover piece is always the last one. Once less
+// than a whole is left, that piece starts as a shorter final session rather
+// than locking the day: saved time is there to be used.
 //
 // The row is stored as how many were used, not how many are left: lowering a
 // setting and raising it again then gives back the same row by construction.
@@ -157,10 +157,26 @@ export function sessionsChangeLine(from: number, to: number, banked = false): st
   return `${a} → ${b} ${banked ? 'banked ' : ''}${b === '1' ? 'session' : 'sessions'}`;
 }
 
+/**
+ * The smallest piece that starts a session: the count's one decimal, so a
+ * piece too small to show as more than "0 sessions left" doesn't start either.
+ */
+export const MIN_START = 0.1;
+
+/**
+ * How much of a session the next start gets: 1 while a whole is held, else
+ * what is left as a shorter final session, or 0 when that is under MIN_START.
+ */
+export function nextShare(b: Budget, rules: BudgetRules, today: string): number {
+  const { daily, bank } = heldAt(b, rules, today);
+  const total = tidy(daily + bank);
+  if (total >= 1) return 1;
+  return total >= MIN_START ? total : 0;
+}
+
 /** Whether a session can start on `today`. */
 export function canStart(b: Budget, rules: BudgetRules, today: string): boolean {
-  const { daily, bank } = heldAt(b, rules, today);
-  return tidy(daily + bank) >= 1;
+  return nextShare(b, rules, today) > 0;
 }
 
 /**
@@ -186,13 +202,14 @@ export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: B
 }
 
 /**
- * Start a session: one from the row, or, once the row has less than one left,
- * what it has and the rest from the bank.
+ * Start a session of `nextShare`: one from the row, or, once the row has less
+ * than one left, what it has and the rest from the bank.
  */
 export function spend(b: Budget, rules: BudgetRules, today: string): Budget | null {
   const now = settle(b, rules, today);
   const { daily, bank } = heldAt(now, rules, today);
   if (daily >= 1) return { ...now, used: tidy(now.used + 1) };
-  if (tidy(daily + bank) < 1) return null;
-  return { ...now, used: tidy(now.used + daily), bank: tidy(bank - (1 - daily)) };
+  const share = nextShare(now, rules, today);
+  if (share <= 0) return null;
+  return { ...now, used: tidy(now.used + daily), bank: tidy(Math.max(0, bank - (share - daily))) };
 }

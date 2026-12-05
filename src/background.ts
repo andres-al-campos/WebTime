@@ -27,6 +27,7 @@ import {
   readBudget,
   settle,
   spend,
+  nextShare,
   deposit,
   DEFAULT_SESSIONS_PER_DAY,
   DEFAULT_BANK_SESSIONS,
@@ -1494,7 +1495,7 @@ function applyUpdatedSettings(): void {
       // preserved: shrinking the limit by N shrinks remaining by N.
       const { session: updated, expired } = changeLength(existing, {
         dailyTotal: dailyTotal(),
-        newBaseLength: newLimitSeconds,
+        newBaseLength: Math.round(newLimitSeconds * (existing.share ?? 1)),
       });
       sessions[domain] = updated;
 
@@ -1890,6 +1891,7 @@ async function beginSession(domain: Domain): Promise<void> {
   rolloverIfNewDay();
   if (cooldownLeft(cooldowns[domain]?.until, Date.now()) > 0) return syncGate(domain);
   delete cooldowns[domain];
+  const share = nextShare(budgetOf(domain, rules), rules, currentDateStr);
   const started = spend(budgetOf(domain, rules), rules, currentDateStr);
   if (!started) return syncGate(domain);
 
@@ -1897,10 +1899,12 @@ async function beginSession(domain: Domain): Promise<void> {
   saveBudgets();
   sessionsStartedToday[domain] = (sessionsStartedToday[domain] || 0) + 1;
   // Every session is one length: unspent minutes went to the bank instead.
-  const length = sessionLengthSeconds;
+  // A leftover piece under a whole session runs as a shorter final one.
+  const length = Math.round(sessionLengthSeconds * share);
   sessions[domain] = startSession({
     dailyTotal: dailyTotal(),
-    baseLength: sessionLengthSeconds,
+    baseLength: length,
+    share,
     sessionNum: sessionsStartedToday[domain],
   });
   saveSessionState();
@@ -1915,7 +1919,9 @@ function returnUnused(domain: Domain, session: ActiveSession): void {
   const remaining = displayFor(session, dailyTotal()).remaining;
   const rules = cachedDomainSessionLimit[domain]?.budgetRules;
   if (remaining <= 0 || !rules || session.baseLength <= 0) return;
-  budgets[domain] = deposit(budgetOf(domain, rules), rules, currentDateStr, remaining / session.baseLength);
+  // Against the full length: a shorter final session's minute is a full one's minute.
+  const fullLength = session.baseLength / (session.share ?? 1);
+  budgets[domain] = deposit(budgetOf(domain, rules), rules, currentDateStr, remaining / fullLength);
   saveBudgets();
 }
 
