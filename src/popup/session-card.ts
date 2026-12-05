@@ -421,7 +421,7 @@ export async function renderSessionSettingsCard(
   rowOne.append(
     stepper({
       label: 'Session length', value: cur.sessionLimit, unit: 'min',
-      hint: 'How long sessions last. End one early and its unused time rolls over.',
+      hint: 'How long sessions last. Unused time rolls over if you end early.',
       min: 1, max: 240, step: 1,
       onChange: v => { cur.sessionLimit = v; showMath(); persist(); },
     }).el,
@@ -430,7 +430,7 @@ export async function renderSessionSettingsCard(
       label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
       hint: 'Wait this long before starting a new session. Each wait is a little longer, and shorter if you end early.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.
-      min: 0, max: 3600, step: 15, quantum: 1, zeroLabel: 'None',
+      min: 0, max: 3600, step: 10, quantum: 1, zeroLabel: 'None',
       format: formatMinSec, parse: parseMinSec,
       onChange: v => { cur.cooldownMinutes = v / 60; persist(); },
     }).el
@@ -442,14 +442,14 @@ export async function renderSessionSettingsCard(
       // The row each day brings. Also the dots on the gate, so 10 is as many
       // as its row can hold.
       label: 'Sessions per day', value: cur.sessionsPerDay,
-      hint: "Refills this many at the start of the day. Unused ones go to your bank.",
+      hint: "Refills this many at the start of the day. Unused time goes to your bank.",
       min: 1, max: 10, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,
     stepper({
       // Sessions left over from quiet days, kept past a day's worth.
       label: 'Banked sessions', value: cur.bankSessions,
-      hint: "Only refills with time you didn't use. Gets spent when you run out of daily sessions.",
+      hint: "Used when you run out of daily sessions. They only refill with unused time and don't expire.",
       min: 0, max: 10, step: 1,
       onChange: v => { cur.bankSessions = v; persist(); },
     }).el
