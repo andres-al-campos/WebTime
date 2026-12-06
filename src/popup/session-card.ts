@@ -119,9 +119,15 @@ async function writeDomainLimits(domain: string, next: DomainLimits): Promise<vo
 // One hint open at a time, closed by a click anywhere else or Escape.
 let openHint: { el: HTMLElement; close: () => void } | null = null;
 
+// Long enough that a pointer passing over an ⓘ on its way to a stepper doesn't
+// flash its hint open.
+const HINT_HOVER_DELAY_MS = 150;
+
 /**
- * An ⓘ that opens its sentence in a box just above it. On click, not hover:
- * something that only answers a hover reads as decoration, and nobody finds it.
+ * An ⓘ that opens its sentence in a box just above it. Resting the pointer on
+ * it opens the hint and leaving closes it; a click opens it too and keeps it
+ * open until a click elsewhere or Escape. Hover alone wasn't enough: something
+ * that only answers a hover reads as decoration, and keyboards can't hover.
  * The box lives on <body> with fixed position, so a card's scroll or clipping
  * can't cut it off. It is kept inside its card's content edges, which also caps
  * its width: wide enough that each hint fits on two lines.
@@ -129,11 +135,12 @@ let openHint: { el: HTMLElement; close: () => void } | null = null;
 function hintButton(text: string): HTMLElement {
   const btn = el('button', 'sc-stepper-info', 'i');
   btn.setAttribute('aria-label', 'What is this?');
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const wasThis = openHint?.el === btn;
+  let pinned = false;
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const open = () => {
+    if (openHint?.el === btn) return;
     openHint?.close();
-    if (wasThis) return;
 
     const pop = el('div', 'sc-hint-pop', text);
     const card = btn.closest('.sc-card') as HTMLElement | null;
@@ -155,18 +162,35 @@ function hintButton(text: string): HTMLElement {
 
     const onAway = (ev: Event) => {
       if (ev instanceof KeyboardEvent && ev.key !== 'Escape') return;
-      if (ev.type === 'click' && pop.contains(ev.target as Node)) return;
+      if (ev.type === 'click' && (pop.contains(ev.target as Node) || btn.contains(ev.target as Node))) return;
       close();
     };
     const close = () => {
       document.removeEventListener('click', onAway, true);
       document.removeEventListener('keydown', onAway, true);
       pop.remove();
+      pinned = false;
       if (openHint?.el === btn) openHint = null;
     };
     document.addEventListener('click', onAway, true);
     document.addEventListener('keydown', onAway, true);
     openHint = { el: btn, close };
+  };
+
+  btn.addEventListener('mouseenter', () => {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(open, HINT_HOVER_DELAY_MS);
+  });
+  btn.addEventListener('mouseleave', () => {
+    clearTimeout(hoverTimer);
+    if (!pinned && openHint?.el === btn) openHint.close();
+  });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(hoverTimer);
+    if (pinned && openHint?.el === btn) { openHint.close(); return; }
+    open();
+    pinned = true;
   });
   return btn;
 }

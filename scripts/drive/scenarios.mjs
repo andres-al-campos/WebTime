@@ -710,11 +710,11 @@ async function sessionRules(opts) {
     await popup.waitForTimeout(500);
     const savedCooldown = (await run.storage('webTimeSettings'))?.domains?.localhost?.cooldownMinutes;
     console.log(`  base cooldown: ${readings.join(' → ')}, saved ${savedCooldown} minutes`);
-    // Each stepper's hint: inside the card's content edges, two lines at most.
+    // Each stepper's hint opens on hover: inside the card's content edges, two lines at most.
     const hints = [];
     for (const info of await popup.locator('#session-settings-card .sc-stepper-info').all()) {
-      await info.click();
-      await popup.waitForTimeout(250);
+      await info.hover();
+      await popup.waitForTimeout(400);
       hints.push(await popup.evaluate(() => {
         const pop = document.querySelector('.sc-hint-pop');
         const card = document.querySelector('#session-settings-card');
@@ -726,7 +726,25 @@ async function sessionRules(opts) {
         return { text: pop.textContent, lines, inside: p.left >= c.left + pad - 0.5 && p.right <= c.right - pad + 0.5 };
       }));
       if (process.env.DRIVE_SHOTS) await popup.screenshot({ path: `${process.env.DRIVE_SHOTS}/hint-${hints.length}.png` });
-      await popup.keyboard.press('Escape');
+      await popup.mouse.move(5, 5);
+      await popup.waitForTimeout(100);
+      if (await popup.locator('.sc-hint-pop').count()) {
+        return fail(`The hint "${hints.at(-1)?.text}" stayed open after the pointer left its ⓘ.`,
+          'expected it to close on mouseleave: check the mouseleave listener in hintButton in popup/session-card.ts.');
+      }
+    }
+    // A click still opens a hint and keeps it open after the pointer leaves, for keyboards and the curious.
+    const firstInfo = popup.locator('#session-settings-card .sc-stepper-info').first();
+    await firstInfo.click();
+    await popup.mouse.move(5, 5);
+    await popup.waitForTimeout(300);
+    const clickedOpen = await popup.locator('.sc-hint-pop').count();
+    await popup.keyboard.press('Escape');
+    const escClosed = !(await popup.locator('.sc-hint-pop').count());
+    console.log(`  hint by click: ${clickedOpen ? 'stays open' : 'closed'} after the pointer left, ${escClosed ? 'closed' : 'still open'} on Escape`);
+    if (!clickedOpen || !escClosed) {
+      return fail('A clicked hint should stay open after the pointer leaves and close on Escape.',
+        'check the click listener and the pinned flag in hintButton in popup/session-card.ts.');
     }
     console.log(`  hints: ${hints.map((h) => `${h.lines} line(s)${h.inside ? '' : ' OUTSIDE'} "${h.text}"`).join('; ')}`);
     const badHint = hints.find((h) => h.lines > 2 || !h.inside);
