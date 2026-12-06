@@ -421,14 +421,14 @@ export async function renderSessionSettingsCard(
   rowOne.append(
     stepper({
       label: 'Session length', value: cur.sessionLimit, unit: 'min',
-      hint: 'How long sessions last. Unused time rolls over if you end early.',
+      hint: 'How long sessions last. If you end a session early, the unused time rolls over.',
       min: 1, max: 240, step: 1,
       onChange: v => { cur.sessionLimit = v; showMath(); persist(); },
     }).el,
     stepper({
       // The first cooldown; later ones grow by √n (session-cooldowns.ts).
       label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
-      hint: 'A break between sessions. Each wait is a little longer, and shorter if you end early.',
+      hint: 'A break that scales with time used this session. Each cooldown gets a bit longer than the last.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.
       min: 0, max: 3600, step: 10, quantum: 1, zeroLabel: 'None',
       format: formatMinSec, parse: parseMinSec,
@@ -449,7 +449,7 @@ export async function renderSessionSettingsCard(
     stepper({
       // Sessions left over from quiet days, kept past a day's worth.
       label: 'Banked sessions', value: cur.bankSessions,
-      hint: "Used when you run out of daily sessions. They only refill with unused time and don't expire.",
+      hint: "Used when you run out of daily sessions. They never expire, but only refill with unused time.",
       min: 0, max: 10, step: 1,
       onChange: v => { cur.bankSessions = v; persist(); },
     }).el
