@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-05 22:43, at 3.1.1.
+Updated 2026-12-05 22:44, at 3.1.1.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [gate](sessions.md).
@@ -14,7 +14,7 @@ each started at the [gate](sessions.md).
   ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ reads
   "A break that scales with time used this session. Each cooldown gets a bit longer than the last."
 - Sessions per day: 1–10 (default 4), also the dots on the gate. The row is full again at each day reset. Its ⓘ: "Refills this many at the start of the day. Unused time goes to your bank."
-- Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens its hint just above it when the pointer rests on it for 150 ms, and closes it on leaving; a click opens it too and keeps it open until a click elsewhere or Escape. The hint sits kept inside the card's content edges and at most two lines; this one: "Used when you run out of daily sessions. They never expire, but only refill with unused time." Nothing says what a full bank loses: the number is its size. Sessions left when the day resets and minutes an early end leaves are saved here; a full
+- Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens its hint just above it when the pointer rests on it for 150 ms, and closes it on leaving; a click opens it too and keeps it open until a click elsewhere or Escape. The hint is kept inside the card's content edges and at most two lines; this one: "Used when you run out of daily sessions. They never expire, but only refill with unused time." Nothing says what a full bank loses: the number is its size. Sessions left when the day resets and minutes an early end leaves are saved here; a full
   bank takes no more, and an early end's minutes then go back to the day's row. Stored as `bankSessions`; a `maxSessions` stored
   before it is read as the bank above the day.
 - Under the steppers, sessions per day × length = the average a day,
