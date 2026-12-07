@@ -42,8 +42,8 @@ Your time. Your decisions.
 Same five pictures on both stores, in this order: `chrome/` at 1280×800,
 `firefox/` at 2400×1500. Chrome shows no captions; Firefox shows these.
 
-1. `1-gate.png`: When a session ends, the site waits behind the gate. You see how many sessions are left and choose whether to start another.
-2. `2-site.png`: One site at a glance: today's time against your 7-day average, its session rules, and the session running now.
-3. `3-all-sites.png`: Every site you used today, with daily totals going back as far as your history.
-4. `4-past-day.png`: Click a past day to see each session, and whether you finished it or ended it early.
-5. `5-settings.png`: When your day resets, how long before an idle tab stops counting, your end-session shortcut, and your data to export.
+1. `1-gate.png`: Session Gate: Sites with session rules wait behind a gate. The page blurs and media pauses until you choose to start a session. The dots show how many sessions you have left today, so every start is a decision, not a reflex.
+2. `2-site.png`: Site View: Your last month on one site, with the 7-day average. Turn on session rules for that site and set the session length, sessions per day, cooldown and how many sessions to bank. See the session running now and how much of it is left.
+3. `3-all-sites.png`: General View: Your daily usage over time, at a glance. Scroll back through past days and spot trends with the 7-day average. Click a day to see its per-site breakdown, and click a site to open its view.
+4. `4-past-day.png`: Past Days: Click any past day to see each session you had on a site, how long it ran, and whether you finished it or ended it early. Ending early shortens the cooldown and banks the time you didn't use.
+5. `5-settings.png`: Settings: Are you a night owl? Your day doesn't have to end at midnight: choose when the clock resets. Set the start countdown, how long before an idle tab stops counting, nudges and your end-session shortcut. All your data stays in your browser, and you can export it any time.
