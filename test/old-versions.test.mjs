@@ -20,7 +20,7 @@ test('a build archives other versions and never its own', () => {
     mkdirSync(path.join(dir, 'artifacts'));
     const names = ['web_time-9.0.0.zip', 'web_time-chrome-9.0.0.zip', 'web_time-9.1.0.zip', 'web_time-chrome-9.1.0.zip'];
     for (const n of names) writeFileSync(path.join(dir, 'artifacts', n), '');
-    execFileSync('bash', ['-c', `VERSION=9.1.0\n${block[0]}`], { cwd: dir, stdio: 'ignore' });
+    execFileSync('bash', ['-c', `VERSION=9.1.0\nRELEASE=1\n${block[0]}`], { cwd: dir, stdio: 'ignore' });
 
     const kept = readdirSync(path.join(dir, 'artifacts')).filter((f) => f.endsWith('.zip')).sort();
     const old = readdirSync(path.join(dir, 'artifacts/old_versions')).sort();

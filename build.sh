@@ -45,6 +45,12 @@ VERSION=$(node -e "console.log(require('./extension/manifest.json').version)")
 echo "🔷 Compiling TypeScript..."
 npm run build
 
+# Only a release build (WEBTIME_DEBUG=0, from release.sh) writes the store zips.
+# A dev build used to write them too, under the release's version number with
+# debug logging and source maps on, and overwrote the release zips beside it.
+RELEASE=0
+[ "${WEBTIME_DEBUG:-1}" = "0" ] && RELEASE=1
+
 # Archive other versions' zips into old_versions/ so artifacts/ only ever holds
 # this version's build. This version's zips stay to be overwritten: archived, a
 # rebuild at the same version would leave a copy of itself in old_versions/.
@@ -53,7 +59,7 @@ echo ""
 echo "🗄  Archiving previous builds to old_versions/..."
 mkdir -p artifacts/old_versions
 shopt -s nullglob
-for zip in artifacts/*.zip; do
+[ "$RELEASE" = 1 ] && for zip in artifacts/*.zip; do
     case "$zip" in "artifacts/web_time-${VERSION}.zip"|"artifacts/web_time-chrome-${VERSION}.zip") continue ;; esac
     mv "$zip" artifacts/old_versions/
     echo "   moved $(basename "$zip")"
@@ -65,7 +71,13 @@ echo "🧪 Running tests..."
 echo ""
 npm test
 
-if [ $? -eq 0 ]; then
+if [ $? -ne 0 ]; then
+    echo ""
+    echo "❌ Tests failed! Build aborted."
+    exit 1
+fi
+
+if [ "$RELEASE" = 1 ]; then
     echo ""
     echo "📦 Packaging Firefox extension (MV2)..."
     npx web-ext build --source-dir extension --artifacts-dir artifacts --overwrite-dest
@@ -81,30 +93,27 @@ if [ $? -eq 0 ]; then
     # top level is a wrapper directory, so this zips from inside dist-chrome.
     (cd dist-chrome && zip -r -q "../artifacts/${CHROME_ZIP}" . -x '.DS_Store' -x '__MACOSX/*')
     echo "   Your extension is ready: artifacts/${CHROME_ZIP}"
-
-    # Dev builds only: a copy of the Firefox zip under the next patch number,
-    # which the Firefox you develop in installs by itself on its next start.
-    # A release build (WEBTIME_DEBUG=0) leaves the last dev zip alone, so the
-    # dev browser never picks up a release. See scripts/install-local.mjs.
-    if [ "${WEBTIME_DEBUG:-1}" != "0" ]; then
-        echo ""
-        echo "📦 Packaging the local dev install..."
-        node scripts/install-local.mjs package
-    fi
 else
+    # Dev builds only: the Firefox zip under the next patch number, which the
+    # Firefox you develop in installs by itself on its next start. A release
+    # build leaves the last dev zip alone, so the dev browser never picks up a
+    # release. See scripts/install-local.mjs.
     echo ""
-    echo "❌ Tests failed! Build aborted."
-    exit 1
+    echo "📦 Packaging the local dev install..."
+    npx web-ext build --source-dir extension --artifacts-dir artifacts/local --filename web_time.zip --overwrite-dest
+    node scripts/install-local.mjs package
 fi
 
 # Both loadable directories are now refreshed in place. Chrome needs a reload
 # from its extensions page. The dev Firefox takes the local zip on its next
 # start; ./build.sh install restarts it now and waits for it to report this
 # build.
-echo ""
-echo "✅ Store packages:"
-echo "   Firefox (MV2):  artifacts/web_time-${VERSION}.zip"
-echo "   Chrome  (MV3):  artifacts/web_time-chrome-${VERSION}.zip"
+if [ "$RELEASE" = 1 ]; then
+    echo ""
+    echo "✅ Store packages:"
+    echo "   Firefox (MV2):  artifacts/web_time-${VERSION}.zip"
+    echo "   Chrome  (MV3):  artifacts/web_time-chrome-${VERSION}.zip"
+fi
 echo ""
 echo "✅ Loadable directories refreshed:"
 echo "   Firefox (MV2):  $(pwd)/extension"

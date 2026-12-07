@@ -6,7 +6,8 @@
 //   node scripts/install-local.mjs install          (./build.sh install)
 //   node scripts/install-local.mjs release-version  (release.sh)
 //
-// package writes artifacts/local/web_time.zip.
+// package stamps the next patch number into artifacts/local/web_time.zip, which
+// build.sh has just zipped from extension/.
 // install restarts that Firefox and waits for its profile to report the build.
 //
 // The browser does the installing. An enterprise policy names the zip as a
@@ -35,7 +36,7 @@
 // the same for EnterprisePoliciesEnabled, then restart the browser.
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -77,14 +78,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function packageLocal() {
   const manifest = readManifest();
-  const storeZip = join(root, 'artifacts', `web_time-${manifest.version}.zip`);
-  if (!existsSync(storeZip)) {
-    fail(`No Firefox package at ${storeZip}.`, 'run ./build.sh, which builds it before this step.');
+  if (!existsSync(localZip)) {
+    fail(`No Firefox package at ${localZip}.`, 'run ./build.sh, which builds it with web-ext before this step.');
   }
   checkThreeParts(manifest.version);
 
   const version = nextVersion(manifest.version);
-  copyFileSync(storeZip, localZip);
   const tmp = mkdtempSync(join(tmpdir(), 'webtime-local-'));
   try {
     writeFileSync(join(tmp, 'manifest.json'), JSON.stringify({ ...manifest, version }, null, 2));
