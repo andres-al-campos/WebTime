@@ -51,10 +51,12 @@ Chrome build in `dist-chrome/`. Those bundled files are what the manifests load.
 
 ### Full build + package
 
-[`build.sh`](../build.sh) is the canonical "ship it" command. It runs the
-typecheck, then the tests, then packages both store zips into `artifacts/`: the
-Firefox one with the project-local `web-ext`, the Chrome one straight from
-`dist-chrome/`. Both loadable directories are refreshed in place.
+[`build.sh`](../build.sh) runs the typecheck, then the tests, and refreshes
+both loadable directories in place. A dev build zips Firefox's into
+`artifacts/local/` for the dev browser. Only a release build (`release.sh`, which
+runs it with `WEBTIME_DEBUG=0`) packages the two store zips into `artifacts/`:
+the Firefox one with the project-local `web-ext`, the Chrome one straight from
+`dist-chrome/`.
 
 ```bash
 ./build.sh
