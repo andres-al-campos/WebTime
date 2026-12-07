@@ -73,3 +73,21 @@ test('the README images are committed, not just on disk', () => {
   const tracked = execFileSync('git', ['ls-files', '--', ...images], { encoding: 'utf8' }).split('\n');
   for (const f of images) assert.ok(tracked.includes(f), `${f} must be tracked by git`);
 });
+
+test('the Firefox background carries no chrome.offscreen calls', async () => {
+  // Bundled here as build.mjs bundles it, so the check doesn't read a stale dist/.
+  const esbuild = await import('esbuild');
+  const bundle = async (chrome) => (await esbuild.build({
+    entryPoints: ['src/background.ts'], bundle: true, write: false, format: 'iife',
+    target: 'es2020', minifySyntax: true,
+    define: { __WEBTIME_DEBUG__: 'false', __WEBTIME_CHROME__: String(chrome) },
+  })).outputFiles[0].text;
+  assert.doesNotMatch(await bundle(false), /offscreen\./,
+    'the Firefox background bundle calls the offscreen API, which AMO\'s linter flags as ' +
+    '"not implemented by Firefox": keep every chrome.offscreen call inside a function ' +
+    'only reached through the __WEBTIME_CHROME__ branch in background.ts, and keep ' +
+    'minifySyntax on the background build in build.mjs so esbuild drops it');
+  assert.match(await bundle(true), /chrome\.offscreen\.createDocument/,
+    'the Chrome background bundle lost its offscreen keep-alive: check __WEBTIME_CHROME__ ' +
+    'in background.ts and the Chrome rebuild in build.mjs');
+});

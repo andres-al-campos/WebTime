@@ -29,12 +29,16 @@ const commonOptions = {
   format: 'iife',
   define: {
     __WEBTIME_DEBUG__: JSON.stringify(DEBUG_ENABLED),
+    __WEBTIME_CHROME__: 'false',
   },
 };
 
 await Promise.all([
   esbuild.build({
     ...commonOptions,
+    // minifySyntax folds the __WEBTIME_CHROME__ branch away; without it esbuild
+    // keeps the unreachable offscreen calls. Names and whitespace stay readable.
+    minifySyntax: true,
     entryPoints: ['src/background.ts'],
     outfile: 'extension/dist/background.js',
   }),
@@ -64,5 +68,16 @@ await Promise.all([
 // Assemble the Chrome build from what we just bundled. Runs here rather than
 // as a separate script step so it can't be ordered before the bundle exists.
 await buildChrome();
+
+// Chrome's background is bundled again over the copy buildChrome made, with the
+// offscreen keep-alive left in. The Firefox one drops it, so AMO's linter sees
+// no chrome.offscreen calls ("not implemented by Firefox" warnings otherwise).
+await esbuild.build({
+  ...commonOptions,
+  define: { ...commonOptions.define, __WEBTIME_CHROME__: 'true' },
+  minifySyntax: true,
+  entryPoints: ['src/background.ts'],
+  outfile: 'dist-chrome/dist/background.js',
+});
 
 console.log('Build complete.');

@@ -414,15 +414,27 @@ const HEARTBEAT_PERIOD_MINUTES = 1;
 // offscreen document holds a message port open, which keeps the worker
 // resident and lets the ordinary 1-second tick do the counting.
 //
-// Firefox has a persistent background page and no offscreen API, so every one
-// of these calls is guarded — on Firefox they no-op and nothing changes.
+// Firefox has a persistent background page and no offscreen API, so its bundle
+// leaves the keep-alive document out (__WEBTIME_CHROME__ below).
 
+
+// Set by build.mjs: true for the Chrome bundle, false for Firefox's, so the
+// Firefox bundle carries no offscreen calls for AMO's linter to warn about.
+// typeof guard for tests, which bundle without the define (see utils.ts).
+declare const __WEBTIME_CHROME__: boolean;
 
 function supportsOffscreen(): boolean {
   return typeof chrome !== 'undefined' && chrome.offscreen !== undefined;
 }
 
 async function ensureKeepAlive(): Promise<void> {
+  // The flag is tested here, around the call, rather than inside the callee:
+  // esbuild drops an `if (false)` branch and then the function nothing calls,
+  // but keeps code after a folded `return` and doesn't inline a function's result.
+  if (typeof __WEBTIME_CHROME__ === 'undefined' || __WEBTIME_CHROME__) await createKeepAliveDocument();
+}
+
+async function createKeepAliveDocument(): Promise<void> {
   if (!supportsOffscreen()) return;
   try {
     // createDocument throws if one already exists, and hasDocument isn't on
