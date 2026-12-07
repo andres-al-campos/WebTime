@@ -57,8 +57,8 @@ To test: open any site, click the toolbar icon, and turn on Session rules. Set t
 
 Upload `artifacts/web_time-chrome-3.1.33.zip` (the live listing is on 2.10.0).
 The store has no release notes or source upload. Description: the same as
-Firefox, from `listing.md`. Screenshots: the five in `store-assets/chrome/`,
-which shows no captions.
+Firefox, from `listing.md`. Screenshots: the five in `store-assets/screenshots/`;
+Chrome shows no captions.
 
 ### Single purpose
 

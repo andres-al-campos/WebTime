@@ -28,11 +28,17 @@ test('extension/images holds only what the manifest loads', () => {
   }
 });
 
-test('the screenshots are still on disk, just not in the extension', () => {
-  // Moving them must not mean losing them; the store listing needs these.
-  for (const store of ['chrome', 'firefox']) {
-    const pictures = readdirSync(`store-assets/${store}`).filter((f) => f.endsWith('.png'));
-    assert.ok(pictures.length > 0, `store-assets/${store} must hold that store's pictures`);
+test('the store screenshots are on disk, at the one size both stores take', () => {
+  // Moving them out of the extension must not mean losing them. One set
+  // serves both stores, so it has to fit the stricter one.
+  const pictures = readdirSync('store-assets/screenshots').filter((f) => f.endsWith('.png'));
+  assert.ok(pictures.length > 0, 'store-assets/screenshots must hold the store pictures');
+  for (const file of pictures) {
+    const png = readFileSync(`store-assets/screenshots/${file}`);
+    const size = `${png.readUInt32BE(16)}×${png.readUInt32BE(20)}`;
+    assert.equal(size, '1280×800',
+      `store-assets/screenshots/${file} is ${size}. The Chrome Web Store takes ` +
+      `only 1280×800 or 640×400. Fix: sips -z 800 1280 store-assets/screenshots/${file}`);
   }
 });
 

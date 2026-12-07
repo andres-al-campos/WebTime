@@ -38,8 +38,8 @@ Your time. Your decisions.
 
 ## Screenshots
 
-Same five pictures on both stores, in this order: `chrome/` at 1280×800,
-`firefox/` at 2400×1500. Chrome shows no captions; Firefox shows these.
+The five pictures in `screenshots/` (1280×800) go on both stores, in this
+order. Chrome shows no captions; Firefox shows these.
 
 1. `1-pause-screen.png`: Pause Screen: On sites with session rules, the page blurs and media pauses until you choose to start a session. The dots show how many sessions you have left today, so every start is a decision, not a reflex.
 2. `2-site.png`: Site View: Your last month on one site, with the 7-day average. Turn on session rules for that site and set the session length, sessions per day, cooldown and how many sessions to bank. See the session running now and how much of it is left.
