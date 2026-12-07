@@ -52,3 +52,56 @@ No data leaves the browser, there are no network requests, and no remote code is
 
 To test: open any site, click the toolbar icon, and turn on Session rules. Set the session length to 1 minute. The page blurs behind a pause screen; click Start Session, and after a minute the session ends and the pause screen returns with a cooldown.
 ```
+
+## Chrome Web Store
+
+Upload `artifacts/web_time-chrome-3.1.33.zip` (the live listing is on 2.10.0).
+The store has no release notes or source upload. Description: the same as
+Firefox, from `listing.md`. Screenshots: the five in `store-assets/chrome/`,
+which shows no captions.
+
+### Single purpose
+
+```
+WebTime tracks how long you spend on each website and lets you limit a site to sessions you start on purpose, with a cooldown between them.
+```
+
+### Permission justifications
+
+tabs:
+```
+To know which site the active tab is on, so time is counted for that site and the popup opens on it.
+```
+
+Host permission (<all_urls>):
+```
+The content script draws the small on-page timer and the pause screen on the sites the user browses, and pauses media there when a session ends. Time is tracked per site, on any site the user visits.
+```
+
+storage:
+```
+Saves the user's settings and daily usage history locally. Nothing is synced or sent anywhere.
+```
+
+alarms:
+```
+Ends a session on time, schedules nudges, and resets the day at the user's chosen time, even when the service worker has been stopped.
+```
+
+idle:
+```
+Stops counting time when the user is away from the computer or the screen is locked.
+```
+
+offscreen:
+```
+An offscreen document holds a message port open so the service worker stays running and the usage timer keeps counting in real time. It has no UI and does nothing else.
+```
+
+scripting:
+```
+Re-injects the content script into tabs that were already open when the extension was installed or updated, so the timer works there without reloading the page.
+```
+
+Remote code: No. Data usage: collects nothing; tick none of the data types, and
+tick the three certifications (no selling, no unrelated use, no creditworthiness).
