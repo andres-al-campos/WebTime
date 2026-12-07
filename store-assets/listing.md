@@ -15,24 +15,21 @@ Track and take control of your time.
 ## Description
 
 ```
-WebTime turns browsing into sessions you start on purpose. A small timer in the corner shows your time on a site, and session rules help you spend it mindfully: strict enough to cut your usage, lenient enough that you keep it installed.
+WebTime helps you track your time, with a small timer at the corner of your screen. It also gives you the tools to spend it mindfully. It uses session based browsing that is both disciplined and flexible.
 
-Sessions you choose
-✅ Opening a site isn't enough: you see how many sessions are left and decide whether to start one.
-✅ Set the session length, sessions per day and cooldown for each site.
-✅ After a session the site rests for a cooldown that grows through the day.
-✅ End a session early (Ctrl+E) and the wait is shorter.
+Visualize your Data
 
-Saving pays later
-✅ Unused time goes to a bank that doesn't expire: end early or skip a day and you get it back later.
-✅ Dots show every session you have, used and banked, so you always see what a start costs.
-✅ Brief nudges and a gentle wind-down instead of a sudden cut-off. Nothing turns red.
+✅ Track individual sites over time
+✅ Expand any day for detailed breakdowns
+✅ Spot patterns with 7-day moving averages
+✅ All your data stays local. Export it any time.
 
-See your time
-✅ Daily charts for one site or all of them, with a 7-day average.
-✅ Click any past day to see each session, and whether you finished it or stopped early.
-✅ Pick when your day resets, so late nights count toward the day before.
-✅ All your data stays in your browser. Export it any time as JSON.
+Mindful Accountability
+
+✅ Start each session on purpose. Pick how many you get each day
+✅ Session limits that make you pause, and cool down
+✅ Flexibility to end sessions early. Unused time is banked for later
+✅ Customize limits for each site. You choose what works
 
 Your time. Your decisions.
 ```
