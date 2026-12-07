@@ -31,7 +31,7 @@ Mindful Accountability
 ✅ Flexibility to end sessions early. Unused time is banked for later
 ✅ Customize limits for each site. You choose what works
 
-WebTime needs access to all websites to show the timer and pause screen on whichever site you're on. Nothing is collected or sent anywhere.
+WebTime needs access to all websites so it only counts time you're actually there: it notices when you scroll or type, without reading what you type. It also shows the timer and pause screen on the page. Nothing is collected or sent anywhere.
 
 Your time. Your decisions.
 ```
