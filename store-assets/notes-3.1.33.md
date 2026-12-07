@@ -85,7 +85,7 @@ Saves the user's settings and daily usage history locally. Nothing is synced or 
 
 alarms:
 ```
-Ends a session on time, schedules nudges, and resets the day at the user's chosen time, even when the service worker has been stopped.
+Wakes the extension to end a session on time and show its nudges and wind-down, and to save usage once a minute, even when Chrome has stopped the service worker.
 ```
 
 idle:
