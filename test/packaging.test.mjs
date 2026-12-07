@@ -91,3 +91,16 @@ test('the Firefox background carries no chrome.offscreen calls', async () => {
     'the Chrome background bundle lost its offscreen keep-alive: check __WEBTIME_CHROME__ ' +
     'in background.ts and the Chrome rebuild in build.mjs');
 });
+
+test('the AMO source package lists only what the build reads', () => {
+  // The owner: the store's source upload "should only have the code. always".
+  // source-zip.sh proves the list is enough by rebuilding; this keeps it from growing.
+  const script = readFileSync('scripts/source-zip.sh', 'utf8');
+  const list = script.match(/^SOURCES=\(([\s\S]*?)\)/m);
+  assert.ok(list, 'scripts/source-zip.sh has no SOURCES=( … ) list: if it was renamed, update this test');
+  const entries = list[1].split(/\s+/).filter(Boolean);
+  const notCode = entries.filter((e) => /^(store-assets|docs|dev|test|tests|designs|plans|artifacts|README|AGENTS|PRIVACY|scripts\/drive|scripts\/install-local)/.test(e));
+  assert.deepEqual(notCode, [],
+    `the source zip would carry ${notCode.join(', ')}, which the build doesn't read: ` +
+    'remove it from SOURCES in scripts/source-zip.sh (instructions for reviewers go in its BUILD.md)');
+});

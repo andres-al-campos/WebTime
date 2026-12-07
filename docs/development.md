@@ -89,7 +89,11 @@ It is deliberately strict, and will refuse to run if:
 - local commits are **not pushed** to `origin`,
 - a release with that number **already exists** (run it again: each run takes the next number).
 
-When the checks pass it builds fresh via `build.sh` and attaches both zips to
+When the checks pass it builds fresh via `build.sh`, then
+[`scripts/source-zip.sh`](../scripts/source-zip.sh) writes
+`artifacts/web_time-<version>-source.zip` for AMO's source upload: only the files
+the build reads, plus a BUILD.md, rebuilt in a fresh folder to prove it makes the
+Firefox zip byte for byte. It attaches both store zips to
 a `v<version>` release, with notes auto-generated from the commits since the last
 release. To cut a new release: commit, push, then run `./release.sh`. Only a new
 major or minor version (3.1.0, 4.0.0) is set by hand first, in `manifest.json`

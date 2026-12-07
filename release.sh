@@ -34,6 +34,7 @@ VERSION=$(node scripts/install-local.mjs release-version)
 TAG="v${VERSION}"
 ARTIFACT_FF="artifacts/web_time-${VERSION}.zip"
 ARTIFACT_CHROME="artifacts/web_time-chrome-${VERSION}.zip"
+ARTIFACT_SOURCE="artifacts/web_time-${VERSION}-source.zip"
 
 VERSIONED="extension/manifest.json package.json package-lock.json"
 
@@ -65,6 +66,11 @@ for artifact in "$ARTIFACT_FF" "$ARTIFACT_CHROME"; do
     exit 1
   fi
 done
+
+# --- Source package for AMO: code only, proven to rebuild the Firefox zip ---
+echo ""
+echo "📦 Packaging the source for AMO review..."
+scripts/source-zip.sh HEAD "$ARTIFACT_FF" "$ARTIFACT_SOURCE"
 
 # --- Tag and publish ---
 echo ""

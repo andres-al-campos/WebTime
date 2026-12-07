@@ -36,13 +36,7 @@ Tracking
 ## Notes to reviewer
 
 ```
-Source code: web_time-3.1.33-source.zip is the repository at the v3.1.33 tag (also at github.com/andres-al-campos/WebTime/releases/tag/v3.1.33).
-
-The extension's own code is TypeScript in src/, bundled with esbuild. To rebuild the package:
-  Node 22, npm 10
-  npm ci
-  WEBTIME_DEBUG=0 npm run build
-The files in extension/dist/ then match the uploaded package byte for byte. The bundles are not minified; only constant-folding is on for the background script.
+Source code: web_time-3.1.33-source.zip holds only what the build reads, from the v3.1.33 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.33). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
 
 Third-party code: popup/chart.min.js is Chart.js 4.4.9, unmodified (chart.umd.js as served by jsDelivr, which adds the header comment).
 
