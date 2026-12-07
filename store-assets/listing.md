@@ -42,7 +42,7 @@ Your time. Your decisions.
 Same five pictures on both stores, in this order: `chrome/` at 1280×800,
 `firefox/` at 2400×1500. Chrome shows no captions; Firefox shows these.
 
-1. `1-gate.png`: Session Gate: Sites with session rules wait behind a gate. The page blurs and media pauses until you choose to start a session. The dots show how many sessions you have left today, so every start is a decision, not a reflex.
+1. `1-gate.png`: Pause Screen: On sites with session rules, the page blurs and media pauses until you choose to start a session. The dots show how many sessions you have left today, so every start is a decision, not a reflex.
 2. `2-site.png`: Site View: Your last month on one site, with the 7-day average. Turn on session rules for that site and set the session length, sessions per day, cooldown and how many sessions to bank. See the session running now and how much of it is left.
 3. `3-all-sites.png`: General View: Your daily usage over time, at a glance. Scroll back through past days and spot trends with the 7-day average. Click a day to see its per-site breakdown, and click a site to open its view.
 4. `4-past-day.png`: Past Days: Click any past day to see each session you had on a site, how long it ran, and whether you finished it or ended it early. Ending early shortens the cooldown and banks the time you didn't use.

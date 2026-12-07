@@ -66,6 +66,11 @@ Firefox's persistent background does not. **Test both.**
 is the on-page display and its once-a-second refresh (`startTimer`). The owner
 says "timer" for both; ask which one when it matters.
 
+**Gate** is the code's and the feature docs' name for the blurred page with the
+Start Session button. Anything a user reads (the README, the store listing,
+release notes) calls it the **pause screen**: "block screen" is the common word,
+but it scolds.
+
 `ensure*` means idempotent-with-effects (`ensureKeepAlive`, `ensureHeartbeat`).
 A plain `get*` must not persist or schedule.
 
