@@ -1,6 +1,6 @@
 # Site view
 
-Updated 2026-11-19 16:26, at 2.10.0.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 The popup's default page: your history on one site, today's usage, and that
 site's session controls.
@@ -14,7 +14,7 @@ site's session controls.
 - Click a past bar to see that day ([past-day sessions](past-day-sessions.md));
   "Today →" or clicking the bar again returns.
 - Holds the [Session rules](session-rules.md) card and the live session card
-  ([Sessions and the gate](sessions.md)) for today.
+  ([Sessions and the pause screen](sessions.md)) for today.
 
 ## How to get to it
 

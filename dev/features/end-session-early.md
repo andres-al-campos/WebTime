@@ -1,9 +1,9 @@
 # End session early
 
-Updated 2026-12-04 15:01, at 3.1.1.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
-and the gate comes up on a shorter cooldown.
+and the pause screen comes up on a shorter cooldown.
 
 ## Sub-features
 
@@ -41,11 +41,11 @@ session card → "End session".
 
 `npm run drive -- end-early` (~40s): 2-minute sessions, a 1-minute first cooldown
 and an empty bank. After 10s it presses Ctrl+E, reads the confirm, clicks OK,
-checks the gate is on a cooldown and what the bank holds, waits the cooldown out,
-then starts the next session through the gate.
+checks the pause screen is on a cooldown and what the bank holds, waits the cooldown out,
+then starts the next session through the pause screen.
 
 Last driven: 2026-11-24, Chrome headless. The confirm read "1:50 rolls over
-to banked sessions"; the gate "Session Ended" with "Next session in 0:04";
+to banked sessions"; the pause screen "Session Ended" with "Next session in 0:04";
 bank 0.9167; "Start Session" once the cooldown ran out; timer `⏱ 01:58` two
 seconds into the next session. The popup's End session button and the recorded
 "ended early" tag were not checked.

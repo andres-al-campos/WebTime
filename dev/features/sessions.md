@@ -1,14 +1,14 @@
-# Sessions and the gate
+# Sessions and the pause screen
 
-Updated 2026-12-04 19:50, at 3.1.1.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
-row of them, and each one is started by hand at a gate.
+row of them, and each one is started by hand at a pause screen.
 
 ## Sub-features
 
 - With rules on and no session running, every tab of the site is blurred
-  behind the gate: "Session Ended", however you got there, a row of dots
+  behind the pause screen: "Session Ended", however you got there, a row of dots
   (one per session a day, solid blue for each one left, a 2px blue
   ring for each used) over "2 sessions left", and a "Start Session" button.
   The bank isn't shown while the row has any left. Once the row is used up, the
@@ -20,20 +20,20 @@ row of them, and each one is started by hand at a gate.
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
 - OK starts a countdown inside the Cancel button (3 seconds unless changed
-  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the gate and uses nothing.
+  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the pause screen and uses nothing.
   With the countdown set to 0 there is no question and no Cancel: the dot drains, rests a beat, and the session starts. `npm run drive -- instant-start` checks it.
   At zero the session starts, the page unblurs and paused media plays again
   in the tab you're on; the site's other tabs unblur and stay paused.
-- After a session the gate is on a cooldown: the Start button reads "Next session
+- After a session the pause screen is on a cooldown: the Start button reads "Next session
   in 4:12", greyed, and a bar along the bottom runs out with it; at zero it
   turns back into Start Session. The base cooldown is 5 minutes unless changed in
   [session rules](session-rules.md), and session n's is that times √n (5, 7, 9,
   10, 11). A session ended early takes the cooldown in proportion to what it used.
   The day reset ends any cooldown.
-- When the gate changes screen (ready, countdown, cooldown, waiting) the text that changes crossfades:
+- When the pause screen changes screen (ready, countdown, cooldown, waiting) the text that changes crossfades:
   300ms out, 300ms in. A cooldown ending fades only the button, since the title stays "Session Ended". A used dot drains over the same 600ms. The dots stay put and the countdowns tick without fading.
-- The gate has OK and nothing else: a site with rules on is either in a
-  session or behind the gate, so there is nothing to cancel there.
+- The pause screen has OK and nothing else: a site with rules on is either in a
+  session or behind the pause screen, so there is nothing to cancel there.
 - The row is 4 sessions a day by default and is full again at the day reset.
   A start costs exactly one dot; besides the reset, only an early end with
   the bank full gives some back.
@@ -44,15 +44,15 @@ row of them, and each one is started by hand at a gate.
   quarter); it still cost its whole dot. A start takes a whole session while
   one is held. Once less than one is left in all, that piece (a tenth or more)
   starts as a shorter final session: 0.9 of a 40-minute session runs 36
-  minutes, the gate's timer offering it first. A row
-  with less than one left counts as used up: the gate shows the bank, with
+  minutes, the pause screen's timer offering it first. A row
+  with less than one left counts as used up: the pause screen shows the bank, with
   the row's fraction as a blue dot of its own to the right of the pill, and
   a start takes that first and the rest from the bank, so both drain.
-- With the row and the bank both used up (under a tenth left), the gate shows no dots: "Final
+- With the row and the bank both used up (under a tenth left), the pause screen shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
   refill", centred together, and
-  becomes the gate again on its own.
-- When a session's time runs out the gate comes back.
+  becomes the pause screen again on its own.
+- When a session's time runs out the pause screen comes back.
 - The bank is for when the day runs out (2 sessions by default). Every unspent
   minute goes there, up to its size: what the row has left at the day reset,
   a day with no visit's whole row, and what a session ended early or by the
@@ -74,7 +74,7 @@ Automatic once [session rules](session-rules.md) are on.
 Preconditions: `npm run build`.
 
 1. `npm run drive -- --limit 1 --seconds 90`: 1-minute sessions. The harness
-   presses OK on the gate and waits out the countdown before the stay begins.
+   presses OK on the pause screen and waits out the countdown before the stay begins.
 2. Expected in the overlay timeline: `gate "Session Ended"` just after 60s;
    clock verdicts `gate → running → gate`.
 
@@ -88,7 +88,7 @@ over "3/3 sessions left" with 2 banked from the day before, an early end
 left 2 dots, a used-up row showed the bank's 3 slots with 2 filled over "2/3
 banked sessions left" and drained one on Start, an empty row read "Sessions Refill
 In" over a clock, and an old budget of 0.4 + 1 banked read 2 used, 1
-banked. The reset landing while a gate is open was not driven. Not driven on Firefox.
+banked. The reset landing while a pause screen is open was not driven. Not driven on Firefox.
 The owner checked the dots, the bank and the fades in Floorp on 2026-11-19: they look good.
 
 2026-11-24, Chrome headless: `daily-row` passed, and an early end banked 0.92
@@ -105,7 +105,7 @@ dot by half. Neither was looked at on screen yet.
 
 ## Gotchas
 
-- Time doesn't count at the gate.
+- Time doesn't count at the pause screen.
 - Listeners are registered before the stored state is read. Until it is, the
   clock verdict is `loading` and `syncGate` waits, so a tab reporting in early
   is neither counted nor gated on empty state.
@@ -146,16 +146,16 @@ dot by half. Neither was looked at on screen yet.
   nearly its whole dot back and a sliver of the cooldown, which looks like a
   loophole worth a minimum cooldown. It is the point: "quick checking is
   exactly the behaviour the app should incentivize". Applies *It doesn't scold*.
-- 2026-11-24 17:38, 2.10.0. **A session running at the day reset ends there.** Carrying it across
+- 2026-12-06 19:38, 3.1.33. **A session running at the day reset ends there.** Carrying it across
   looks like the obvious fix. The owner chose the ending so that "every day the
-  first thing you see" is the gate. Its unused time goes to the bank.
+  first thing you see" is the pause screen. Its unused time goes to the bank.
 - 2026-11-24 17:38, 2.10.0. **A fixed row each day, not a steady refill.** Sessions used to come back one
   at a time through the day. In use that was "way higher cognitive load to ration
   yourself": the count rose on its own and the next few sessions couldn't be
   predicted. Seeing the supply go down by exactly one per session is what
   encourages budgeting, and the bank softens running out. Ending early costs the
   whole dot too, since the minutes go to the bank. Applies *Saving pays later*.
-- 2026-11-19 17:34, 2.10.0. **The gate shows the bank only once the row is used up.** Showing it beside
+- 2026-12-06 19:38, 3.1.33. **The pause screen shows the bank only once the row is used up.** Showing it beside
   the row looks like the obvious way to make saving visible. The owner wants it
   "more like a secret menu item... like the backup reserves. they shouldn't be
   advertised on the thing you see every session." The popup still shows it.
@@ -163,9 +163,9 @@ dot by half. Neither was looked at on screen yet.
   spent. The line under the dots gives the count because, in the owner's
   words, not everyone can count circles at a glance, but anyone can read a
   number.
-- 2026-11-19 17:34, 2.10.0. **Banked, not reserve.** "Reserve" was tried for a day, for its backup feel.
+- 2026-12-06 19:38, 3.1.33. **Banked, not reserve.** "Reserve" was tried for a day, for its backup feel.
   The owner went back to banked: "it even makes you think of resources like
-  money, and here your time is the resource." When the bank shows is the gate's
+  money, and here your time is the resource." When the bank shows is the pause screen's
   business, not the name's. Applies *Saving pays later*.
 - 2026-12-04 19:50, 3.1.1. **Every session is one length; unspent minutes go to the bank.** Early-end
   minutes used to stack onto the next session, which looks generous. In use
@@ -195,11 +195,11 @@ dot by half. Neither was looked at on screen yet.
   see. Now the end dialog's added slice is the only one that isn't solid,
   animating in and then pulsing from 40% to full strength every 2
   seconds: "if you missed the animation well then how do you know what you get?"
-- 2026-11-24 20:18, 2.10.0. **Cooldowns keep growing, explained in one line.** A flat cooldown was
+- 2026-12-06 19:38, 3.1.33. **Cooldowns keep growing, explained in one line.** A flat cooldown was
   weighed as simpler. The owner kept the growth if one line could explain it,
   since it gives "just a tiny subconscious" reason to skip the next session,
   which still counts once the bank is full. The end dialog doesn't mention
-  the cooldown: the gate's button shows it right after, as the timer shows a
+  the cooldown: the pause screen's button shows it right after, as the timer shows a
   session's length.
 - 2026-11-24 23:00, 2.10.0. **"Final Session Ended", not a friendly sign-off.** "That's All for Today"
   was tried and read as cartoonish. People reaching this screen are likely to

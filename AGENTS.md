@@ -66,10 +66,11 @@ Firefox's persistent background does not. **Test both.**
 is the on-page display and its once-a-second refresh (`startTimer`). The owner
 says "timer" for both; ask which one when it matters.
 
-**Gate** is the code's and the feature docs' name for the blurred page with the
-Start Session button. Anything a user reads (the README, the store listing,
-release notes) calls it the **pause screen**: "block screen" is the common word,
-but it scolds.
+**Pause screen** is the blurred page with the Start Session button, in the docs
+and anything a user reads: "block screen" is the common word, but it scolds. The
+code still calls it the gate (`renderGate`, `SHOW_GATE`, the `gate` phase). The
+**clock gates** in `clock-gates.ts` are a different thing: the ordered checks
+on whether time counts, one of which is the pause screen being up.
 
 `ensure*` means idempotent-with-effects (`ensureKeepAlive`, `ensureHeartbeat`).
 A plain `get*` must not persist or schedule.
@@ -77,7 +78,7 @@ A plain `get*` must not persist or schedule.
 Sessions were once started by `getOrStartSession`, which read as a getter
 while it persisted state and re-armed the alarm schedule. That name caused a
 real reordering bug during refactoring. A session now begins only in
-`beginSession`, when the user starts one at the gate.
+`beginSession`, when the user starts one at the pause screen.
 
 ## Before renaming anything
 
@@ -136,11 +137,11 @@ the time and version it was made or reworded at.
   alarm colours, nudges are brief, and stopping early is rewarded, not
   punished. Why: punishment builds the frustration that ends in an uninstall,
   so the app rewards doing well instead of penalising doing badly.
-- 2026-12-04 12:55, 3.0.7. **Saving pays later.** Time you don't use is kept for later:
+- 2026-12-06 19:38, 3.1.33. **Saving pays later.** Time you don't use is kept for later:
   every unspent minute fills the bank, from an early end, a session the reset
   cuts off, or sessions left when the day resets, and a setting lowered then
   raised gives back what it hid. The bank is a backup, spent last and never
-  expiring, so the gate shows it only once the day's row is used up. Why, in the owner's words: "you get rewarded for being frugal with
+  expiring, so the pause screen shows it only once the day's row is used up. Why, in the owner's words: "you get rewarded for being frugal with
   time, then you use that time at a later time", and "humans like to see
   number go up". The opposite is use-it-or-lose-it, which starts only at the
   day reset once the bank is full, so saving can't turn into endless hoarding.

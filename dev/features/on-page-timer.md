@@ -1,17 +1,17 @@
 # On-page timer
 
-Updated 2026-11-18 15:21, at 2.10.0.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 A small timer in the top-right corner of every tracked page. With a session
-running it counts down the session, and at the gate it shows how long the next
+running it counts down the session, and at the pause screen it shows how long the next
 session would run; otherwise it shows today's total on this site.
 
 ## Sub-features
 
-- Session view: `⏱ 12:34`, time left in the current session. At the gate it
+- Session view: `⏱ 12:34`, time left in the current session. At the pause screen it
   holds still on the length a start would give, unused time included.
 - Daily view: `12:34` (or `1:02:03` past an hour), today's total on the site.
-  Shown when the site has no session rules, or at the gate with nothing to start.
+  Shown when the site has no session rules, or at the pause screen with nothing to start.
 - Click the timer during a session to see today's total for 5 seconds; clicking
   again goes back to the session at once.
 - Hidden until the first update arrives, and hidden for good in a tab whose
@@ -31,7 +31,7 @@ Preconditions: `./build.sh` has run.
    session rules (daily view).
 
 `npm run drive -- end-early` checks the session view and the preview at the
-gate. Not yet driven: the click-to-peek.
+pause screen. Not yet driven: the click-to-peek.
 
 Last driven: 2026-10-06, Chrome (headless). Output: `timer: visible "00:15"`.
 

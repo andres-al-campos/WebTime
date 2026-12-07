@@ -1,6 +1,6 @@
 # Time tracking
 
-Updated 2026-12-02 13:56, at 3.0.1.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 WebTime counts the seconds you spend on each site per day, in the background,
 on any http or https page. Nothing to turn on.
@@ -10,7 +10,7 @@ on any http or https page. Nothing to turn on.
 - Per-domain daily totals. `www.` is stripped, so `www.youtube.com` and
   `youtube.com` are one site; other subdomains are separate sites.
 - The clock runs only while all of these hold: the browser is the focused app,
-  the active tab is an http(s) page, the site isn't at the gate, and no
+  the active tab is an http(s) page, the site isn't at the pause screen, and no
   WebTime dialog (end-session confirm, 7-day average popup) is open on it.
 - On top of that it needs either audio playing in the tab, or recent input
   (scroll, key, mouse move within the inactivity timeout, default 30s) while
@@ -49,7 +49,7 @@ driven on Firefox, and the fix has not been watched with real window switches.
 
 The other drives raise the inactivity timeout to an hour, so they never see
 it. `npm run drive -- sit-still` (~65s) keeps it at 30s, starts a session at
-the gate and then gives no input. Last driven 2026-11-16, Chrome headless: the
+the pause screen and then gives no input. Last driven 2026-11-16, Chrome headless: the
 timer froze at `⏱ 39:42`, 18s into the session and about 30s after the click
 on OK, with verdicts `running → os-idle`. The OS idle gate reads the real
 machine, so a mouse move restarting it is checked only when someone is using
@@ -69,7 +69,7 @@ the Mac during the run.
 - The background logs every verdict change as `Clock verdict: a -> b` in debug
   builds; that's the first thing to read when time "stops".
 - A timer that freezes just after a session starts is usually this rule: the
-  gate's countdown runs while the hand is still, so on a silent page the
+  pause screen's countdown runs while the hand is still, so on a silent page the
   window since the last input can close within seconds of the start.
 - If the stored history was written by a newer build, this build refuses to
   read it and stops saving, so the newer data isn't overwritten.

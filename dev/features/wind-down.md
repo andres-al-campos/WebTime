@@ -1,6 +1,6 @@
 # Wind-down
 
-Updated 2026-11-18 20:15, at 2.10.0.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 The last 60 seconds of a session: a thin bar across the top of the page drains
 to nothing and the page darkens, up to 30%.
@@ -23,11 +23,11 @@ Preconditions: `./build.sh`.
 `npm run drive -- wind-down` (~45s): a 1-minute session, which is all
 wind-down. It checks the overlay appears and the dim deepens, then raises the
 session to 2 minutes and checks the overlay fades out and stays gone. To watch it hand
-over to the gate, `npm run drive -- --limit 1 --seconds 70`.
+over to the pause screen, `npm run drive -- --limit 1 --seconds 70`.
 
 Last driven: 2026-11-18, Chrome headless. Dim went 0% → 10% → 20% over 40s;
 raised to 2 minutes, opacity eased 0.90 → 0 and the overlay hid and stayed
-hidden. The draining bar's width and the handover to the gate were not read.
+hidden. The draining bar's width and the handover to the pause screen were not read.
 
 ## Gotchas
 

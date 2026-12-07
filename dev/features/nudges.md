@@ -1,6 +1,6 @@
 # Nudges
 
-Updated 2026-11-24 17:38, at 2.10.0.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 A brief reminder during a session: the corner timer swells to 7× its size for
 half a second while the page blurs and media pauses, then shrinks back.
@@ -34,7 +34,7 @@ one before 60s, on two less than 30s apart, or if the clock isn't running
 afterwards.
 
 Last driven: 2026-11-24, Chrome headless. Nudges at 112s and 172s from the
-page opening (the gate's countdown comes first), clock verdict `running`
+page opening (the pause screen's countdown comes first), clock verdict `running`
 throughout. Media pausing was not checked (the drive page has none).
 
 ## Gotchas

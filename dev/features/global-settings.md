@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-02 18:09, at 3.0.1.
+Updated 2026-12-06 19:38, at 3.1.33.
 
 Settings that apply to every site.
 
@@ -19,10 +19,10 @@ row each.
   a silent tab stops counting.
 - Chart scale: 0.3–1.0 (default 1.0). Compresses tall bars so short days stay
   visible.
-- Start countdown: 0–60s in 1s steps (default 3). How long the gate counts
+- Start countdown: 0–60s in 1s steps (default 3). How long the pause screen counts
   down after OK before the session starts; 0 starts it at once. Read when the
-  gate is shown, so an open gate keeps the old value.
-- Ask before starting: the gate's title during that countdown, up to 70
+  pause screen is shown, so an open pause screen keeps the old value.
+- Ask before starting: the pause screen's title during that countdown, up to 70
   characters so it fits on two lines. Blank asks "Are you sure?".
 - Nudges per session: 0–10 (default 1; 0 shows "Off"). See [nudges](nudges.md).
 - End session shortcut: click the field and press a combo; × disables it.
@@ -48,13 +48,13 @@ Preconditions: `./build.sh`.
 `npm run drive -- global-settings` (~5s): steps Chart scale and Start
 countdown down, types a start question, and checks storage holds them and
 the untouched Inactivity value, that the panel doesn't scroll, and that closing
-the popup right after a change keeps it. `npm run drive -- daily-row` checks the gate asks
+the popup right after a change keeps it. `npm run drive -- daily-row` checks the pause screen asks
 the question that was set.
 
 Last driven: 2026-12-02, Chrome headless. Saved `scalingPower: 0.95`,
 `startCountdownS: 2` and `startQuestion: "Worth it?"`, `inactivityTimeoutS` kept,
-and the gate asked "Worth it?". `npm run drive -- instant-start`
-drives a gate with the countdown at 0.
+and the pause screen asked "Worth it?". `npm run drive -- instant-start`
+drives a pause screen with the countdown at 0.
 
 ## Gotchas
 
