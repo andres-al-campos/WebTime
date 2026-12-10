@@ -89,6 +89,16 @@ function dailyTotal(): number {
 }
 
 /**
+ * Seconds spent on `domain` today. The clock only runs for the tracked tab's
+ * site, so a session on any other site is measured against its saved total:
+ * dailyTotal() there would measure it against a different site's clock.
+ */
+function siteTotal(domain: Domain): number {
+  if (domain === trackedTabDomain) return dailyTotal();
+  return timeHistory[currentDateStr]?.[domain] ?? 0;
+}
+
+/**
  * Start the daily clock if the user is genuinely spending time right now.
  * Idempotent, so every "user is active" signal can call it freely.
  */
@@ -803,7 +813,7 @@ function recordFinishedSession(
     log(`Session not recorded for ${domain}: stored history is read-only this run.`);
     return;
   }
-  const record = toRecord(session, dailyTotal(), endState);
+  const record = toRecord(session, siteTotal(domain), endState);
   sessionHistory = pruneHistory(
     appendRecord(sessionHistory, dateStr, domain, record),
     SESSION_HISTORY_KEEP_DAYS
@@ -1506,7 +1516,7 @@ function applyUpdatedSettings(): void {
       // Live length change. Anchored to startDaily, so elapsed time is
       // preserved: shrinking the limit by N shrinks remaining by N.
       const { session: updated, expired } = changeLength(existing, {
-        dailyTotal: dailyTotal(),
+        dailyTotal: siteTotal(domain),
         newBaseLength: Math.round(newLimitSeconds * (existing.share ?? 1)),
       });
       sessions[domain] = updated;
@@ -1517,16 +1527,16 @@ function applyUpdatedSettings(): void {
         endSession(domain, 'completed');
         log(
           `Session limit shrunk past elapsed for ${domain}: session ended immediately ` +
-          `(daily=${dailyTotal()}s, newLimit=${newLimitSeconds}s)`
+          `(daily=${siteTotal(domain)}s, newLimit=${newLimitSeconds}s)`
         );
       } else {
         saveSessionState(); // persist the live-resized session
-        const display = displayFor(updated, dailyTotal());
+        const display = displayFor(updated, siteTotal(domain));
         updateTimerDisplay(dailyTotal());
         log(
           `Session limit changed for ${domain}: ` +
           `effLimit=${display.sessionLimitSeconds}s remaining=${display.remaining}s ` +
-          `(daily=${dailyTotal()}s, base=${newLimitSeconds}s, ` +
+          `(daily=${siteTotal(domain)}s, base=${newLimitSeconds}s, ` +
           `carryover=${updated.carryover}s)`
         );
       }
@@ -1928,7 +1938,7 @@ async function beginSession(domain: Domain): Promise<void> {
 
 /** Save a session's unspent minutes to the site's bank, as a fraction of a dot. */
 function returnUnused(domain: Domain, session: ActiveSession): void {
-  const remaining = displayFor(session, dailyTotal()).remaining;
+  const remaining = displayFor(session, siteTotal(domain)).remaining;
   const rules = cachedDomainSessionLimit[domain]?.budgetRules;
   if (remaining <= 0 || !rules || session.baseLength <= 0) return;
   // Against the full length: a shorter final session's minute is a full one's minute.
@@ -1940,7 +1950,7 @@ function returnUnused(domain: Domain, session: ActiveSession): void {
 /** Start the cooldown that follows `session`, in proportion to what it used. */
 function startCooldown(domain: Domain, session: ActiveSession): void {
   const length = effectiveLength(session);
-  const share = length > 0 ? displayFor(session, dailyTotal()).sessionTime / length : 1;
+  const share = length > 0 ? displayFor(session, siteTotal(domain)).sessionTime / length : 1;
   const secs = cooldownSeconds(session.sessionNum, cachedDomainSessionLimit[domain]?.cooldownMinutes ?? DEFAULT_COOLDOWN_MIN, share);
   const now = Date.now();
   if (secs > 0) cooldowns[domain] = { from: now, until: now + secs * 1000 };

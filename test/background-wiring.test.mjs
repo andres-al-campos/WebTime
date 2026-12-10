@@ -635,3 +635,13 @@ test('a tab coming forward in a background window is not the active tab', () => 
     && body.indexOf('activeInfo.windowId !== focusedWindowId') < body.indexOf('activeTabId = activeInfo.tabId'),
     'handleTabActivated must ignore activations outside the focused window before taking the tab');
 });
+
+// dailyTotal() is the tracked TAB's site. A session on another site measured
+// against it records the wrong used time: at the day's end every running
+// session was filed with the tab's clock, so one site's 17 minutes read as 0.
+test('per-site session math reads siteTotal(domain), not the tab clock', () => {
+  for (const fn of ['recordFinishedSession', 'returnUnused', 'startCooldown']) {
+    assert.doesNotMatch(functionBody(fn), /dailyTotal\(\)/,
+      `${fn} measures a named site's session: use siteTotal(domain), since dailyTotal() is the tracked tab's site`);
+  }
+});
