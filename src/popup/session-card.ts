@@ -475,13 +475,15 @@ export async function renderSessionSettingsCard(
       label: 'Banked sessions', value: cur.bankSessions,
       hint: "Used when you run out of daily sessions. They never expire, but only refill with unused time.",
       min: 0, max: 10, step: 1,
-      onChange: v => { cur.bankSessions = v; persist(); },
+      onChange: v => { cur.bankSessions = v; showMath(); persist(); },
     }).el
   );
   // What a day of sessions adds up to.
   const math = el('div', 'sc-math');
   function showMath(): void {
-    math.textContent = `${cur.sessionsPerDay} × ${cur.sessionLimit}m = ${formatDuration(cur.sessionsPerDay * cur.sessionLimit * 60)} a day`;
+    const banked = cur.bankSessions > 0
+      ? ` (+${formatDuration(cur.bankSessions * cur.sessionLimit * 60)} banked)` : '';
+    math.textContent = `${cur.sessionsPerDay} × ${cur.sessionLimit}m = ${formatDuration(cur.sessionsPerDay * cur.sessionLimit * 60)} a day${banked}`;
   }
   showMath();
   body.append(rowOne, rowTwo, math);
