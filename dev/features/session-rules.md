@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-10 12:07, at 3.1.33.
+Updated 2026-12-10 12:14, at 3.1.33.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [pause screen](sessions.md).
@@ -17,9 +17,11 @@ each started at the [pause screen](sessions.md).
 - Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens its hint just above it when the pointer rests on it for 150 ms, and closes it on leaving; a click opens it too and keeps it open until a click elsewhere or Escape. The hint is kept inside the card's content edges and at most two lines; this one: "Used when you run out of daily sessions. They never expire, but only refill with unused time." Nothing says what a full bank loses: the number is its size. Sessions left when the day resets and minutes an early end leaves are saved here; a full
   bank takes no more, and an early end's minutes then go back to the day's row. Stored as `bankSessions`; a `maxSessions` stored
   before it is read as the bank above the day.
-- Under the steppers, the time a day holds (the expected average) and the range one
-  day can reach, from that to that plus a full bank: "2h 40m a day | 2h 40m – 4h"
-  (the range left out when the bank is 0), updated as they change.
+- Under the steppers, the time a day holds (the expected average) and how far days
+  swing around it by the bank: "2h 40m a day [1h 20m min, 4h max]". Min is the row
+  less the bank (the day that refills an empty bank, never below 0), max the row plus
+  a full bank. The bracket is dim, min and max faintly tinted red and green; it's left
+  out when the bank is 0. Updated as the steppers change.
 - Every change saves immediately and applies to a running session: shrinking
   the length past the time already used ends the session on the spot.
 - Turning rules on puts the site's tabs behind the pause screen. Turning them off

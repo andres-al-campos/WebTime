@@ -19,6 +19,10 @@
   --accent:        #4f86f7;
   --good:          #3fbf7f;
   --warn:          #f0a52a;
+  --bad:           #ff8a80;
+  /* The ends of a day's range in Session rules: a hint of colour on the dim text, so the day's total reads first. */
+  --range-min:     color-mix(in srgb, var(--bad) 30%, var(--text-dim));
+  --range-max:     color-mix(in srgb, var(--good) 30%, var(--text-dim));
   --avg-line:      #bcd2ff;   /* light periwinkle moving-average line */
   --topbar-h:      54px;
   --carousel-h:    545px;
@@ -487,6 +491,9 @@ body {
 .sc-settings-twoup > .sc-stepper-group { flex: 1; }
 /* The sums under the steppers: quiet, figures in the mono face. */
 .sc-math { margin-top: 13px; font: 400 11px 'IBM Plex Mono'; color: var(--text); line-height: 1.6; }
+.sc-math-range { color: var(--text-dim); }
+.sc-math-min { color: var(--range-min); }
+.sc-math-max { color: var(--range-max); }
 
 /* toggle switch */
 .sc-toggle {
@@ -576,7 +583,7 @@ body {
 
 /* shared message / empty-state */
 .message { color: var(--text-dim); font-style: italic; padding: 16px; }
-.message.error { color: #ff8a80; }
+.message.error { color: var(--bad); }
 
 /* ===========================================================================
    PAST-DAY SESSION CARDS (filled by past-day-cards.ts)

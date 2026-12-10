@@ -481,12 +481,23 @@ export async function renderSessionSettingsCard(
   // What a day of sessions adds up to.
   const math = el('div', 'sc-math');
   function showMath(): void {
-    // The day's row is the expected average; a full bank on top is the most one day can reach.
-    const daySec = cur.sessionsPerDay * cur.sessionLimit * 60;
-    const maxSec = (cur.sessionsPerDay + cur.bankSessions) * cur.sessionLimit * 60;
-    const day = `${formatDuration(daySec)} a day`;
-    math.textContent = cur.bankSessions > 0
-      ? `${day} | ${formatDuration(daySec)} – ${formatDuration(maxSec)}` : day;
+    // The day's row is the expected average. Days swing around it by the bank:
+    // a day that refills an empty bank uses the row less the bank, and one that
+    // empties a full bank uses the row plus it.
+    const min = (n: number) => n * cur.sessionLimit * 60;
+    const daySec = min(cur.sessionsPerDay);
+    math.replaceChildren(`${formatDuration(daySec)} a day`);
+    if (cur.bankSessions > 0) {
+      const range = el('span', 'sc-math-range');
+      range.append(
+        ' [',
+        el('span', 'sc-math-min', `${formatDuration(min(Math.max(0, cur.sessionsPerDay - cur.bankSessions)))} min`),
+        ', ',
+        el('span', 'sc-math-max', `${formatDuration(min(cur.sessionsPerDay + cur.bankSessions))} max`),
+        ']',
+      );
+      math.append(range);
+    }
   }
   showMath();
   body.append(rowOne, rowTwo, math);
