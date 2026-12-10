@@ -950,10 +950,10 @@ function gateOk(): void {
 function gateCancel(): void {
   // Only the countdown can be cancelled. The gate itself stays up: a site
   // with rules on is either in a session or behind it.
-  if (gateView !== 'starting') return;
+  // Once the start is sent the dialog is fading out and the session is on its way.
+  if (gateView !== 'starting' || gateStartSentAt) return;
   // Nothing was spent yet: the session is only used when the countdown ends.
   gateView = 'gate';
-  gateStartSentAt = 0;
   renderGate();
 }
 
@@ -973,8 +973,12 @@ function renderGate(): void {
     if (gateStartSentAt && now - gateStartSentAt > GATE_START_TIMEOUT_MS) {
       gateStartSentAt = 0;
       gateView = 'gate';
+      gateDialog.style.opacity = '1';
     } else if (!gateStartSentAt && now >= gateCountdownEndsAt) {
       gateStartSentAt = now;
+      // The fade starts at zero, not when the background answers: waiting for
+      // the reply left a beat of numberless "Cancel" that read as a sixth second.
+      gateDialog.style.opacity = '0';
       if (!sendToBackground({ type: MSG.START_SESSION })) recoverFromOrphan();
     }
   }
