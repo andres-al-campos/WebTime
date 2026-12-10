@@ -481,9 +481,9 @@ export async function renderSessionSettingsCard(
   // What a day of sessions adds up to.
   const math = el('div', 'sc-math');
   function showMath(): void {
-    const banked = cur.bankSessions > 0
-      ? ` (+${formatDuration(cur.bankSessions * cur.sessionLimit * 60)} banked)` : '';
-    math.textContent = `${cur.sessionsPerDay} × ${cur.sessionLimit}m = ${formatDuration(cur.sessionsPerDay * cur.sessionLimit * 60)} a day${banked}`;
+    const day = `${formatDuration(cur.sessionsPerDay * cur.sessionLimit * 60)} a day`;
+    math.textContent = cur.bankSessions > 0
+      ? `${day} | ${formatDuration(cur.bankSessions * cur.sessionLimit * 60)} banked` : day;
   }
   showMath();
   body.append(rowOne, rowTwo, math);
