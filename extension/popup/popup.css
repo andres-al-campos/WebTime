@@ -531,6 +531,7 @@ body {
   transition: opacity 0.15s ease-out, transform 0.15s ease-out;
 }
 .sc-hint-pop.is-open { opacity: 1; transform: none; }
+.sc-hint-list { display: block; }
 /* isolation gives the arrows' ::before (z-index -1) a floor to sit on, so the
    shape paints above this box's ground and below the glyph. */
 .sc-stepper-box {

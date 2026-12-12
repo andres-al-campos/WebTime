@@ -127,8 +127,9 @@ const HINT_HOVER_DELAY_MS = 150;
 const HINT_MAX_LINES = 2;
 
 /**
- * A hint worked out when it opens: a lead sentence, then as many of `items` as
- * fit in HINT_MAX_LINES, with "…" when some were left out.
+ * A hint worked out when it opens: a lead sentence, then on the line below, in
+ * brackets, as many of `items` as fit on that one line, with "…" when some
+ * were left out. A line of its own keeps the numbers from breaking mid-list.
  */
 interface ListHint {
   lead: string;
@@ -209,13 +210,16 @@ function hintButton(hint: string | (() => string | ListHint)): HTMLElement {
   return btn;
 }
 
-/** Fill `pop` with the lead and as many items as fit in HINT_MAX_LINES. */
+/** Fill `pop` with the lead and, below it, as many items as fit on one line. */
 function fitList(pop: HTMLElement, { lead, items }: ListHint): void {
   const cs = getComputedStyle(pop);
   const lines = () => (pop.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))
     / parseFloat(cs.lineHeight);
+  if (!items.length) { pop.textContent = lead.replace(/:$/, '.'); return; }
+  const list = el('span', 'sc-hint-list');
+  pop.replaceChildren(lead, list);
   for (let n = items.length; n >= 1; n--) {
-    pop.textContent = `${lead} ${items.slice(0, n).join(', ')}${n < items.length ? ', …' : ''}`;
+    list.textContent = `(${items.slice(0, n).join(', ')}${n < items.length ? ', …' : ''})`;
     if (lines() <= HINT_MAX_LINES + 0.1) return;
   }
 }
@@ -482,8 +486,9 @@ export async function renderSessionSettingsCard(
       hint: () => cur.cooldownMinutes > 0
         ? {
           lead: 'Each cooldown gets longer than the last:',
-          items: Array.from({ length: cur.sessionsPerDay + cur.bankSessions },
-            (_, i) => formatClock(cooldownSeconds(i + 1, cur.cooldownMinutes))),
+          // From the second: the first is the value in the box.
+          items: Array.from({ length: cur.sessionsPerDay + cur.bankSessions - 1 },
+            (_, i) => formatClock(cooldownSeconds(i + 2, cur.cooldownMinutes))),
         }
         : 'No cooldown between sessions.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.

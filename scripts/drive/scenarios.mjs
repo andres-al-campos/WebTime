@@ -769,13 +769,18 @@ async function sessionRules(opts) {
       const pop = document.querySelector('.sc-hint-pop');
       const cs = getComputedStyle(pop);
       const h = pop.getBoundingClientRect().height;
-      return { text: pop.textContent, lines: Math.round((h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) / parseFloat(cs.lineHeight)) };
+      const list = pop.querySelector('.sc-hint-list');
+      return {
+        text: pop.textContent,
+        lines: Math.round((h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) / parseFloat(cs.lineHeight)),
+        listLines: list ? Math.round(list.getBoundingClientRect().height / parseFloat(cs.lineHeight)) : 0,
+      };
     });
     await popup.mouse.move(5, 5);
-    console.log(`  cooldown hint at 20 sessions: ${long.lines} line(s) "${long.text}"`);
-    if (long.lines > 2 || !long.text.endsWith('…')) {
+    console.log(`  cooldown hint at 20 sessions: ${long.lines} line(s), list on ${long.listLines} "${long.text}"`);
+    if (long.lines > 2 || long.listLines !== 1 || !long.text.endsWith('…)')) {
       return fail(`The cooldown hint at 20 sessions a day read ${JSON.stringify(long)}.`,
-        'expected the cooldowns that fit in two lines, ending in "…": check fitList in popup/session-card.ts.');
+        'expected the lead on one line and below it the cooldowns that fit on one line, in brackets, ending in "…)": check fitList in popup/session-card.ts.');
     }
     await typeInto('Sessions per day', '4');
     await typeInto('Banked sessions', '2');
