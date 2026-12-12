@@ -11,7 +11,7 @@
 import { formatClock, formatDuration, formatMinSec, getLocalDateStr, nextDayResetAt, parseMinSec } from '../shared/utils.js';
 import { MSG, STORAGE } from '../shared/protocol.js';
 import { displayFor, type ActiveSession } from '../shared/session-model.js';
-import { DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
+import { cooldownSeconds, DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
 import {
   budgetRules, canStart, nextShare, readBudget, sessionCount,
   DEFAULT_SESSIONS_PER_DAY, bankOf, heldAt, type Budget, type BudgetRules,
@@ -123,6 +123,18 @@ let openHint: { el: HTMLElement; close: () => void } | null = null;
 // flash its hint open.
 const HINT_HOVER_DELAY_MS = 150;
 
+/** The most lines a hint box takes; the drive holds every hint to it. */
+const HINT_MAX_LINES = 2;
+
+/**
+ * A hint worked out when it opens: a lead sentence, then as many of `items` as
+ * fit in HINT_MAX_LINES, with "…" when some were left out.
+ */
+interface ListHint {
+  lead: string;
+  items: string[];
+}
+
 /**
  * An ⓘ that opens its sentence in a box just above it. Resting the pointer on
  * it opens the hint and leaving closes it; a click opens it too and keeps it
@@ -132,7 +144,7 @@ const HINT_HOVER_DELAY_MS = 150;
  * can't cut it off. It is kept inside its card's content edges, which also caps
  * its width: wide enough that each hint fits on two lines.
  */
-function hintButton(text: string): HTMLElement {
+function hintButton(hint: string | (() => string | ListHint)): HTMLElement {
   const btn = el('button', 'sc-stepper-info', 'i');
   btn.setAttribute('aria-label', 'What is this?');
   let pinned = false;
@@ -142,7 +154,8 @@ function hintButton(text: string): HTMLElement {
     if (openHint?.el === btn) return;
     openHint?.close();
 
-    const pop = el('div', 'sc-hint-pop', text);
+    const content = typeof hint === 'function' ? hint() : hint;
+    const pop = el('div', 'sc-hint-pop', typeof content === 'string' ? content : '');
     const card = btn.closest('.sc-card') as HTMLElement | null;
     const box = card?.getBoundingClientRect();
     const pad = card ? parseFloat(getComputedStyle(card).paddingLeft) : 8;
@@ -150,6 +163,7 @@ function hintButton(text: string): HTMLElement {
     const maxRight = box ? box.right - pad : document.documentElement.clientWidth - 8;
     pop.style.maxWidth = `${maxRight - minLeft}px`;
     document.body.append(pop);
+    if (typeof content !== 'string') fitList(pop, content);
     const r = btn.getBoundingClientRect();
     const margin = 8;
     const left = Math.min(
@@ -195,6 +209,17 @@ function hintButton(text: string): HTMLElement {
   return btn;
 }
 
+/** Fill `pop` with the lead and as many items as fit in HINT_MAX_LINES. */
+function fitList(pop: HTMLElement, { lead, items }: ListHint): void {
+  const cs = getComputedStyle(pop);
+  const lines = () => (pop.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))
+    / parseFloat(cs.lineHeight);
+  for (let n = items.length; n >= 1; n--) {
+    pop.textContent = `${lead} ${items.slice(0, n).join(', ')}${n < items.length ? ', …' : ''}`;
+    if (lines() <= HINT_MAX_LINES + 0.1) return;
+  }
+}
+
 /** A stepper handle: its element plus a setter to drive it from outside (e.g. a
  *  sibling stepper carrying into it) without re-firing onChange. */
 interface Stepper {
@@ -226,8 +251,8 @@ export function stepper(opts: {
    *  unit suffix is hidden alongside it. */
   zeroLabel?: string;
   /** One sentence shown on hovering an ⓘ beside the label, for a setting its
-   *  label can't explain. */
-  hint?: string;
+   *  label can't explain; a function is asked each time the hint opens. */
+  hint?: string | (() => string | ListHint);
   /** The grid typed values snap to, when finer than the arrows' step. */
   quantum?: number;
   /** Stepping past either end comes round to the other, as a clock does. */
@@ -452,7 +477,15 @@ export async function renderSessionSettingsCard(
     stepper({
       // The first cooldown; later ones grow by √n (session-cooldowns.ts).
       label: 'Base cooldown', value: Math.round(cur.cooldownMinutes * 60),
-      hint: 'A break that scales with time used this session. Each cooldown gets a bit longer than the last.',
+      // The list, not a day's total: growing cooldowns are there so each next
+      // session feels less worth starting, and a total hides the growth.
+      hint: () => cur.cooldownMinutes > 0
+        ? {
+          lead: 'Each cooldown gets longer than the last:',
+          items: Array.from({ length: cur.sessionsPerDay + cur.bankSessions },
+            (_, i) => formatClock(cooldownSeconds(i + 1, cur.cooldownMinutes))),
+        }
+        : 'No cooldown between sessions.',
       // In seconds here, stored in minutes as it always was. Any second can be typed.
       min: 0, max: 3600, step: 10, quantum: 1, zeroLabel: 'None',
       format: formatMinSec, parse: parseMinSec,

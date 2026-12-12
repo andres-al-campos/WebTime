@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-12 14:13, at 3.1.33.
+Updated 2026-12-12 14:20, at 3.1.33.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [pause screen](sessions.md).
@@ -11,8 +11,11 @@ each started at the [pause screen](sessions.md).
 - Session length: 1–240 min (default 40). Its ⓘ: "Site goes on cooldown after this long. End early to roll over unused time and shorten the cooldown."
 - Base cooldown: 0–60 min in one box of minutes and seconds ("5m 15s"; default
   5m 0s; 0 shows "None"). The arrows step 10 seconds, and any second can be typed
-  ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ reads
-  "A break that scales with time used this session. Each cooldown gets a bit longer than the last."
+  ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ is worked out
+  when it opens: "Each cooldown gets longer than the last: 5:00, 7:04, 8:40, 10:00, …",
+  one m:ss per session the day can hold (sessions per day plus the bank), as many as
+  fit in two lines, with "…" when some are left out. A base of 0 reads "No cooldown
+  between sessions."
 - Sessions per day: 1–10 (default 4), also the dots on the pause screen. The row is full again at each day reset. Its ⓘ: "Refills this many at the start of the day. Unused time goes to your bank."
 - Banked sessions: 0–10 (default 2). Each stepper's ⓘ opens its hint just above it when the pointer rests on it for 150 ms, and closes it on leaving; a click opens it too and keeps it open until a click elsewhere or Escape. The hint is kept inside the card's content edges and at most two lines; this one: "Used when you run out of daily sessions. They never expire, but only refill with unused time." Nothing says what a full bank loses: the number is its size. Sessions left when the day resets and minutes an early end leaves are saved here; a full
   bank takes no more, and an early end's minutes then go back to the day's row. Stored as `bankSessions`; a `maxSessions` stored
@@ -36,7 +39,7 @@ Popup → site view → "Session rules" card (today only; hidden on past days).
 
 `npm run drive -- session-rules` (~25s): opens the popup for `localhost`,
 clicks the toggle, steps and types the base cooldown, hovers each ⓘ and checks its hint
-stays inside the card in two lines or fewer and closes when the pointer leaves, then checks a clicked hint stays open until Escape (`DRIVE_SHOTS=dir` saves a screenshot of
+stays inside the card in two lines or fewer and closes when the pointer leaves, then checks a clicked hint stays open until Escape, types 10 sessions a day and a bank of 10 and checks the cooldown hint lists what fits in two lines and ends in "…" (`DRIVE_SHOTS=dir` saves a screenshot of
 each), starts a session at the pause screen that appears, and checks the saved settings and
 the page timer.
 
@@ -46,6 +49,12 @@ gets the default counts.
 Last driven: 2026-12-02, Chrome headless. Saved 40-minute sessions; the base
 cooldown went 5m 0s → 5m 15s on ▲ → 1m 40s typed as 1:40, saved as 100 seconds; after
 the pause screen the page timer read `⏱ 39:57`. The other steppers were not driven.
+
+## Calls
+
+- 2026-12-12 14:20, 3.1.33. **The cooldown hint lists each cooldown, not a day's total.** Cooldowns grow so
+  that each next session feels less worth starting; a total hides the growth, and
+  the list shows it. Applies *The dots show the whole ledger*.
 
 ## Gotchas
 

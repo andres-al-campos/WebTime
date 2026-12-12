@@ -752,6 +752,34 @@ async function sessionRules(opts) {
       return fail(`The session rules' hints: ${JSON.stringify(hints)}.`,
         'expected four, each inside the card\'s content edges and no more than two lines: shorten the wording or check hintButton in popup/session-card.ts.');
     }
+    // The cooldown hint lists one cooldown per session the day can hold; with more
+    // than two lines' worth it lists what fits and ends in "…".
+    const typeInto = async (label, value) => {
+      const group = popup.locator('#session-settings-card .sc-stepper-group', { hasText: label });
+      await group.locator('.sc-stepper-num').click();
+      await popup.keyboard.press('ControlOrMeta+A');
+      await popup.keyboard.type(value);
+      await popup.keyboard.press('Enter');
+    };
+    await typeInto('Sessions per day', '10');
+    await typeInto('Banked sessions', '10');
+    await cooldown.locator('.sc-stepper-info').hover();
+    await popup.waitForTimeout(400);
+    const long = await popup.evaluate(() => {
+      const pop = document.querySelector('.sc-hint-pop');
+      const cs = getComputedStyle(pop);
+      const h = pop.getBoundingClientRect().height;
+      return { text: pop.textContent, lines: Math.round((h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) / parseFloat(cs.lineHeight)) };
+    });
+    await popup.mouse.move(5, 5);
+    console.log(`  cooldown hint at 20 sessions: ${long.lines} line(s) "${long.text}"`);
+    if (long.lines > 2 || !long.text.endsWith('…')) {
+      return fail(`The cooldown hint at 20 sessions a day read ${JSON.stringify(long)}.`,
+        'expected the cooldowns that fit in two lines, ending in "…": check fitList in popup/session-card.ts.');
+    }
+    await typeInto('Sessions per day', '4');
+    await typeInto('Banked sessions', '2');
+    await popup.waitForTimeout(300);
     await popup.close();
 
     await page.bringToFront();
