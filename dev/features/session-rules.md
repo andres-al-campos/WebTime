@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-12 14:24, at 3.1.33.
+Updated 2026-12-12 15:19, at 3.1.33.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [pause screen](sessions.md).
@@ -24,7 +24,7 @@ each started at the [pause screen](sessions.md).
 - Under the steppers, the time a day holds (the expected average) and how far days
   swing around it by the bank: "2h 40m a day [1h 20m min, 4h max]". Min is the row
   less the bank (the day that refills an empty bank, never below 0), max the row plus
-  a full bank. The bracket is dim, min and max faintly tinted red and green; it's left
+  a full bank. The bracket is dim, min faintly tinted blue and max amber (cool low, warm high); it's left
   out when the bank is 0. Updated as the steppers change.
 - Every change saves immediately and applies to a running session: shrinking
   the length past the time already used ends the session on the spot.

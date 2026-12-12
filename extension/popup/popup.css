@@ -20,9 +20,13 @@
   --good:          #3fbf7f;
   --warn:          #f0a52a;
   --bad:           #ff8a80;
-  /* The ends of a day's range in Session rules: a hint of colour on the dim text, so the day's total reads first. */
-  --range-min:     color-mix(in srgb, var(--bad) 30%, var(--text-dim));
-  --range-max:     color-mix(in srgb, var(--good) 30%, var(--text-dim));
+  /* The ends of a day's range in Session rules: a hint of colour on the dim text, so the
+     day's total reads first. Cool for low and warm for high, as a day's temperatures are.
+     Not red and green: the min day is the frugal one that refills the bank, and red would
+     mark it bad. Not the bank's purple for max either: at this strength it reads as the
+     same blue. */
+  --range-min:     color-mix(in srgb, var(--accent) 30%, var(--text-dim));
+  --range-max:     color-mix(in srgb, var(--warn) 30%, var(--text-dim));
   --avg-line:      #bcd2ff;   /* light periwinkle moving-average line */
   --topbar-h:      54px;
   --carousel-h:    545px;
