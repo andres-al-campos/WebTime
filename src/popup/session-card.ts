@@ -445,7 +445,7 @@ export async function renderSessionSettingsCard(
   rowOne.append(
     stepper({
       label: 'Session length', value: cur.sessionLimit, unit: 'min',
-      hint: 'Site goes on cooldown after this long. End early for a shorter cooldown and roll over unused time.',
+      hint: 'Site goes on cooldown after this long. End early to roll over unused time and shorten the cooldown.',
       min: 1, max: 240, step: 1,
       onChange: v => { cur.sessionLimit = v; showMath(); persist(); },
     }).el,
