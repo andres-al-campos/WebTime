@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-10 12:14, at 3.1.33.
+Updated 2026-12-12 14:11, at 3.1.33.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [pause screen](sessions.md).
@@ -8,7 +8,7 @@ each started at the [pause screen](sessions.md).
 ## Sub-features
 
 - On/off toggle per site. Off means tracking only.
-- Session length: 1–240 min (default 40). Its ⓘ: "How long sessions last. If you end a session early, the unused time rolls over."
+- Session length: 1–240 min (default 40). Its ⓘ: "Site goes on cooldown after this long. End early for a shorter cooldown and roll over unused time."
 - Base cooldown: 0–60 min in one box of minutes and seconds ("5m 15s"; default
   5m 0s; 0 shows "None"). The arrows step 10 seconds, and any second can be typed
   ("5:15", "5m 15s", or "5" for minutes). It's the first cooldown between sessions; later ones grow by √n (see [sessions](sessions.md)). Its ⓘ reads
