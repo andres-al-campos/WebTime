@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-12 18:07, at 3.1.33.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -14,15 +14,17 @@ and the pause screen comes up on a shorter cooldown.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
   holds solid and the slice ending would add filling in and pulsing from
   40% to full strength and back every 2 seconds, linear (held at half strength under reduced motion),
-  the count before and after ("1.4 → 2.3 banked sessions"), and the time that is kept
-  ("Unused 1:50 rolls over"; the dots say where). When the bank has room for only
+  the count before and after ("1.4 → 2.3 banked sessions"), and on one line the
+  time that is kept and the cooldown OK starts ("Save 1:50 and go on 0:15
+  cooldown"; the dots say where the time goes). With a base cooldown of 0 it's
+  just "Save 1:50"; when nothing can be kept, just "Go on 0:15 cooldown". When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
   share going back to the row. With a full bank, or none, it shows
   the day's row and "2 → 2.9 sessions" instead, the slice going back to the
-  row filling in and pulsing the same way, and "Unused 1:50 rolls over". Enter
+  row filling in and pulsing the same way, and the same "Save …" line. Enter
   confirms; Escape or the shortcut again cancels. The title, the dots' box
   (the pill, or a box of the same size for the row) and the count are 16px
-  apart; the "Unused" line sits 10px under the count. Media pauses while it's
+  apart; the "Save" line sits 10px under the count. Media pauses while it's
   open and resumes on cancel; the clock is frozen while it's open and its tab
   is the one in front. Other tabs and sites keep counting.
 - The unused time goes to the bank as part of a dot: ending 10 seconds into a
@@ -44,8 +46,8 @@ and an empty bank. After 10s it presses Ctrl+E, reads the confirm, clicks OK,
 checks the pause screen is on a cooldown and what the bank holds, waits the cooldown out,
 then starts the next session through the pause screen.
 
-Last driven: 2026-11-24, Chrome headless. The confirm read "1:50 rolls over
-to banked sessions"; the pause screen "Session Ended" with "Next session in 0:04";
+Last driven: 2026-12-12, Chrome headless. The confirm read "Save 1:51 and go
+on 0:05 cooldown"; the pause screen "Session Ended" with "Next session in 0:04";
 bank 0.9167; "Start Session" once the cooldown ran out; timer `⏱ 01:58` two
 seconds into the next session. The popup's End session button and the recorded
 "ended early" tag were not checked.
