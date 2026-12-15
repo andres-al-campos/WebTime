@@ -529,7 +529,7 @@ test('the storage banner is outside the view-switching container', () => {
   const html = readFileSync('extension/popup/popup.html', 'utf8');
   const banner = html.indexOf('id="storage-banner"');
   // The real element, not the word in a comment that explains this rule.
-  const container = html.indexOf('<div class="pages-container');
+  const container = html.indexOf('<main class="pages-container');
   assert.ok(banner !== -1, 'the banner must exist in the popup markup');
   assert.ok(container !== -1, 'the carousel container must exist');
   assert.ok(banner < container,
