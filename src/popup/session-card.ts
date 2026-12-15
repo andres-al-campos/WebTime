@@ -281,6 +281,11 @@ export function stepper(opts: {
   const valEl = el('span', 'sc-stepper-num');
   valEl.contentEditable = 'true';
   valEl.spellcheck = false;
+  // To a screen reader the field is the stepper: it takes the arrow keys, so it carries
+  // the label, range and value that the drawn box shows by position.
+  valEl.setAttribute('role', 'spinbutton');
+  valEl.setAttribute('aria-label', opts.unit ? `${opts.label} (${opts.unit})` : opts.label);
+  valEl.setAttribute('aria-valuemax', String(opts.max));
   // Round to the step grid so fractional steps (e.g. 0.5) don't accumulate
   // binary floating-point dust like 3.4999999. Quantize relative to min so a
   // non-zero min with a fractional step still lands on grid.
@@ -308,6 +313,9 @@ export function stepper(opts: {
     valEl.textContent = off ? opts.zeroLabel! : opts.format ? opts.format(v) : String(v);
     valWrap.classList.toggle('is-zero', off);
     if (unitEl) unitEl.style.display = off ? 'none' : '';
+    valEl.setAttribute('aria-valuenow', String(v));
+    valEl.setAttribute('aria-valuemin', String(minOf()));
+    valEl.setAttribute('aria-valuetext', valEl.textContent + (unitEl && !off ? ` ${opts.unit}` : ''));
   };
   valWrap.append(valEl);
   if (unitEl) valWrap.append(unitEl);
@@ -368,6 +376,10 @@ export function stepper(opts: {
     const b = document.createElement('button');
     b.className = 'sc-stepper-btn';
     b.textContent = sym;
+    // Pointer-only: they answer pointerdown, not Enter, so a Tab stop here would do nothing.
+    // Keyboards and screen readers step with the arrow keys on the value field instead.
+    b.tabIndex = -1;
+    b.setAttribute('aria-hidden', 'true');
     // Press-and-hold to repeat: one immediate step, then accelerating repeats
     // after a short delay. pointer events (not click) so we can catch the hold
     // and release; cleared on up/leave/cancel so it can't run away.
@@ -450,13 +462,19 @@ export async function renderSessionSettingsCard(
 
   // header: title + toggle
   const head = el('div', 'sc-head');
-  head.append(el('span', 'sc-settings-title', 'Session rules'));
+  const title = el('span', 'sc-settings-title', 'Session rules');
+  title.id = `sc-rules-title-${domain}`;
+  head.append(title);
   const toggle = document.createElement('button');
   toggle.className = 'sc-toggle';
+  // A switch, named by the title beside it: drawn as a knob, it has no text of its own to read.
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-labelledby', title.id);
   const knob = el('span', 'sc-toggle-knob');
   toggle.appendChild(knob);
   const reflectToggle = () => {
     toggle.classList.toggle('on', cur.sessionLimitEnabled);
+    toggle.setAttribute('aria-checked', String(cur.sessionLimitEnabled));
     body.style.opacity = cur.sessionLimitEnabled ? '1' : '0.4';
   };
   toggle.addEventListener('click', () => {

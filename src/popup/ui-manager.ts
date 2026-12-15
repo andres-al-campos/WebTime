@@ -108,7 +108,8 @@ function setupShortcutCapture(input: HTMLInputElement): void {
 /** Open the right-half settings overlay (slides in from the right edge). */
 export function openSettings(): void {
   const overlay = document.getElementById('settings-overlay');
-  if (overlay) overlay.classList.add('open');
+  // Closed, the sheet sits off to the side: inert keeps Tab from landing on controls nobody can see.
+  if (overlay) { overlay.classList.add('open'); overlay.inert = false; }
   document.getElementById('settings-toggle-btn')?.classList.add('is-open');
   document.getElementById('settings-toggle-btn')?.setAttribute('aria-expanded', 'true');
   loadSettings();
@@ -117,7 +118,7 @@ export function openSettings(): void {
 /** Close the settings overlay. */
 export function closeSettings(): void {
   const overlay = document.getElementById('settings-overlay');
-  if (overlay) overlay.classList.remove('open');
+  if (overlay) { overlay.classList.remove('open'); overlay.inert = true; }
   flushDayReset();
   document.getElementById('settings-toggle-btn')?.classList.remove('is-open');
   document.getElementById('settings-toggle-btn')?.setAttribute('aria-expanded', 'false');
