@@ -8,7 +8,8 @@
   max-width: none !important;
   max-height: none !important;
   overflow: visible !important;
-  background-color: #17171780 !important;
+  /* 65% black: the light text keeps 5.2:1 even over a white page (WCAG AA wants 4.5; 50% gave 3.2). */
+  background-color: #171717a6 !important;
   color: #f7f7f7 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   font-size: clamp(0.75rem, 0.625vw, 1.5rem) !important;
