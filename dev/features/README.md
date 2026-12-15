@@ -39,7 +39,8 @@ both, not that both have been driven.
   port, and drives one feature: `track` (the default), `nudges`, `end-early`,
   `average-popup`, `session-rules`, `wind-down`, `overview`, `past-day`,
   `global-settings`, `export`, `popup-time`,
-  `instant-start`, or `all`. Each prints the page's overlays
+  `instant-start`, `a11y` (axe-core's WCAG 2.2 AA rules on the popup and the
+  on-page dialogs, and the dialogs' keyboard handling), or `all`. Each prints the page's overlays
   as they change, the clock verdicts, and a ✓ or a ✗ with a fix. `--headed`
   shows the window. `track` also takes `--seconds N`, `--limit M`,
   and `--popup` for poking around by hand.

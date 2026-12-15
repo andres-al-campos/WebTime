@@ -6,6 +6,7 @@ import {
   cardText, fail, localDate, openPage, openPopup, pass, passGate, readNudges, readTimer, stay, startRun,
 } from './lib.mjs';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 
 // Cooldowns are off unless a drive sets them, so a drive that starts session
 // after session isn't waiting minutes at the gate between them.
@@ -1209,6 +1210,104 @@ async function instantStart(opts) {
   }
 }
 
+/** Accessibility: axe-core finds no WCAG 2.2 A/AA violation in the popup's
+ *  views, and the on-page dialogs act as modal dialogs from the keyboard. */
+async function a11y(opts) {
+  const axeSource = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+  // The drive page is a bare test page, so rules about the whole document only
+  // judge it; the extension's own UI is what's under test there.
+  // avoid-inline-spacing is skipped too: the dialogs pin letter-spacing and line-height with
+  // !important so the host page's styles can't reach them. What WCAG 1.4.12 asks, that text
+  // survives a reader's wider spacing, was checked by forcing that spacing on the gate:
+  // nothing clipped.
+  const pageRules = ['html-has-lang', 'landmark-one-main', 'page-has-heading-one', 'region', 'avoid-inline-spacing'];
+  const audit = async (page, where, include) => {
+    await page.evaluate(axeSource);
+    const found = await page.evaluate(async ([include, skip]) => {
+      const r = await window.axe.run(include ? { include: [include] } : document,
+        { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
+      return r.violations.filter((v) => !skip.includes(v.id))
+        .map((v) => `${v.id} at ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
+    }, [include, include ? pageRules : []]);
+    if (found.length) {
+      return fail(`axe found WCAG violations in ${where}: ${found.join('; ')}`,
+        'run with --headed, open DevTools on that view, and fix what https://dequeuniversity.com/rules/axe/ says for each rule id.');
+    }
+    console.log(`  ${where}: no axe violations`);
+    return true;
+  };
+  const focused = (page) => page.evaluate(() => document.activeElement?.className || document.activeElement?.tagName);
+
+  // The popup: its site view with the session rules card, the all-sites view, and the settings sheet.
+  let run = await startRun(opts);
+  try {
+    const page = await openPage(run);
+    await stay(page, 3);
+    const popup = await openPopup(run);
+    for (const scheme of ['light', 'dark']) {
+      await popup.emulateMedia({ colorScheme: scheme });
+      if (!await audit(popup, `the popup's site view (${scheme})`)) return false;
+    }
+    await popup.click('#nav-toggle-btn');
+    await popup.waitForTimeout(500);
+    if (!await audit(popup, 'the popup\'s all-sites view')) return false;
+    await popup.click('#settings-toggle-btn');
+    await popup.waitForTimeout(500);
+    if (!await audit(popup, 'the settings sheet')) return false;
+    await popup.click('#settings-toggle-btn');
+    await popup.waitForTimeout(500);
+    const reachable = await popup.evaluate(() => {
+      const sheet = document.getElementById('settings-overlay');
+      return sheet.inert ? '' : 'the closed settings sheet is not inert';
+    });
+    if (reachable) {
+      return fail(`${reachable}, so Tab lands on controls nobody can see.`,
+        'closeSettings in popup/ui-manager.ts must set the overlay\'s inert.');
+    }
+  } finally {
+    await run.close();
+  }
+
+  // The on-page dialogs: focus moves in, Tab stays inside, Enter acts on the focused button.
+  run = await startRun({ ...opts, storage: rules({ sessionLimitEnabled: true, sessionLimit: 5 }) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.waitForSelector('.web-time-gate-ok', { timeout: 5000 });
+    await page.evaluate(() => document.body.insertAdjacentHTML('afterbegin', '<a href="#page">a page link</a>'));
+    await page.waitForTimeout(400);
+    if (!await audit(page, 'the gate', '.web-time-blur-overlay')) return false;
+    if (await focused(page) !== 'web-time-gate-ok') {
+      return fail(`The gate opened with focus on ${await focused(page)}, not its Start Session button.`,
+        'showGate in content.ts should call openDialog after the first renderGate.');
+    }
+    await page.keyboard.press('Tab');
+    if (await focused(page) !== 'web-time-gate-ok') {
+      return fail(`Tab left the gate for ${await focused(page)}, a page control hidden behind the blur.`,
+        'blockKeyboardHandler in content.ts should hand Tab to cycleDialogFocus.');
+    }
+    await page.keyboard.press('Enter');
+    if (!await page.locator('.web-time-gate-overlay').waitFor({ state: 'detached', timeout: 20_000 }).then(() => true, () => false)) {
+      return fail('Enter on the focused Start Session button did not start a session.',
+        'blockKeyboardHandler in content.ts must let Enter through to a focused dialog button.');
+    }
+    await stay(page, 2);
+    await page.keyboard.press('Control+e');
+    await page.waitForSelector('.web-time-end-ok');
+    await page.waitForTimeout(500); // past its fade-in, which axe would read as low contrast
+    if (!await audit(page, 'the end-session dialog', '.web-time-blur-overlay')) return false;
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1000);
+    if (await page.locator('.web-time-gate-overlay').count()) {
+      return fail('Enter on the end-session dialog\'s focused Cancel button ended the session.',
+        'the dialog key handlers in content.ts must leave Enter to a focused button, and a superseded content script must not answer keys.');
+    }
+  } finally {
+    await run.close();
+  }
+  return pass('axe finds no WCAG 2.2 AA violation in the popup or dialogs; the dialogs keep focus and Enter acts on the focused button');
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -1227,4 +1326,5 @@ export const scenarios = {
   'past-day': { run: pastDay, about: 'Past-day sessions from a clicked bar (~5s)' },
   'global-settings': { run: globalSettings, about: 'Global settings save from the gear sheet (~5s)' },
   export: { run: exportData, about: 'Your data: summary and Export download (~5s)' },
+  a11y: { run: a11y, about: 'axe finds no WCAG 2.2 AA violation; dialogs work from the keyboard (~30s)' },
 };
