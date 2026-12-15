@@ -822,7 +822,8 @@ let gateResetAskedFor = 0;
 let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
-const GATE_BLUE = '#4571e7';
+// White on it is 4.7:1, past WCAG AA's 4.5 for button text (the first blue, #4571e7, was 4.4).
+const GATE_BLUE = '#406ce3';
 // The dots are a step darker than the button. Only the bank sits on a pill: its
 // purple says these are the saved ones, and the day's row is plain. The fill is
 // see-through so the pill lifts the card rather than sinking into it.
@@ -946,7 +947,7 @@ function buildGateDialog(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-gate-ok',
-    style: `${buttonStyle} background: #4571e7; color: #fff;`,
+    style: `${buttonStyle} background: ${GATE_BLUE}; color: #fff;`,
     text: 'Start Session',
   });
   const buttonRow = makeEl('div', {
@@ -1273,7 +1274,7 @@ function createWindDownOverlay(): void {
     margin: 0 auto;
     width: 100%;
     transition: width 1s linear;
-    background: #4571e7;
+    background: ${GATE_BLUE};
   `;
   barTrack.appendChild(barFill);
   overlay.appendChild(barTrack);
