@@ -142,16 +142,57 @@ function dequeuePopup(): void {
 
 /** Block keyboard events from reaching the page (e.g. space/k to play/pause on YT) */
 function blockKeyboardHandler(e: KeyboardEvent): void {
-  // Allow Tab for accessibility within our popup buttons
-  if (e.key === 'Tab') return;
+  if (e.key === 'Tab') { if (e.type === 'keydown') cycleDialogFocus(e); return; }
   e.stopPropagation();
+  // The page never sees a key while a dialog is up, but the dialog's own focused
+  // button still answers Enter and Space, as any button does.
+  if (focusInDialog() && (e.key === 'Enter' || e.key === ' ')) return;
   e.preventDefault();
+}
+
+// The on-page dialogs are modal: the page behind can't be used until they close.
+// So, like the platform's own modal dialog, one takes focus when it opens, Tab
+// cycles its buttons rather than wandering into the page hidden behind the blur,
+// and focus goes back where it was when the dialog closes.
+let focusBeforeDialog: HTMLElement | null = null;
+let dialogIds = 0;
+
+function dialogButtons(): HTMLButtonElement[] {
+  return [...(blurOverlay?.querySelectorAll('button') ?? [])]
+    .filter(b => !b.disabled && b.getClientRects().length > 0);
+}
+
+function focusInDialog(): boolean {
+  const active = document.activeElement;
+  return !!active && !!blurOverlay?.contains(active);
+}
+
+function cycleDialogFocus(e: KeyboardEvent): void {
+  const buttons = dialogButtons();
+  if (!buttons.length) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const next = e.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
+  buttons[next].focus();
+}
+
+/** Name `el` as a modal dialog by its `title`, and put focus on its last
+ *  button: the one Enter already meant before focus moved in. */
+function openDialog(el: HTMLElement, title: HTMLElement): void {
+  if (!title.id) title.id = `web-time-dialog-title-${++dialogIds}`;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', title.id);
+  const own = [...el.querySelectorAll('button')].filter(b => !b.disabled && b.getClientRects().length > 0);
+  own[own.length - 1]?.focus({ preventScroll: true });
 }
 
 let keyboardBlocked = false;
 
 function blockKeyboard(block: boolean): void {
   if (block && !keyboardBlocked) {
+    if (!focusInDialog()) focusBeforeDialog = document.activeElement as HTMLElement | null;
     // Capture phase so we intercept before the page's handlers
     document.addEventListener('keydown', blockKeyboardHandler, true);
     document.addEventListener('keyup', blockKeyboardHandler, true);
@@ -162,6 +203,8 @@ function blockKeyboard(block: boolean): void {
     document.removeEventListener('keyup', blockKeyboardHandler, true);
     document.removeEventListener('keypress', blockKeyboardHandler, true);
     keyboardBlocked = false;
+    if (focusInDialog()) focusBeforeDialog?.focus({ preventScroll: true });
+    focusBeforeDialog = null;
   }
 }
 
@@ -629,6 +672,7 @@ function createAveragePopupOverlay(minutesLeft: number, averageMinutes: number, 
 
   blurOverlay!.appendChild(el);
   averagePopupDialog = el;
+  openDialog(el, primary);
   return el;
 }
 
@@ -829,8 +873,11 @@ function showGate(state: ShowGateMessage): void {
   blurBg.style.opacity = '1';
   blockKeyboard(true);
 
+  const fresh = !gateDialog;
   if (!gateDialog) buildGateDialog();
   renderGate();
+  // After the first render, which decides the buttons shown.
+  if (fresh) openDialog(gateDialog!, gateDialog!.querySelector('.web-time-gate-title') as HTMLElement);
 }
 
 function buildGateDialog(): void {
@@ -899,7 +946,7 @@ function buildGateDialog(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-gate-ok',
-    style: `${buttonStyle} background: ${GATE_BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: #4571e7; color: #fff;`,
     text: 'Start Session',
   });
   const buttonRow = makeEl('div', {
@@ -926,7 +973,9 @@ function buildGateDialog(): void {
   cancelBtn.addEventListener('click', gateCancel);
 
   gateKeyHandler = (e: KeyboardEvent): void => {
-    if (e.key === 'Enter' && gateView === 'gate') { e.preventDefault(); e.stopPropagation(); gateOk(); }
+    if (superseded) return;
+    // With focus on one of its buttons, Enter is that button's own click.
+    if (e.key === 'Enter' && gateView === 'gate' && !focusInDialog()) { e.preventDefault(); e.stopPropagation(); gateOk(); }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); gateCancel(); }
   };
   document.addEventListener('keydown', gateKeyHandler, true);
@@ -1521,7 +1570,7 @@ function showEndSessionConfirm(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-end-ok',
-    style: `${buttonStyle} background: #4571e7; color: #fff;`,
+    style: `${buttonStyle} background: ${GATE_BLUE}; color: #fff;`,
     text: 'OK',
   });
   const buttonRow = makeEl('div', {
@@ -1532,6 +1581,7 @@ function showEndSessionConfirm(): void {
   el.replaceChildren(title, dotsRow, body, buttonRow);
   blurOverlay!.appendChild(el);
   endSessionDialog = el;
+  openDialog(el, title);
   setTimeout(() => { el.style.opacity = '1'; }, 50);
   // Tell background to freeze the timer while the user decides.
   sendToBackground({ type: MSG.END_SESSION_CONFIRM_OPEN });
@@ -1559,7 +1609,9 @@ function showEndSessionConfirm(): void {
   };
 
   const keyHandler = (e: KeyboardEvent): void => {
-    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); confirmAndClose(); }
+    if (superseded) return;
+    // With focus on one of its buttons, Enter is that button's own click: Enter on Cancel cancels.
+    if (e.key === 'Enter' && !focusInDialog()) { e.preventDefault(); e.stopPropagation(); confirmAndClose(); }
     // The shortcut that opened it closes it again, as Cancel.
     if (e.key === 'Escape' || isEndSessionShortcutMatch(e)) { e.preventDefault(); e.stopPropagation(); close(true); }
   };
@@ -1629,7 +1681,21 @@ document.addEventListener('fullscreenchange', () => {
   promoteToTopLayer(timerElement);
 });
 
+// The background injects this script into open tabs on every worker start, so a
+// tab can hold an older live copy. init() clears that copy's UI, and this event
+// tells the copy itself to stand down: left listening, it still opened its own
+// unseen end-session dialog on the shortcut, and its Enter handler ended the
+// session while the user was answering the visible one.
+const SUPERSEDED_EVENT = 'web-time-superseded';
+let superseded = false;
+document.dispatchEvent(new Event(SUPERSEDED_EVENT));
+document.addEventListener(SUPERSEDED_EVENT, () => {
+  superseded = true;
+  blockKeyboard(false);
+});
+
 document.addEventListener('keydown', (e) => {
+  if (superseded) return;
   if (!isEndSessionShortcutMatch(e)) return;
   // Don't fire while another intervention is up
   if (isAnyInterventionVisible()) return;
@@ -1645,6 +1711,7 @@ function handleIncomingMessage(
   _sender: chrome.runtime.MessageSender,
   _sendResponse: (response?: unknown) => void
 ): void {
+  if (superseded) return;
   if (message.type === MSG.TIME_UPDATE) {
     lastDailyTime = message.time;
     lastSessionTime = message.sessionTime;
