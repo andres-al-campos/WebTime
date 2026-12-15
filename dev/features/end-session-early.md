@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-12 18:07, at 3.1.33.
+Updated 2026-12-14 18:18, at 3.1.33.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -21,8 +21,10 @@ and the pause screen comes up on a shorter cooldown.
   part of it, the rest shows filling a blue dot to the right of the pill, the
   share going back to the row. With a full bank, or none, it shows
   the day's row and "2 → 2.9 sessions" instead, the slice going back to the
-  row filling in and pulsing the same way, and the same "Save …" line. Enter
-  confirms; Escape or the shortcut again cancels. The title, the dots' box
+  row filling in and pulsing the same way, and the same "Save …" line. It opens
+  with focus on OK, so Enter confirms; Tab moves between Cancel and OK and
+  stays in the dialog, Enter or Space presses the focused one, and Escape or
+  the shortcut again cancels. The title, the dots' box
   (the pill, or a box of the same size for the row) and the count are 16px
   apart; the "Save" line sits 10px under the count. Media pauses while it's
   open and resumes on cancel; the clock is frozen while it's open and its tab
