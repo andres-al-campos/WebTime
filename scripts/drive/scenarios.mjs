@@ -1022,6 +1022,14 @@ function globalSettings(opts) {
     }
     await popup.click('#settings-toggle-btn');
     await popup.waitForTimeout(400);
+    // The scale applies to the chart already drawn: a new Chart would replay
+    // the bars growing in from zero on every click.
+    const siteChart = () => popup.evaluate(() => {
+      const chart = Chart.getChart(document.querySelector('#detail-page canvas'));
+      return chart && { mark: chart.$drive, bar: chart.data.datasets[0].data.at(-1) };
+    });
+    await popup.evaluate(() => { Chart.getChart(document.querySelector('#detail-page canvas')).$drive = 'first'; });
+    const before = await siteChart();
     await popup.click('#chart-scaling-stepper .sc-stepper-btn:has-text("▼")');
     await popup.click('#start-countdown-stepper .sc-stepper-btn:has-text("▼")');
     await popup.click('#day-reset-stepper .sc-stepper-btn:has-text("▼")');
@@ -1035,6 +1043,16 @@ function globalSettings(opts) {
     const saved = await stored();
     console.log(`  panel: ${needs}px of settings in ${room}px; day reset 0.3s after the click ${early?.dayResetTime ?? 0}:${early?.dayResetMinute ?? 0}`);
     console.log(`  saved global settings: ${JSON.stringify(saved)}`);
+    const after = await siteChart();
+    console.log(`  site chart ${after?.mark === 'first' ? 'kept' : 'rebuilt'}; today's bar ${before?.bar} to ${after?.bar}`);
+    if (after?.mark !== 'first') {
+      return fail('Stepping Chart scale rebuilt the site chart, which replays its grow-in animation.',
+        'the scale should go through rescaleCharts in popup/ui-manager.ts, which updates the live charts in place.');
+    }
+    if (after.bar === before.bar) {
+      return fail(`Stepped Chart scale down and today's bar stayed at ${after.bar} (was ${before.bar}).`,
+        'check rescaleChart in popup/chart-builder.ts recomputes each dataset from originalData.');
+    }
     if (needs > room) {
       return fail(`The settings need ${needs}px and the panel has ${room}px, so it scrolls.`,
         'every setting should fit with no scroll bar: check .settings-body and .field in popup.css.');

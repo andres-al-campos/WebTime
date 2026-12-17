@@ -204,6 +204,7 @@ const CHART_LEGEND = {
 export function getBaseChartOptions(_isGeneralView: boolean = false): Record<string, unknown> {
   return {
     animation: { duration: CONFIG.initAnimationDuration },
+    transitions: RESCALE_TRANSITION,
     responsive: true,
     maintainAspectRatio: false,
     // Inset the plot area from the canvas edges so the left y-axis labels and
@@ -532,6 +533,31 @@ export function getDetailViewTooltipConfig(processedData: DetailViewData): Recor
     }
   };
 }
+
+/**
+ * Apply CONFIG.scalingPower to a live chart in place: the bars and the average
+ * line glide from their old heights to the new ones. Building a new Chart
+ * instead replayed the grow-from-zero entry animation on every stepper click,
+ * and reset the scrolled window and the selected day.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function rescaleChart(chart: any): void {
+  const p = CONFIG.scalingPower;
+  let maxScaled = 0;
+  for (const ds of chart.data.datasets as ExtendedDataset[]) {
+    if (!ds.originalData) continue;
+    ds.data = ds.originalData.map(h => Math.pow(h, p));
+    if (ds.type === 'bar') maxScaled = Math.max(maxScaled, ...ds.data);
+  }
+  // Same rounding as the build, so a rescaled chart matches a fresh one.
+  chart.options.scales.y.max = Math.ceil(maxScaled * 2) / 2;
+  chart.update('rescale');
+}
+
+/** Short and easing out: the rescale is a response to a click, not an entrance. */
+const RESCALE_TRANSITION = {
+  rescale: { animation: { duration: 250, easing: 'easeOutCubic' } },
+};
 
 export function highlightBar(chart: ExtendedChart, barIndex: number): void {
   const hl = highlightState(chart);

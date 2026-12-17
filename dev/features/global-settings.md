@@ -29,7 +29,8 @@ row each.
   Default Ctrl+E.
 - "Your data" row: see [your-data.md](your-data.md).
 - There is no Save button: each change saves itself, like the session rules, so
-  closing the dropdown loses nothing. The chart redraws once its scale settles. Every
+  closing the dropdown loses nothing. Each Chart scale step moves the bars to their
+  new heights in the chart already drawn, without rebuilding it. Every
   setting fits with no scroll bar.
 
 ## How to get to it
