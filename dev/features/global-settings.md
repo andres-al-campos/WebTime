@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-17 09:44, at 3.1.33.
+Updated 2026-12-17 10:55, at 3.1.33.
 
 Settings that apply to every site.
 
@@ -48,11 +48,13 @@ Preconditions: `./build.sh`.
 
 `npm run drive -- global-settings` (~5s): steps Chart scale and Start
 countdown down, types a start question, and checks storage holds them and
-the untouched Inactivity value, that the panel doesn't scroll, and that closing
+the untouched Inactivity value, that the site chart took the new scale without
+being rebuilt, that the panel doesn't scroll, and that closing
 the popup right after a change keeps it. `npm run drive -- daily-row` checks the pause screen asks
 the question that was set.
 
-Last driven: 2026-12-02, Chrome headless. Saved `scalingPower: 0.95`,
+Last driven: 2026-12-17, Chrome headless. Saved `scalingPower: 0.95` and kept
+the site chart,
 `startCountdownS: 2` and `startQuestion: "Worth it?"`, `inactivityTimeoutS` kept,
 and the pause screen asked "Worth it?". `npm run drive -- instant-start`
 drives a pause screen with the countdown at 0.
