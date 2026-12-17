@@ -1,6 +1,6 @@
 # Site view
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-17 10:57, at 3.1.33.
 
 The popup's default page: your history on one site, today's usage, and that
 site's session controls.
@@ -38,7 +38,10 @@ Time left 1:55" with `--limit 2`. The chart and the top bar were not checked.
 
 - On a non-web page (new tab, settings) the view says "No site to show here"
   and shows no cards.
-- Coming back from All sites keeps the chart if it's the same site:
-  `showDetailFor` only builds one for a different site. Rebuilding on every
-  switch replayed the bars' grow-in each time. `npm run drive -- overview`
-  checks it.
+- A day chart is built once per site, and the bars grow in from zero only
+  then. Anything that changes the chart afterwards (a selection, the scale, a
+  return from All sites) updates it in place: a new Chart replays the grow-in,
+  and "watching it grow every single time just gets annoying". Coming back from
+  All sites goes through `showDetailFor`, which builds a chart only for a
+  different site; the scale goes through `rescaleCharts`. Drives:
+  `overview`, `global-settings`.
