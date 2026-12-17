@@ -48,7 +48,11 @@ async function track(opts) {
       ok = run.verdicts().includes('running')
         ? pass('doctor: stack up, clock runs on a tracked page')
         : fail(`doctor: clock never reached "running" (last verdict: ${run.lastVerdict()}).`,
-          'run npm run drive with --headed and watch the page; check the worker console for errors.');
+          run.lastVerdict() === 'os-idle'
+            // The drives raise the inactivity timeout to an hour, but the OS
+            // idle reading is this Mac's, and synthetic input doesn't reset it.
+            ? 'nobody has touched this Mac for over an hour, so the OS reports it idle. Move the mouse, or run caffeinate -u -t 1, then try again.'
+            : 'run npm run drive with --headed and watch the page; check the worker console for errors.');
     } else if (limit !== null && seconds > limit * 60 + 5 && !gateSeen) {
       ok = fail(`The session was ${limit} min and the stay ${seconds}s, but the gate did not come back ` +
         `(last clock verdict: ${run.lastVerdict()}).`,

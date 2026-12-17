@@ -10,7 +10,8 @@ git -C "$(dirname "$0")" config core.hooksPath dev/hooks 2>/dev/null || true
 # clock-gate order). Opens no browser; the pre-push hook runs it.
 # ./build.sh check --drives: rebuilds extension/dist/ and dist-chrome/ from the
 # source, so the drive tests this code and not the last build, then runs the
-# tests and the doctor (the built extension loads and its clock runs).
+# tests, the doctor (the built extension loads and its clock runs), and then
+# every drive (~10 min).
 #
 # ./build.sh install: the plain build, then restart the Firefox you develop in
 # so it is running this build. See scripts/install-local.mjs for the setup.
@@ -19,7 +20,7 @@ if [ "${1:-}" = "check" ]; then
         "") npm run typecheck; npm test
             echo "The drives didn't run: ./build.sh check --drives runs them."
             exit ;;
-        --drives) npm run build; npm test; npm run drive -- --doctor; exit ;;
+        --drives) npm run build && npm test && npm run drive -- --doctor && npm run drive -- all; exit ;;
         *) echo "❌ Unknown option '$2'. Use ./build.sh check or ./build.sh check --drives."; exit 1 ;;
     esac
 fi

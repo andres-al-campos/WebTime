@@ -50,8 +50,11 @@ both, not that both have been driven.
 - **Doctor:** `./build.sh check --drives` builds, runs the tests, then
   `npm run drive -- --doctor`, which prints `✓ doctor: stack up, clock
   runs on a tracked page` when the build loads, the worker starts and the clock
-  reaches `running`. Verdicts come from debug logging, so a `release.sh` build
-  reports none.
+  reaches `running`, and then every scenario (`npm run drive -- all`, ~10
+  min). Verdicts come from debug logging, so a `release.sh` build reports none.
+- **An idle Mac stops the clock:** the OS idle gate reads this machine, and
+  synthetic input doesn't reset it, so after an hour untouched every drive sees
+  `os-idle`. `caffeinate -u -t 1` counts as input.
 - **Ports and users:** the harness picks its own port; there is no sign-in and
   no test user. Each run uses a throwaway profile, so stored data starts empty.
 - **Browser binary:** Playwright is pinned to 1.61.0, whose Chromium is
