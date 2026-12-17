@@ -673,15 +673,24 @@ async function averagePopup(opts) {
         'the popup must hold the clock: check AVERAGE_POPUP_OPEN and the average-popup gate.');
     }
 
-    await page.click('.web-time-avg-continue-btn');
+    // Enter continues: with focus on Continue that's the button's own click,
+    // and with focus knocked off it (a click on the blurred page) the popup's
+    // key handler. Blurring first exercises the second; the first is the platform's.
+    const onContinue = await page.evaluate(() => document.activeElement?.className);
+    if (onContinue !== 'web-time-avg-continue-btn') {
+      return fail(`The average popup opened with focus on ${onContinue}, not Continue.`,
+        'createAveragePopupOverlay in content.ts should call openDialog.');
+    }
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press('Enter');
     await stay(page, 4);
     const after = (await readTimer(page)).text;
-    console.log(`  after Continue: verdict ${run.lastVerdict()}, timer "${after}"`);
+    console.log(`  after Enter: verdict ${run.lastVerdict()}, timer "${after}"`);
     if (run.lastVerdict() !== 'running' || after === during) {
-      return fail(`After Continue the clock is "${run.lastVerdict()}" and the timer stuck at "${after}".`,
-        'Continue must release the gate: check AVERAGE_POPUP_CLOSE in background.ts and that content.ts sends it.');
+      return fail(`After Enter the clock is "${run.lastVerdict()}" and the timer stuck at "${after}".`,
+        'Enter must close the popup and release the gate: check averageKeyHandler in content.ts and AVERAGE_POPUP_CLOSE in background.ts.');
     }
-    return pass('average popup paused the clock and Continue released it');
+    return pass('average popup paused the clock and Enter continued it, with focus off Continue');
   } finally {
     await run.close();
   }
@@ -1302,10 +1311,19 @@ async function a11y(opts) {
       return fail(`The gate opened with focus on ${await focused(page)}, not its Start Session button.`,
         'showGate in content.ts should call openDialog after the first renderGate.');
     }
+    // The ring waits for Tab: drawn from the start, it reads as a stuck highlight.
+    const ring = () => page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    const ringAtOpen = await ring();
     await page.keyboard.press('Tab');
     if (await focused(page) !== 'web-time-gate-ok') {
       return fail(`Tab left the gate for ${await focused(page)}, a page control hidden behind the blur.`,
         'blockKeyboardHandler in content.ts should hand Tab to cycleDialogFocus.');
+    }
+    const ringAfterTab = await ring();
+    console.log(`  focus ring: ${ringAtOpen} at open, ${ringAfterTab} after Tab`);
+    if (ringAtOpen !== 'none' || ringAfterTab === 'none') {
+      return fail(`The focused dialog button's outline was ${ringAtOpen} at open and ${ringAfterTab} after Tab.`,
+        'it should show only once Tab is pressed: check .web-time-kbd in timer.css, set by cycleDialogFocus and cleared by openDialog in content.ts.');
     }
     await page.keyboard.press('Enter');
     if (!await page.locator('.web-time-gate-overlay').waitFor({ state: 'detached', timeout: 20_000 }).then(() => true, () => false)) {

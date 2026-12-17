@@ -58,3 +58,16 @@
 
 
 
+
+/* A dialog's buttons show a focus ring only once Tab has moved focus.
+   Focus lands on a button when the dialog opens, so Enter acts on it, and a
+   ring drawn from that first moment read as a highlight that never goes away.
+   content.ts adds .web-time-kbd on Tab and clears it when a dialog opens.
+   The ring is the popup's --accent. */
+.web-time-blur-overlay button:focus {
+  outline: none !important;
+}
+.web-time-blur-overlay.web-time-kbd button:focus {
+  outline: 2px solid #4f86f7 !important;
+  outline-offset: 2px !important;
+}

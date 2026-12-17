@@ -174,6 +174,7 @@ function cycleDialogFocus(e: KeyboardEvent): void {
   e.stopPropagation();
   const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
   const next = e.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
+  blurOverlay?.classList.add('web-time-kbd');
   buttons[next].focus();
 }
 
@@ -185,6 +186,7 @@ function openDialog(el: HTMLElement, title: HTMLElement): void {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', title.id);
   const own = [...el.querySelectorAll('button')].filter(b => !b.disabled && b.getClientRects().length > 0);
+  blurOverlay?.classList.remove('web-time-kbd');
   own[own.length - 1]?.focus({ preventScroll: true });
 }
 
@@ -749,6 +751,7 @@ function showAveragePopup(minutesLeft: number, averageMinutes: number, stats: Se
   blurBg.style.opacity = '1';
 
   blockKeyboard(true);
+  document.addEventListener('keydown', averageKeyHandler, true);
   averagePopupPausedMedia = pauseAllMedia();
 
   // Freeze the daily clock while the popup blocks the page, mirroring the
@@ -758,7 +761,18 @@ function showAveragePopup(minutesLeft: number, averageMinutes: number, stats: Se
   setTimeout(() => { el.style.opacity = '1'; }, 100);
 }
 
+/** Enter continues even with focus off Continue (a click on the blurred page
+ *  moves it to the body), as Enter does in the gate and the end confirm. */
+function averageKeyHandler(e: KeyboardEvent): void {
+  if (superseded) return;
+  if (e.key === 'Enter' && !focusInDialog()) { e.preventDefault(); e.stopPropagation(); hideAveragePopup(); }
+}
+
 function hideAveragePopup(): void {
+  // A held Enter repeats: a second close would dequeue the next popup twice.
+  if (!averagePopupDialog || averagePopupDialog.dataset.closing) return;
+  averagePopupDialog.dataset.closing = '1';
+  document.removeEventListener('keydown', averageKeyHandler, true);
   hideBlurOverlay();
 
   sendToBackground({ type: MSG.AVERAGE_POPUP_CLOSE });
