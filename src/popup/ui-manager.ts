@@ -12,6 +12,7 @@ import {
   buildGeneralViewChart,
   buildDetailViewChart,
   buildPieChart,
+  rescaleChart,
   highlightBar,
   type DomainPieData
 } from './chart-builder.js';
@@ -508,14 +509,11 @@ window.addEventListener('pagehide', () => {
   browser.runtime.sendMessage({ type: MSG.SETTINGS_UPDATED });
 });
 
-let redrawTimer: ReturnType<typeof setTimeout> | undefined;
-/** Redraw the chart once its scale settles: each redraw replays the bars growing in. */
-function redrawSoon(): void {
-  clearTimeout(redrawTimer);
-  redrawTimer = setTimeout(() => {
-    if (AppState.currentView === ViewState.GENERAL) renderGeneralView();
-    else renderDetailView(AppState.selectedDomain);
-  }, 300);
+/** Rescale both day charts in place, so the bars glide to the new scale
+ *  instead of being rebuilt and growing in again from zero. */
+function rescaleCharts(): void {
+  if (AppState.chartInstance) rescaleChart(AppState.chartInstance);
+  if (detailChart) rescaleChart(detailChart);
 }
 
 /** Save every global setting as the sheet shows it. Called on each change. */
@@ -574,7 +572,7 @@ function writeSettings(stored: WebTimeSettings): Promise<void> {
   // like it did nothing.
   if (CONFIG.scalingPower !== clampedScaling) {
     CONFIG.scalingPower = clampedScaling;
-    redrawSoon();
+    rescaleCharts();
   }
   // Per-site limits are persisted by the in-panel "Session rules" card
   // (session-card.ts) on each change, so saveSettings only writes globals

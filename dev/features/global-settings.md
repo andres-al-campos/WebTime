@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-17 09:44, at 3.1.33.
 
 Settings that apply to every site.
 
@@ -29,7 +29,8 @@ row each.
   Default Ctrl+E.
 - "Your data" row: see [your-data.md](your-data.md).
 - There is no Save button: each change saves itself, like the session rules, so
-  closing the popup loses nothing. The chart redraws once its scale settles. Every
+  closing the popup loses nothing. Each Chart scale step moves the bars to their
+  new heights in the chart already drawn, without rebuilding it. Every
   setting fits with no scroll bar.
 
 ## How to get to it
