@@ -1,7 +1,10 @@
 # WebTime
 
-Browser extension that tracks time per site and enforces session limits. Ships
-on Firefox (MV2) and Chrome (MV3) from one source.
+Someone who wants to browse less than they do in the moment comes here to set
+limits while calm, and to have those limits kept when they want more.
+
+A browser extension that tracks time per site and runs each site in sessions.
+Ships on Firefox (MV2) and Chrome (MV3) from one source.
 
 ## Build
 
