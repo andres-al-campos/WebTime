@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 Settings that apply to every site.
 
@@ -29,26 +29,26 @@ row each.
   Default Ctrl+E.
 - "Your data" row: see [your-data.md](your-data.md).
 - There is no Save button: each change saves itself, like the session rules, so
-  closing the popup loses nothing. The chart redraws once its scale settles. Every
+  closing the dropdown loses nothing. The chart redraws once its scale settles. Every
   setting fits with no scroll bar.
 
 ## How to get to it
 
-Popup → gear icon (top right). The sheet slides over the right half; the gear
+Dropdown → gear icon (top right). The sheet slides over the right half; the gear
 turns and lights blue while it is open, and closes it again. Clicking the chart leaves it open.
 
 ## Driving it
 
 Preconditions: `./build.sh`.
 
-1. Open the popup, click the gear, change Inactivity.
+1. Open the dropdown, click the gear, change Inactivity.
 2. Expected: `webTimeSettings.global.inactivityTimeoutS` in storage holds the
    new value.
 
 `npm run drive -- global-settings` (~5s): steps Chart scale and Start
 countdown down, types a start question, and checks storage holds them and
 the untouched Inactivity value, that the panel doesn't scroll, and that closing
-the popup right after a change keeps it. `npm run drive -- daily-row` checks the pause screen asks
+the dropdown right after a change keeps it. `npm run drive -- daily-row` checks the pause screen asks
 the question that was set.
 
 Last driven: 2026-12-02, Chrome headless. Saved `scalingPower: 0.95`,
@@ -59,9 +59,9 @@ drives a pause screen with the countdown at 0.
 ## Gotchas
 
 - A day reset that would move "today" waits a second after the last click, or for
-  the sheet or popup to close: each click saved, stepping past the current time
-  would end the day. Closing a real toolbar popup inside that second is untested;
-  the drive closes the popup's page.
+  the sheet or dropdown to close: each click saved, stepping past the current time
+  would end the day. Closing the real dropdown inside that second is untested;
+  the drive closes the dropdown's page.
 - Changing the reset time can move "today" immediately.
 - Stored as `dayResetTime` (the hour) plus `dayResetMinute`, so settings saved
   when it was an hour alone read the same.

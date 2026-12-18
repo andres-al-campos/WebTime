@@ -1,8 +1,8 @@
 # Site view
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
-The popup's default page: your history on one site, today's usage, and that
+The dropdown's default page: your history on one site, today's usage, and that
 site's session controls.
 
 ## Sub-features
@@ -18,7 +18,7 @@ site's session controls.
 
 ## How to get to it
 
-Click the toolbar icon on any http(s) page; the popup opens on that site. Or
+Click the toolbar icon on any http(s) page; the dropdown opens on that site. Or
 click a site in the all-sites breakdown. "This site ▸" / "◂ All sites" toggles
 between the two pages.
 

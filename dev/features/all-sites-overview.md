@@ -1,8 +1,8 @@
 # All-sites overview
 
-Updated 2026-11-19 17:07, at 2.10.0.
+Updated 2026-12-17 20:40, at 3.1.33.
 
-The popup's "All sites" page: how much time you spent browsing each day, and
+The dropdown's "All sites" page: how much time you spent browsing each day, and
 on what.
 
 ## Sub-features
@@ -20,7 +20,7 @@ on what.
 
 ## How to get to it
 
-Toolbar icon → popup opens on the site view → "◂ All sites" at top left.
+Toolbar icon → dropdown opens on the site view → "◂ All sites" at top left.
 
 ## Driving it
 
@@ -32,7 +32,7 @@ Preconditions: `./build.sh`; some stored history (drive a page first, or write
 3. Expected: a bar for today; the breakdown lists `localhost` with its time.
 
 `npm run drive -- overview` (~6s): seeds two days for `localhost`, opens the
-popup, switches to All sites and checks the breakdown lists `localhost`, then
+dropdown, switches to All sites and checks the breakdown lists `localhost`, then
 switches back and checks the site chart was kept, not rebuilt. It
 doesn't check the chart's bars or the average line.
 
@@ -44,4 +44,4 @@ Last driven: 2026-11-19, Chrome headless. Breakdown showed `0h 2m`, `↓ 54% fro
 - A hidden legacy pie-chart canvas is still in the page and still updated on
   every selection, so the chart code doesn't crash. Dormant; marked for
   deletion.
-- With no history at all the popup shows only "No tracking data available yet".
+- With no history at all the dropdown shows only "No tracking data available yet".

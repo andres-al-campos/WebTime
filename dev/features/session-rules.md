@@ -1,6 +1,6 @@
 # Session rules
 
-Updated 2026-12-12 15:19, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 Per-site limits. Turn them on for a site and browsing it runs in sessions,
 each started at the [pause screen](sessions.md).
@@ -34,11 +34,11 @@ each started at the [pause screen](sessions.md).
 
 ## How to get to it
 
-Popup → site view → "Session rules" card (today only; hidden on past days).
+Dropdown → site view → "Session rules" card (today only; hidden on past days).
 
 ## Driving it
 
-`npm run drive -- session-rules` (~25s): opens the popup for `localhost`,
+`npm run drive -- session-rules` (~25s): opens the dropdown for `localhost`,
 clicks the toggle, steps and types the base cooldown, hovers each ⓘ and checks its hint
 stays inside the card in two lines or fewer and closes when the pointer leaves, then checks a clicked hint stays open until Escape, types 10 sessions a day and a bank of 10 and checks the cooldown hint puts the cooldowns that fit on a line of their own, ending in "…)" (`DRIVE_SHOTS=dir` saves a screenshot of
 each), starts a session at the pause screen that appears, and checks the saved settings and

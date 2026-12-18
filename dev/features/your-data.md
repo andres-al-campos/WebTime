@@ -1,6 +1,6 @@
 # Your data
 
-Updated 2026-10-25 11:42, at 2.10.0.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 All data stays in the browser. You can see how much is stored and export it.
 
@@ -9,14 +9,14 @@ All data stays in the browser. You can see how much is stored and export it.
 - Settings → "Your data": size and number of days, e.g. `48 KB · 120 days`.
 - Export: downloads `webtime-backup-YYYY-MM-DD.json` with tracked time and
   session history, labelled with app name, export time and format versions.
-- Storage banner at the top of the popup at 90% of a 10 MB budget, with its
+- Storage banner at the top of the dropdown at 90% of a 10 MB budget, with its
   own Export button.
-- If the stored data was written by a newer WebTime, the popup says so,
+- If the stored data was written by a newer WebTime, the dropdown says so,
   disables export and shows no charts, rather than treating the data as empty.
 
 ## How to get to it
 
-Popup → gear → "Your data". The banner appears on its own near the limit.
+Dropdown → gear → "Your data". The banner appears on its own near the limit.
 
 ## Driving it
 

@@ -1,6 +1,6 @@
 # Past-day sessions
 
-Updated 2026-11-16 01:12, at 2.10.0.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 Look back at how a past day's sessions went on a site.
 
@@ -18,7 +18,7 @@ Look back at how a past day's sessions went on a site.
 
 ## How to get to it
 
-Popup → site view → click a past bar on the chart.
+Dropdown → site view → click a past bar on the chart.
 
 ## Driving it
 

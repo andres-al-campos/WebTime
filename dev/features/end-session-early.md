@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-12 18:07, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -9,8 +9,8 @@ and the pause screen comes up on a shorter cooldown.
 
 - Keyboard shortcut, default Ctrl+E (Ctrl and Cmd are interchangeable). Ignored
   while typing in a text field or while another WebTime dialog is up.
-- Popup button "End session (Ctrl+E)" on the live session card; it closes the
-  popup and opens the same confirm on the page.
+- Dropdown button "End session (Ctrl+E)" on the live session card; it closes the
+  dropdown and opens the same confirm on the page.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
   holds solid and the slice ending would add filling in and pulsing from
   40% to full strength and back every 2 seconds, linear (held at half strength under reduced motion),
@@ -36,7 +36,7 @@ and the pause screen comes up on a shorter cooldown.
 
 ## How to get to it
 
-On a site with a session running: press the shortcut, or popup → site view →
+On a site with a session running: press the shortcut, or dropdown → site view →
 session card → "End session".
 
 ## Driving it
@@ -49,15 +49,15 @@ then starts the next session through the pause screen.
 Last driven: 2026-12-12, Chrome headless. The confirm read "Save 1:51 and go
 on 0:05 cooldown"; the pause screen "Session Ended" with "Next session in 0:04";
 bank 0.9167; "Start Session" once the cooldown ran out; timer `⏱ 01:58` two
-seconds into the next session. The popup's End session button and the recorded
+seconds into the next session. The dropdown's End session button and the recorded
 "ended early" tag were not checked.
 
 ## Gotchas
 
 - The shortcut can be changed or disabled in [global settings](global-settings.md).
 - Does nothing if there's no session or the session has no time left.
-- The popup's button opens the confirm in the front tab of the window the
-  popup came from. It used to go to the last tab the background saw
+- The dropdown's button opens the confirm in the front tab of the window the
+  dropdown came from. It used to go to the last tab the background saw
   activated, which switching windows doesn't change, so the confirm could open
   out of sight in another window. While it held the clock from any tab, that
   froze every timer in the browser until Floorp restarted.
@@ -66,10 +66,10 @@ seconds into the next session. The popup's End session button and the recorded
 
 ## Calls
 
-- 2026-11-24 23:00, 2.10.0. **A full bank shows the row instead.** The bank filling is the point of the
+- 2026-12-17 20:40, 3.1.33. **A full bank shows the row instead.** The bank filling is the point of the
   confirm, but a full one only says "look you're gonna throw your time away if
   you end session now". The row is the quick look at what's left; the toolbar
-  popup is the higher-friction place for the bank. Applies *It doesn't scold*.
+  dropdown is the higher-friction place for the bank. Applies *It doesn't scold*.
 - 2026-12-04 12:55, 3.0.7. **Past a full bank, the minutes go back to the row.** With them lost, a full
   bank made ending early "feel like it's punishing you": a whole dot paid for
   part of a session, so using every minute was the smart move. The row has

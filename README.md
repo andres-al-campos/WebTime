@@ -1,6 +1,6 @@
 # WebTime
 
-![Starting a WebTime session on a site, a nudge, the usage popup, and the session ending at the pause screen](docs/demo.webp)
+![Starting a WebTime session on a site, a nudge, the usage dropdown, and the session ending at the pause screen](docs/demo.webp)
 
 A browser extension that turns browsing into sessions you start on purpose. When a session ends, the site rests for a cooldown; end one early and the unused time rolls over. The tools are strict enough to actually lower usage and lenient enough that you keep the extension installed.
 
@@ -30,7 +30,7 @@ A browser extension that turns browsing into sessions you start on purpose. When
 - **This site and all sites.** Daily bars with a 7-day moving average, scrolling back through your whole history.
 - **Any day in detail.** Hover or click a bar for that day's total, how it compares with your average, and time per site.
 - **Past sessions.** Click a past day to see how each session on a site went, and whether you finished it or stopped early.
-- **7-day average popup.** Once a day on a site with session rules, a popup appears when you reach 80% of your 7-day average there. It needs all 7 days before to have time on that site.
+- **7-day average popup.** Once a day on a site with session rules, a dropdown appears when you reach 80% of your 7-day average there. It needs all 7 days before to have time on that site.
 
 ### Sessions
 
@@ -80,9 +80,9 @@ WebTime/
 ├── src/
 │   ├── background.ts  # counting time, sessions, storage
 │   ├── content.ts     # the timer, pause screen and nudges on the page
-│   ├── popup/         # the toolbar popup and its charts
+│   ├── popup/         # the dropdown and its charts
 │   └── shared/        # the rules, with no browser code
-├── extension/         # manifest, images and popup page
+├── extension/         # manifest, images and dropdown page
 ├── scripts/           # build, and drives that run it in Chrome
 ├── test/              # tests of the rules
 ├── dev/features/      # what each feature does

@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-09 20:39, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -121,12 +121,12 @@ dot by half. Neither was looked at on screen yet.
 - A site with rules on that never stored its counts, as everyone updating from
   2.8.2 has, gets the defaults (4 a day, a bank of 2). The background writes them
   in at load, so changing the defaults later doesn't change a site already in use.
-- The popup's session card is titled with the session's number and shows the time left with "Sessions refill in" beside
+- The dropdown's session card is titled with the session's number and shows the time left with "Sessions refill in" beside
   it, the same row of dots, and "+1 banked" when the bank holds a whole
   session, ticking while it is open. The card fits the panel with no scroll:
   the percent in its title is the share left, so there is no "left of" line. Only the text and fill tick: re-rendering the
   card each second would replace the End button under a click.
-- The background saves about once a minute, so the popup adds the time since the
+- The background saves about once a minute, so the dropdown adds the time since the
   last save (`liveHistory`) to keep step with the page's timer.
   `npm run drive -- popup-time` checks it.
 
@@ -155,10 +155,10 @@ dot by half. Neither was looked at on screen yet.
   predicted. Seeing the supply go down by exactly one per session is what
   encourages budgeting, and the bank softens running out. Ending early costs the
   whole dot too, since the minutes go to the bank. Applies *Saving pays later*.
-- 2026-12-06 19:38, 3.1.33. **The pause screen shows the bank only once the row is used up.** Showing it beside
+- 2026-12-17 20:40, 3.1.33. **The pause screen shows the bank only once the row is used up.** Showing it beside
   the row looks like the obvious way to make saving visible. The owner wants it
   "more like a secret menu item... like the backup reserves. they shouldn't be
-  advertised on the thing you see every session." The popup still shows it.
+  advertised on the thing you see every session." The dropdown still shows it.
   When it does show, it replaces the row, and its slots stay as empty rings once
   spent. The line under the dots gives the count because, in the owner's
   words, not everyone can count circles at a glance, but anyone can read a

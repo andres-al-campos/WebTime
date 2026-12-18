@@ -75,6 +75,11 @@ code still calls it the gate (`renderGate`, `SHOW_GATE`, the `gate` phase). The
 **clock gates** in `clock-gates.ts` are a different thing: the ordered checks
 on whether time counts, one of which is the pause screen being up.
 
+**Dropdown** is the panel the toolbar icon opens (charts, site view, settings),
+in the docs and anything a user reads; the owner says dropdown, and "popup" is
+taken by the on-page dialogs (the 7-day average popup, the end-session popup).
+The code still calls it the popup (`src/popup/`, `popup.html`, `--popup`).
+
 `ensure*` means idempotent-with-effects (`ensureKeepAlive`, `ensureHeartbeat`).
 A plain `get*` must not persist or schedule.
 

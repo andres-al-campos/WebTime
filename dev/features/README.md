@@ -1,6 +1,6 @@
 # WebTime features
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-17 20:40, at 3.1.33.
 
 What a user can do with WebTime, how to reach it, and how to drive it. Read
 this before adding anything: if it's already here, extend it instead of
@@ -44,7 +44,7 @@ both, not that both have been driven.
   shows the window. `track` also takes `--seconds N`, `--limit M`,
   and `--popup` for poking around by hand.
 - **Every feature gets a scenario.** Popup-only features seed stored history,
-  open the popup and read what it shows; they take a few seconds. A scenario
+  open the dropdown and read what it shows; they take a few seconds. A scenario
   that can't see some way the feature breaks says so in its comment.
 - **Doctor:** `./build.sh check --drives` builds, runs the tests, then
   `npm run drive -- --doctor`, which prints `✓ doctor: stack up, clock
@@ -60,8 +60,8 @@ both, not that both have been driven.
   `about:debugging`. Firefox's persistent background hides fewer bugs than
   Chrome's keep-alive, so a change to the clock wants both.
 - **Extending the harness:** scenarios live in `scripts/drive/scenarios.mjs`,
-  shared pieces (seeding, the overlay reader, opening the popup) in
-  `scripts/drive/lib.mjs`. The popup opens as a tab, but it takes its site from
+  shared pieces (seeding, the overlay reader, opening the dropdown) in
+  `scripts/drive/lib.mjs`. The dropdown opens as a tab, but it takes its site from
   the active tab, which would be itself, so `openPopup` answers `tabs.query`
   with the drive page. A new scenario should be shown to fail once against a
   build with the feature broken.
@@ -69,7 +69,7 @@ both, not that both have been driven.
 ## Adding to the map
 
 - A feature is something a user sets out to do, or meets, with its own way in:
-  a page surface, a popup view, a card, a shortcut. Things reached only inside
+  a page surface, a dropdown view, a card, a shortcut. Things reached only inside
   one of those are sub-features in that feature's file. Plumbing (the Chrome
   keep-alive, storage formats) is not a feature; it goes in Gotchas where it
   bites.
