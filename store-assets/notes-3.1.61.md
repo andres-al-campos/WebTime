@@ -1,7 +1,7 @@
-# 3.1.60 submission notes
+# 3.1.61 submission notes
 
-For the store uploads of 3.1.60, which replaces 3.1.33 on both stores, the
-first release under the new name. Upload it even if 3.1.33 is still in review.
+For the store uploads of 3.1.61, which replaces 3.1.33 on both stores, the
+first release under the new name. 3.1.60 was built but never uploaded. Upload 3.1.61 even if 3.1.33 is still in review.
 
 ## Release notes
 
@@ -16,7 +16,7 @@ Sessions
 - Set a session length, sessions per day and a base cooldown for each site.
 - Cooldowns grow a little through the day. End a session early (Ctrl+E) and the wait is shorter.
 - Unused time is saved in a bank that never expires, and is spent once the day's sessions are used up.
-- Dots on the pause screen and in the popup show every session you have, used and banked.
+- Dots on the pause screen and in the dropdown show every session you have, used and banked.
 - Optional start countdown and a question of your own before each session.
 - Nudges and a one-minute wind-down instead of a sudden cut-off.
 
@@ -34,7 +34,8 @@ Settings
 Tracking
 - Time only counts while the browser is in front and you're on the tab, and keeps counting while a video plays.
 - Blur and dialogs now cover fullscreen and high-layer video players.
-- Many fixes to the day reset, the on-page timer and the popup.
+- Many fixes to the day reset, the on-page timer and the dropdown.
+- Screen-reader names, keyboard-friendly dialogs and WCAG AA contrast.
 ```
 
 Since 3.1.33:
@@ -46,12 +47,14 @@ Since 3.1.33:
 - Ending early asks once, in one line: what you'd save and the cooldown it starts.
 - The pause screen fades out when the start countdown reaches zero.
 - A session's time is measured on its own site, so time on other sites doesn't count against it.
+- Changing the day-reset time no longer loses the time of a session that's running.
+- Accessibility: the dropdown's controls have names for screen readers, the on-page dialogs work from the keyboard, and the dialog colours meet WCAG AA contrast.
 ```
 
 ## Notes to reviewer
 
 ```
-Source code: web_time-3.1.60-source.zip holds only what the build reads, from the v3.1.60 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.60). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
+Source code: web_time-3.1.61-source.zip holds only what the build reads, from the v3.1.61 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.61). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
 
 Third-party code: popup/chart.min.js is Chart.js 4.4.9, unmodified (chart.umd.js as served by jsDelivr, which adds the header comment).
 
@@ -70,7 +73,7 @@ To test: open any site, click the toolbar icon, and turn on Session rules. Set t
 
 ## Chrome Web Store
 
-Upload `artifacts/web_time-chrome-3.1.60.zip` (the live listing is on 2.10.0).
+Upload `artifacts/web_time-chrome-3.1.61.zip` (the live listing is on 2.10.0).
 The listing's title comes from the manifest name, now "WebTime - Session Based
 Time Tracker".
 The store has no release notes or source upload. Description: the same as
@@ -87,7 +90,7 @@ WebTime tracks how long you spend on each website and lets you limit a site to s
 
 tabs:
 ```
-To know which site the active tab is on, so time is counted for that site and the popup opens on it.
+To know which site the active tab is on, so time is counted for that site and the dropdown opens on it.
 ```
 
 Host permission (<all_urls>):
