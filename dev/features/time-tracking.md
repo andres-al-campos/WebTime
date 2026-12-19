@@ -1,6 +1,6 @@
 # Time tracking
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-19 14:26, at 3.1.33.
 
 WebTime counts the seconds you spend on each site per day, in the background,
 on any http or https page. Nothing to turn on.
@@ -25,7 +25,7 @@ on any http or https page. Nothing to turn on.
 
 ## How to get to it
 
-Browse. Totals show in the on-page timer and the popup.
+Browse. Totals show in the on-page timer and the dropdown.
 
 ## Driving it
 
