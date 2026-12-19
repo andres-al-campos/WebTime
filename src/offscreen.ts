@@ -25,16 +25,15 @@
 // CHROME ONLY — BUT BUILT FOR BOTH
 //
 // Nothing here runs on Firefox. Its background page is persistent, so there is
-// no worker death to prevent, and it has no offscreen API at all: the document
-// is created at runtime by chrome.offscreen.createDocument(), which
-// background.ts guards behind a `chrome.offscreen !== undefined` check that is
-// false on Firefox. No manifest references offscreen.html on either browser.
+// no worker death to prevent, and it has no offscreen API. The Firefox
+// background bundle is built with __WEBTIME_CHROME__ false, which compiles the
+// createDocument call out, so AMO's linter sees no offscreen calls
+// (test/packaging.test.mjs holds it to that). No manifest references
+// offscreen.html on either browser.
 //
-// The bundle is still emitted into `extension/dist/` for the Firefox build,
-// where nothing ever loads it: a dead file costing a few kilobytes, against a
-// second conditional build path that could get the live browser wrong. If
-// AMO's linter ever flags the unreferenced file, that is the trade to
-// revisit — see build.mjs, which makes the same call from its end.
+// This file is still emitted into `extension/dist/` for the Firefox build,
+// where nothing loads it: a dead file of a few kilobytes, kept so both builds
+// bundle the same entry points. The reviewer notes say so.
 
 import { MSG, PORT } from './shared/protocol.js';
 
