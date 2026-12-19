@@ -141,7 +141,7 @@ dot by half. Neither was looked at on screen yet.
   clearer number, but "minutes might make people want to spend them more,
   cause everyone knows that currency". It counts to one decimal with no "/4",
   so saving moves the number and the line agrees with the dots. Applies
-  *Saving pays later*.
+  *Tilt, don't block*.
 - 2026-12-04 13:51, 3.1.1. **A short session costs only what it used.** A one-minute check gets
   nearly its whole dot back and a sliver of the cooldown, which looks like a
   loophole worth a minimum cooldown. It is the point: "quick checking is
@@ -149,6 +149,7 @@ dot by half. Neither was looked at on screen yet.
 - 2026-12-06 19:38, 3.1.33. **A session running at the day reset ends there.** Carrying it across
   looks like the obvious fix. The owner chose the ending so that "every day the
   first thing you see" is the pause screen. Its unused time goes to the bank.
+  Applies *Tilt, don't block*.
 - 2026-11-24 17:38, 2.10.0. **A fixed row each day, not a steady refill.** Sessions used to come back one
   at a time through the day. In use that was "way higher cognitive load to ration
   yourself": the count rose on its own and the next few sessions couldn't be
@@ -198,7 +199,7 @@ dot by half. Neither was looked at on screen yet.
 - 2026-12-19 15:24, 3.1.33. **Cooldowns keep growing, explained in one line.** A flat cooldown was
   weighed as simpler. The owner kept the growth if one line could explain it,
   since it gives "just a tiny subconscious" reason to skip the next session,
-  which still counts once the bank is full.
+  which still counts once the bank is full. Applies *Tilt, don't block*.
 - 2026-11-24 23:00, 2.10.0. **"Final Session Ended", not a friendly sign-off.** "That's All for Today"
   was tried and read as cartoonish. People reaching this screen are likely to
   be emotional, so the title is declarative: "it has to have some authority to
