@@ -991,7 +991,9 @@ function rolloverIfNewDay(): boolean {
   }
 
   currentDateStr = newDateStr;
-  setDailyTotal(0);
+  // Usually a fresh day, so 0. A day-reset time change can move the date onto
+  // one that already has time saved, and zeroing it would overwrite that.
+  setDailyTotal(trackedTabDomain ? (timeHistory[currentDateStr]?.[trackedTabDomain] ?? 0) : 0);
   interventionState = {
     averagePopupShown: {}
   };
@@ -1447,12 +1449,9 @@ function applyUpdatedSettings(): void {
       for (const domain of Object.keys(cachedDomainSessionLimit)) {
         if (atGate(domain)) void syncGate(domain);
       }
-      const newDateStr = getLocalDateStrWithReset();
-      if (newDateStr !== currentDateStr) {
-        saveTimeData();
-        currentDateStr = newDateStr;
-        const todayData = timeHistory[currentDateStr] || {};
-        setDailyTotal(trackedTabDomain ? (todayData[trackedTabDomain] || 0) : 0);
+      // The one rollover, so running sessions are recorded against the day
+      // that ends. A copy here once moved the date and dropped them.
+      if (rolloverIfNewDay()) {
         updateTimerDisplay(dailyTotal());
         log(`Date changed to ${currentDateStr} due to reset time change`);
       }

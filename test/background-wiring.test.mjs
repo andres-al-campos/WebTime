@@ -186,6 +186,16 @@ test('rollover records before deleting the sessions', () => {
   );
 });
 
+test('the date moves only in rolloverIfNewDay and at startup', () => {
+  // A second place that moved currentDateStr (the day-reset setting) skipped
+  // recording running sessions, so their minutes vanished from the history.
+  const outside = src.replace(functionBody('rolloverIfNewDay'), '');
+  const moves = [...outside.matchAll(/currentDateStr\s*=(?!=)/g)].length;
+  assert.equal(moves, 1,
+    'currentDateStr is assigned outside rolloverIfNewDay. Call rolloverIfNewDay() ' +
+    'instead, so running sessions are recorded against the day that ends.');
+});
+
 test('rollover passes the ending date explicitly', () => {
   // The default parameter reads currentDateStr, which is correct everywhere
   // EXCEPT here — this is the one caller that must name the day it is leaving.
@@ -218,11 +228,11 @@ test('history is stored under its own key, not the wiped session state', () => {
 test('rollover returns what each session had left before discarding it', () => {
   const body = functionBody('rolloverIfNewDay').replace(/\/\/[^\n]*/g, '');
   const giveBack = body.indexOf('returnUnused(domain, session)');
-  const reset = body.indexOf('setDailyTotal(0)');
+  const reset = body.indexOf('setDailyTotal(');
   assert.notEqual(giveBack, -1, 'rollover must return the unused part of a running session');
   assert.ok(
     giveBack < reset,
-    'returnUnused must run BEFORE setDailyTotal(0): what is left is measured ' +
+    'returnUnused must run BEFORE setDailyTotal: what is left is measured ' +
     'against the day total, and after the reset every session looks unused',
   );
 });

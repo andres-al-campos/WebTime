@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-17 20:40, at 3.1.33.
+Updated 2026-12-19 16:05, at 3.1.60.
 
 Settings that apply to every site.
 
@@ -65,6 +65,8 @@ drives a pause screen with the countdown at 0.
   the sheet or dropdown to close: each click saved, stepping past the current time
   would end the day. Closing the real dropdown inside that second is untested;
   the drive closes the dropdown's page.
-- Changing the reset time can move "today" immediately.
+- Changing the reset time can move "today" immediately. It goes through the
+  same rollover as the day reset, so a running session ends and is recorded on
+  the day that ends. A move onto a day that already has time keeps that time.
 - Stored as `dayResetTime` (the hour) plus `dayResetMinute`, so settings saved
   when it was an hour alone read the same.
