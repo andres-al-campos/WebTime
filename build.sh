@@ -80,7 +80,7 @@ fi
 if [ "$RELEASE" = 1 ]; then
     echo ""
     echo "📦 Packaging Firefox extension (MV2)..."
-    npx web-ext build --source-dir extension --artifacts-dir artifacts --overwrite-dest
+    npx web-ext build --source-dir extension --artifacts-dir artifacts --filename "web_time-${VERSION}.zip" --overwrite-dest
 
     # Chrome gets its own zip. The stores take different packages -- Chrome
     # rejects MV2 outright, and extension/manifest.json carries Firefox-only

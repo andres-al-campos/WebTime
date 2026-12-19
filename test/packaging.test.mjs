@@ -49,6 +49,17 @@ test('the extension name fits both stores', () => {
     `and Chrome shows the manifest name as the listing title. Fix: shorten "name" in extension/manifest.json.`);
 });
 
+test('every Firefox zip build.sh makes is named by build.sh, not by web-ext', () => {
+  const builds = readFileSync('build.sh', 'utf8').split('\n').filter((l) => /web-ext build/.test(l));
+  assert.ok(builds.length > 0, 'build.sh no longer calls web-ext build; update this test');
+  for (const line of builds) {
+    assert.match(line, /--filename /,
+      `build.sh calls web-ext build without --filename: ${line.trim()}\n` +
+      'web-ext then names the zip after the manifest name, and release.sh looks for web_time-VERSION.zip. ' +
+      'Fix: add --filename "web_time-${VERSION}.zip" (or web_time.zip for the dev build).');
+  }
+});
+
 test('source maps are tied to the debug flag, not always on', () => {
   // A map excluded from the zip but still emitted leaves a sourceMappingURL
   // pointing at a 404, so the switch has to be at the bundler.
