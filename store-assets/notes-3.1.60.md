@@ -1,8 +1,12 @@
-# 3.1.33 submission notes
+# 3.1.60 submission notes
 
-For the Firefox upload of 3.1.33. The last version on AMO was 2.5.0.
+For the store uploads of 3.1.60, which replaces 3.1.33 on both stores, the
+first release under the new name. Upload it even if 3.1.33 is still in review.
 
 ## Release notes
+
+If 3.1.33 never went live on AMO (the last live version is then 2.5.0), paste
+both blocks; if it did, only the second.
 
 ```
 A big update since 2.5.0: browsing now runs in sessions you start on purpose.
@@ -33,10 +37,21 @@ Tracking
 - Many fixes to the day reset, the on-page timer and the popup.
 ```
 
+Since 3.1.33:
+
+```
+- New name: WebTime - Session Based Time Tracker.
+- Session rules show what a day holds and how far it can swing with the bank: "2h 40m a day [1h 20m min, 4h max]".
+- Clearer hints for session length and cooldown, including the day's later cooldowns.
+- Ending early asks once, in one line: what you'd save and the cooldown it starts.
+- The pause screen fades out when the start countdown reaches zero.
+- A session's time is measured on its own site, so time on other sites doesn't count against it.
+```
+
 ## Notes to reviewer
 
 ```
-Source code: web_time-3.1.33-source.zip holds only what the build reads, from the v3.1.33 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.33). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
+Source code: web_time-3.1.60-source.zip holds only what the build reads, from the v3.1.60 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.60). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
 
 Third-party code: popup/chart.min.js is Chart.js 4.4.9, unmodified (chart.umd.js as served by jsDelivr, which adds the header comment).
 
@@ -55,7 +70,9 @@ To test: open any site, click the toolbar icon, and turn on Session rules. Set t
 
 ## Chrome Web Store
 
-Upload `artifacts/web_time-chrome-3.1.33.zip` (the live listing is on 2.10.0).
+Upload `artifacts/web_time-chrome-3.1.60.zip` (the live listing is on 2.10.0).
+The listing's title comes from the manifest name, now "WebTime - Session Based
+Time Tracker".
 The store has no release notes or source upload. Description: the same as
 Firefox, from `listing.md`. Screenshots: the five in `store-assets/screenshots/`;
 Chrome shows no captions.
