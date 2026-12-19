@@ -6,6 +6,31 @@ limits while calm, and to have those limits kept when they want more.
 A browser extension that tracks time per site and runs each site in sessions.
 Ships on Firefox (MV2) and Chrome (MV3) from one source.
 
+## Moments
+
+The seed's tension passes through a few moments. Each says what the person
+wants then, and so what the screen should do. A feature file names the moments
+it meets, and a Principle says how to act across them.
+
+- **Setting the rules.** Opening the dropdown to change session rules or
+  global settings. Calm, and optimistic about later. Show what a choice adds
+  up to over a day, in one line each.
+- **Choosing to start.** Pulled toward the site, and still able to stop. Slow
+  them down, and show what starting costs (the pause screen).
+- **Absorbed.** Not thinking about time. Stay out of the way, then interrupt
+  briefly and before the end, so the end isn't a surprise (on-page timer,
+  nudges, wind-down, 7-day average popup).
+- **Thinking of stopping.** Not decided yet: Ctrl+E opens the end-session
+  popup to check what ending would save and what cooldown it starts. Show both
+  as plain facts, and keep cancelling as easy as confirming.
+- **Told no, for now.** Wants more and has to wait. Say how long, and leave
+  nothing to argue with (the cooldown on the pause screen).
+- **Told no, for today.** The same, with nothing left to try. State it as a
+  fact: no cheering, no comfort, no blame (the final pause screen).
+- **Reviewing past days.** Looking at the daily usage charts in the dropdown:
+  past days' bars and the 7-day moving averages, to see whether usage is going
+  down. Calm, and curious. Plain numbers, no grade.
+
 ## Build
 
 `./build.sh` is the entry point. It typechecks, tests, and refreshes both
