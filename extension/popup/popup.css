@@ -416,7 +416,7 @@ body {
 .field input:focus-visible,
 .field select:focus-visible,
 .shortcut-row input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: auto;
   outline-offset: -1px;
   border-color: var(--accent);
 }

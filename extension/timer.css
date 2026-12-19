@@ -66,11 +66,11 @@
    own Tab handler moves focus is its guess too. So the ring hangs on our flag
    and plain :focus, the same in every browser.
    content.ts adds .web-time-kbd on Tab and clears it when a dialog opens.
-   The ring is the popup's --accent. */
+   The ring is the browser's own (outline: auto), in the system accent colour. */
 .web-time-blur-overlay button:focus {
   outline: none !important;
 }
 .web-time-blur-overlay.web-time-kbd button:focus {
-  outline: 2px solid #4f86f7 !important;
+  outline: auto !important;
   outline-offset: 2px !important;
 }
