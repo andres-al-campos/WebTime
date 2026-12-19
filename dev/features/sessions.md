@@ -195,12 +195,10 @@ dot by half. Neither was looked at on screen yet.
   see. Now the end dialog's added slice is the only one that isn't solid,
   animating in and then pulsing from 40% to full strength every 2
   seconds: "if you missed the animation well then how do you know what you get?"
-- 2026-12-06 19:38, 3.1.33. **Cooldowns keep growing, explained in one line.** A flat cooldown was
+- 2026-12-19 15:24, 3.1.33. **Cooldowns keep growing, explained in one line.** A flat cooldown was
   weighed as simpler. The owner kept the growth if one line could explain it,
   since it gives "just a tiny subconscious" reason to skip the next session,
-  which still counts once the bank is full. The end dialog doesn't mention
-  the cooldown: the pause screen's button shows it right after, as the timer shows a
-  session's length.
+  which still counts once the bank is full.
 - 2026-11-24 23:00, 2.10.0. **"Final Session Ended", not a friendly sign-off.** "That's All for Today"
   was tried and read as cartoonish. People reaching this screen are likely to
   be emotional, so the title is declarative: "it has to have some authority to
