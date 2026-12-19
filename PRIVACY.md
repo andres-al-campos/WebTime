@@ -1,14 +1,14 @@
-# Privacy Policy for Web Time
+# Privacy Policy for WebTime
 
 Last updated: December 2, 2026
 
-Web Time is a browser extension that tracks how long you spend on websites and
+WebTime is a browser extension that tracks how long you spend on websites and
 lets you set session limits. It is built so that your data never leaves your
 computer.
 
 ## The short version
 
-Web Time does not collect your data, because it never sends anything anywhere.
+WebTime does not collect your data, because it never sends anything anywhere.
 There is no server, no account, and no analytics. Everything the extension
 records is stored locally in your own browser and is readable only by you.
 
@@ -31,7 +31,7 @@ All of this lives in your browser's local extension storage
 
 ## What is not stored
 
-Web Time does not record page content, text you type, passwords, form data,
+WebTime does not record page content, text you type, passwords, form data,
 clicks, mouse position, or scrolling. It does not know who you are: it collects
 no name, email address, account, device identifier, or IP address.
 
@@ -41,7 +41,7 @@ and is never recorded.
 
 ## What is shared
 
-Nothing. Web Time makes no network requests of any kind. Your data is not sent,
+Nothing. WebTime makes no network requests of any kind. Your data is not sent,
 sold, rented, or disclosed to anyone, including the developer, and it is not
 used for advertising, profiling, or creditworthiness.
 
@@ -68,7 +68,7 @@ rather than fetched from a CDN.
 ## Your control over your data
 
 Your data is on your machine, so you decide what happens to it. Uninstalling
-Web Time deletes everything it stored; there is no copy anywhere else for us to
+WebTime deletes everything it stored; there is no copy anywhere else for us to
 delete, because none was ever made.
 
 ## Changes

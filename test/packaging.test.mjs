@@ -42,6 +42,13 @@ test('the store screenshots are on disk, at the one size both stores take', () =
   }
 });
 
+test('the extension name fits both stores', () => {
+  const { name } = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+  assert.ok(name.length <= 45,
+    `the manifest name "${name}" is ${name.length} characters. AMO refuses a name over 45, ` +
+    `and Chrome shows the manifest name as the listing title. Fix: shorten "name" in extension/manifest.json.`);
+});
+
 test('source maps are tied to the debug flag, not always on', () => {
   // A map excluded from the zip but still emitted leaves a sourceMappingURL
   // pointing at a 404, so the switch has to be at the bundler.
