@@ -182,10 +182,10 @@ the time and version it was made or reworded at.
   is drawn where it really is, and whatever a start or an end would move is
   shown moving, so each one looks like what it costs. Why: a hidden amount
   makes a session's cost feel arbitrary, and what you can see you can budget.
-- 2026-12-19 15:28, 3.1.33. **Tilt, don't block.** The next session is always a little less tempting than
+- 2026-12-19 15:29, 3.1.33. **Nudge, don't block.** The next session is always a little less tempting than
   the last, without being refused: counted in sessions, not spendable minutes;
   each cooldown a little longer; each day opening at the pause screen. Why: a
-  hard no is something to argue with, and a small tilt changes the choice
+  hard no is something to argue with, and a small nudge changes the choice
   without a fight. The opposite is a hard cap shown in plain minutes.
 
 ## Calls
