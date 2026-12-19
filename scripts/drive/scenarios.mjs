@@ -1348,6 +1348,56 @@ async function a11y(opts) {
   return pass('axe finds no WCAG 2.2 AA violation in the popup or dialogs; the dialogs keep focus and Enter acts on the focused button');
 }
 
+/** Moving the day-reset time past now moves "today" back a day; the session
+ *  running then ends and is recorded on the day it ran, and that day's time is kept. */
+async function resetChange(opts) {
+  const now = new Date();
+  // A reset later than now puts us before today's reset, so "today" becomes yesterday.
+  const at = Math.min(now.getHours() * 60 + now.getMinutes() + 60, 23 * 60 + 58);
+  if (at <= now.getHours() * 60 + now.getMinutes()) {
+    return pass('skipped: within two minutes of midnight there is no later reset time to move to');
+  }
+  const site = { sessionLimitEnabled: true, sessionLimit: 5, sessionsPerDay: 3 };
+  const run = await startRun({ ...opts, storage: rules(site) });
+  try {
+    const today = localDate(0);
+    const page = await openPage(run);
+    await stay(page, 8);
+    console.log(`  a session ran 8s on ${today}; moving the day reset to ${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
+    const popup = await openPopup(run);
+    await popup.evaluate(async ({ h, m }) => {
+      const { webTimeSettings: s } = await chrome.storage.local.get('webTimeSettings');
+      s.global = { ...s.global, dayResetTime: h, dayResetMinute: m };
+      await chrome.storage.local.set({ webTimeSettings: s });
+      await chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED' });
+    }, { h: Math.floor(at / 60), m: at % 60 });
+    await popup.close();
+    await page.waitForTimeout(1500);
+
+    const moved = run.logs.find((l) => l.includes('due to reset time change'));
+    const recorded = run.logs.find((l) => /Recorded localhost session 1 on .*dayEnded/.test(l));
+    console.log(`  ${moved ?? '(date did not move)'}`);
+    console.log(`  ${recorded ?? '(no session recorded)'}`);
+    if (!moved) {
+      return fail(`Moving the day reset past now (${today}) did not move the date.`,
+        'check the day-reset branch of applyUpdatedSettings in background.ts.');
+    }
+    if (!recorded || !recorded.includes(today)) {
+      return fail('The session running when the reset time moved the date was not recorded on the day it ran.',
+        'applyUpdatedSettings should call rolloverIfNewDay() (background.ts), which records running sessions before the date moves.');
+    }
+    const kept = (await run.storage('trackedTime'))?.timeHistory?.[today]?.localhost ?? 0;
+    console.log(`  ${today} keeps ${kept}s for localhost`);
+    if (!(kept >= 5)) {
+      return fail(`${today} should keep the ~8s the session used; it holds ${kept}s.`,
+        'check saveTimeData runs before the date moves in rolloverIfNewDay (background.ts).');
+    }
+    return pass(`a reset time change moved today back a day, recorded the running session on ${today} and kept its ${kept}s`);
+  } finally {
+    await run.close();
+  }
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -1364,6 +1414,7 @@ export const scenarios = {
   'wind-down': { run: windDown, about: 'Wind-down dims the page as a session ends (~45s)' },
   overview: { run: overview, about: 'All-sites overview lists stored sites; switching back keeps the site chart (~6s)' },
   'past-day': { run: pastDay, about: 'Past-day sessions from a clicked bar (~5s)' },
+  'reset-change': { run: resetChange, about: 'A day-reset time change records the running session (~15s)' },
   'global-settings': { run: globalSettings, about: 'Global settings save from the gear sheet (~5s)' },
   export: { run: exportData, about: 'Your data: summary and Export download (~5s)' },
   a11y: { run: a11y, about: 'axe finds no WCAG 2.2 AA violation; dialogs work from the keyboard (~30s)' },

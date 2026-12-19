@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-19 16:05, at 3.1.60.
+Updated 2026-12-19 17:11, at 3.1.60.
 
 Settings that apply to every site.
 
@@ -68,5 +68,7 @@ drives a pause screen with the countdown at 0.
 - Changing the reset time can move "today" immediately. It goes through the
   same rollover as the day reset, so a running session ends and is recorded on
   the day that ends. A move onto a day that already has time keeps that time.
+  `npm run drive -- reset-change` (~15s) runs a session, moves the reset past
+  now, and checks the session is recorded and the day keeps its seconds.
 - Stored as `dayResetTime` (the hour) plus `dayResetMinute`, so settings saved
   when it was an hour alone read the same.
