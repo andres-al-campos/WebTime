@@ -522,7 +522,7 @@ export async function renderSessionSettingsCard(
       // The row each day brings. Also the dots on the gate, so 10 is as many
       // as its row can hold.
       label: 'Sessions per day', value: cur.sessionsPerDay,
-      hint: "Refills this many at the start of the day. Unused time goes to your bank.",
+      hint: "Refills this many at the start of the day. Unused time goes to your banked sessions.",
       min: 1, max: 10, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,

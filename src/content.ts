@@ -1547,7 +1547,7 @@ function showEndSessionConfirm(): void {
     style: `font-size: 14px; color: #ccc; margin-bottom: ${END_GAP_PX}px; line-height: 1.5;`,
     // Where it goes is the dots' job: the bank, the row or both. The
     // cooldown joins it once the rules are read.
-    text: `Save ${formatClock(remaining)}`,
+    text: `Save ${formatClock(remaining)}?`,
   });
   // The second reward for stopping, on the same line: the cooldown OK would
   // start, worked out as startCooldown in background.ts does.
@@ -1563,7 +1563,7 @@ function showEndSessionConfirm(): void {
       const budget = readBudget(data[STORAGE.SESSION_BUDGET]?.[domain], rules, today);
       const lengthS = (cfg?.sessionLimit || 0) * 60;
       const cd = cooldownAfter(cfg);
-      if (cd > 0) body.textContent = `Save ${formatClock(remaining)} and go on ${formatClock(cd)} cooldown`;
+      if (cd > 0) body.textContent = `Save ${formatClock(remaining)} and go on ${formatClock(cd)} cooldown?`;
       const slots = Math.floor(rules.bankSessions);
       const now = Math.min(slots, budget.bank);
       // With no bank, or a full one, the minutes go back to the day's row, so
@@ -1577,7 +1577,7 @@ function showEndSessionConfirm(): void {
         rowLine.textContent = sessionsChangeLine(left, back);
         if (!(back > left) && cd > 0) {
           // Nothing is saved, but the cooldown is still shorter.
-          body.textContent = `Go on ${formatClock(cd)} cooldown`;
+          body.textContent = `Go on ${formatClock(cd)} cooldown?`;
         } else if (!(back > left)) {
           body.style.display = 'none';
           dotsRow.style.marginBottom = `${END_GAP_PX}px`;

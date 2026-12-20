@@ -197,9 +197,9 @@ async function dailyRow(opts) {
       return fail(`With the bank full the confirm's count reads ${JSON.stringify(said)}.`,
         'expected "2 → 3 sessions" (2.975, to the nearest tenth), the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
     }
-    if (!/Save \d+:\d\d/.test(said)) {
+    if (!/Save \d+:\d\d\?/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
-        "expected \"Save 1:58 and go on …\": check the full-bank branch of the end-session confirm in content.ts.");
+        "expected \"Save 1:58?\": check the full-bank branch of the end-session confirm in content.ts.");
     }
     await page.locator('.web-time-end-ok').click();
     await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
@@ -419,8 +419,8 @@ async function endEarly(opts) {
     console.log(`  verdict while confirming: ${run.lastVerdict()}`);
     const confirmText = await page.locator('.web-time-end-session-overlay').innerText();
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/end-confirm.png` });
-    if (!/^Save \d+:\d\d and go on \d+:\d\d cooldown$/m.test(confirmText)) {
-      return fail(`The confirm should say what ending saves and the cooldown it starts ("Save 1:48 and go on 0:06 cooldown"); it reads "${confirmText.replace(/\n/g, ' / ')}".`,
+    if (!/^Save \d+:\d\d and go on \d+:\d\d cooldown\?$/m.test(confirmText)) {
+      return fail(`The confirm should say what ending saves and the cooldown it starts ("Save 1:48 and go on 0:06 cooldown?"); it reads "${confirmText.replace(/\n/g, ' / ')}".`,
         'check the body line and cooldownAfter in showEndSessionConfirm (content.ts).');
     }
     // The shortcut toggles the confirm: closed as a cancel, then open again.
