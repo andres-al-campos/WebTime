@@ -590,7 +590,8 @@ the second clock. It was deleted: the content script now renders only what the
 background sends. If the worker dies anyway, the number freezes visibly and
 self-corrects when it returns, rather than drifting.
 
-Measured since (Chrome 158, 10 minutes untouched on a tracked page): the
+Measured since (Chrome 158, 10 minutes untouched on a tracked page, silent and
+playing sound): the
 worker stayed up just as long with the keep-alive compiled out. The
 background's once-a-second activity check makes extension API calls, and each
 one restarts Chrome's 30s idle timer. The keep-alive is kept for now; dropping
