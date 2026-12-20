@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-19 18:53, at 3.1.60.
+Updated 2026-12-19 19:15, at 3.1.60.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -105,6 +105,11 @@ dot by half. Neither was looked at on screen yet.
 
 ## Gotchas
 
+- A site's own CSS reaches the pause screen and the timer wherever inline
+  styles can't: pseudo-elements and its `!important` rules. One site's
+  `button::after` arrow showed under Start Session, in the site's bold font.
+  `installDialogStyles` in `content.ts` resets those under our classes;
+  `npm run drive -- site-css` gives the page hostile CSS and checks both.
 - Time doesn't count at the pause screen.
 - Listeners are registered before the stored state is read. Until it is, the
   clock verdict is `loading` and `syncGate` waits, so a tab reporting in early

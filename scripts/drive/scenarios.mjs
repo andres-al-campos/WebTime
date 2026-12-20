@@ -1410,6 +1410,47 @@ async function resetChange(opts) {
   }
 }
 
+/** A site's own CSS can't restyle the pause screen: a button rule with a
+ *  pseudo-element arrow and a bold font, as some sites ship, leaves it as drawn. */
+async function siteCss(opts) {
+  const site = { sessionLimitEnabled: true, sessionLimit: 5, sessionsPerDay: 3 };
+  const run = await startRun({ ...opts, storage: rules(site) });
+  try {
+    const page = await openPage(run, { gate: false });
+    await page.addStyleTag({ content: `
+      button { font: 700 20px Georgia, serif !important; letter-spacing: 2px !important; text-transform: uppercase !important; min-width: 220px !important; }
+      button::after { content: "\\2192" !important; display: block !important; }
+      div, span { font-family: Georgia, serif !important; letter-spacing: 3px !important; }
+    ` });
+    const ok = page.locator('.web-time-gate-ok');
+    await ok.waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(600);
+    if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-site-css.png` });
+    const look = await ok.evaluate((b) => {
+      const s = getComputedStyle(b);
+      const line = document.querySelector('.web-time-gate-line');
+      return { after: getComputedStyle(b, '::after').content, font: s.fontFamily, weight: s.fontWeight, size: s.fontSize,
+        spacing: s.letterSpacing, transform: s.textTransform, width: b.offsetWidth, lineFont: line && getComputedStyle(line).fontFamily,
+        timer: (() => { const t = document.querySelector('.web-time-timer'); const ts = t && getComputedStyle(t); return ts && { font: ts.fontFamily, spacing: ts.letterSpacing }; })() };
+    });
+    console.log(`  pause screen button under hostile site CSS: ${JSON.stringify(look)}`);
+    const bad = [];
+    if (look.after !== 'none' && look.after !== 'normal') bad.push(`a ::after of ${look.after}`);
+    if (/georgia/i.test(look.font) || /georgia/i.test(look.lineFont ?? '')) bad.push('the site\'s font');
+    if (look.weight !== '400' || look.size !== '14px') bad.push(`${look.weight} ${look.size} text`);
+    if (look.transform !== 'none' || look.spacing !== 'normal') bad.push(`${look.transform} text spaced ${look.spacing}`);
+    if (look.width !== 112) bad.push(`a ${look.width}px width`);
+    if (!look.timer || /georgia/i.test(look.timer.font) || look.timer.spacing !== 'normal') bad.push(`a timer in ${JSON.stringify(look.timer)}`);
+    if (bad.length) {
+      return fail(`The site's CSS restyles the pause screen's button: ${bad.join(', ')}.`,
+        'the overlay needs its own stylesheet that resets what inline styles can\'t reach (pseudo-elements, !important site rules): check installDialogStyles in content.ts.');
+    }
+    return pass('a site\'s button and pseudo-element CSS leaves the pause screen as drawn');
+  } finally {
+    await run.close();
+  }
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -1427,6 +1468,7 @@ export const scenarios = {
   overview: { run: overview, about: 'All-sites overview lists stored sites; switching back keeps the site chart (~6s)' },
   'past-day': { run: pastDay, about: 'Past-day sessions from a clicked bar (~5s)' },
   'reset-change': { run: resetChange, about: 'A day-reset time change records the running session (~15s)' },
+  'site-css': { run: siteCss, about: 'A site\'s own CSS leaves the pause screen as drawn (~8s)' },
   'global-settings': { run: globalSettings, about: 'Global settings save from the gear sheet (~5s)' },
   export: { run: exportData, about: 'Your data: summary and Export download (~5s)' },
   a11y: { run: a11y, about: 'axe finds no WCAG 2.2 AA violation; dialogs work from the keyboard (~30s)' },

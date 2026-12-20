@@ -234,6 +234,7 @@ function resumeMedia(media: Iterable<HTMLMediaElement>): void {
 }
 
 function createTimerElement(): void {
+  installDialogStyles();
   const timer = document.createElement("div");
   timer.className = "web-time-timer";
 
@@ -397,7 +398,31 @@ function peekDaily(): void {
   updateTimerText();
 }
 
+/**
+ * The one stylesheet the dialogs need. Their styles are inline, which beats a
+ * site's ordinary rules but not its pseudo-elements or its !important ones: a
+ * site drawing an arrow after every button put one under Start Session, in
+ * the site's own bold font, and spaced out the timer's digits. Scoped under
+ * our own classes, so these beat a
+ * site's bare element rules even where both say !important.
+ */
+function installDialogStyles(): void {
+  if (document.getElementById('web-time-dialog-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'web-time-dialog-styles';
+  style.textContent = `
+    .web-time-blur-overlay *::before, .web-time-blur-overlay *::after,
+    .web-time-timer::before, .web-time-timer::after, .web-time-timer *::before, .web-time-timer *::after { content: none !important; display: none !important; }
+    .web-time-timer, .web-time-timer * { letter-spacing: normal !important; text-transform: none !important; text-shadow: none !important; }
+    .web-time-timer * { font-family: inherit !important; }
+    .web-time-blur-overlay * { font-family: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; text-shadow: none !important; }
+    .web-time-blur-overlay button { font-size: 14px !important; font-weight: 400 !important; min-width: 0 !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; box-shadow: none !important; }
+  `;
+  (document.head ?? document.documentElement).appendChild(style);
+}
+
 function createBlurOverlay(): void {
+  installDialogStyles();
   const overlay = document.createElement('div');
   overlay.className = 'web-time-blur-overlay';
   // Promote into the browser TOP LAYER via the Popover API. z-index only orders
