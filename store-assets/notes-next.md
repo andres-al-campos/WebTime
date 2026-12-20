@@ -51,6 +51,9 @@ Since 3.1.33:
 - The pause screen fades out when the start countdown reaches zero.
 - A session's time is measured on its own site, so time on other sites doesn't count against it.
 - Changing the day-reset time no longer loses the time of a session that's running.
+- Banked sessions are purple. When ending early fills the bank, a blue dot shows what goes back to today, with the day's new count beside it.
+- Session counts round to the nearest tenth.
+- A site's own styles no longer change how the pause screen, the dialogs or the timer look.
 - Accessibility: the dropdown's controls have names for screen readers, the on-page dialogs work from the keyboard, and the dialog colours meet WCAG AA contrast.
 ```
 
