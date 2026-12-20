@@ -844,7 +844,7 @@ const GATE_BLUE = '#406ce3';
 const GATE_DOT_BLUE = 'oklch(50% 0.17 265)';
 // Banked dots take the pill's hue, so a daily dot beside the pill reads as a
 // different kind of session rather than the last of the row.
-const GATE_DOT_COLOR = { row: GATE_DOT_BLUE, bank: 'oklch(55% 0.16 292)' };
+const GATE_DOT_COLOR = { row: GATE_DOT_BLUE, bank: 'oklch(52% 0.15 288)' };
 const GATE_PILL = {
   row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
