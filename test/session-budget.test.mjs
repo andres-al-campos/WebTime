@@ -167,9 +167,16 @@ test('a partly saved dot left last starts a shorter final session', () => {
 });
 
 test('a piece too small to count as a tenth does not start', () => {
-  const b = { used: 3, bank: 0.05, day: D1 };
+  const b = { used: 3, bank: 0.04, day: D1 };
+  assert.equal(sessionCount(0.04), '0');
   assert.equal(canStart(b, rules, D1), false);
   assert.equal(spend(b, rules, D1), null);
+});
+
+test('a piece the count shows as a tenth starts', () => {
+  const b = { used: 3, bank: 0.05, day: D1 };
+  assert.equal(sessionCount(0.05), '0.1');
+  assert.equal(canStart(b, rules, D1), true);
 });
 
 test('a whole session held always starts whole', () => {
@@ -247,12 +254,13 @@ test('the gate shows a partly saved bank dot as a fraction', () => {
   assert.deepEqual(dotsShown({ used: 3, bank: 1.5, day: D1 }, roomy, D1), { kind: 'bank', held: 1.5, slots: 3 });
 });
 
-test('the count rounds down to one decimal and writes whole numbers plainly', () => {
+test('the count rounds to the nearest tenth and writes whole numbers plainly', () => {
   assert.equal(sessionCount(3), '3');
   assert.equal(sessionCount(2.4), '2.4');
-  assert.equal(sessionCount(0.96), '0.9');
+  assert.equal(sessionCount(2.48), '2.5');
+  assert.equal(sessionCount(0.96), '1');
   assert.equal(sessionCount(0.04), '0');
-  assert.equal(sessionCount(2.9999), '2.9');
+  assert.equal(sessionCount(2.9999), '3');
   assert.equal(sessionCount(0.7 + 0.2), '0.9');
 });
 

@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-19 18:47, at 3.1.60.
+Updated 2026-12-19 18:53, at 3.1.60.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -14,7 +14,7 @@ row of them, and each one is started by hand at a pause screen.
   The bank isn't shown while the row has any left. Once the row is used up, the
   bank's slots take its place on a purple pill, its dots purple too, over "2 banked sessions
   left". A dot still being saved shows its share as a solid pie inside a whole
-  ring, and the count includes it to one decimal, rounded down: "2.4 sessions
+  ring, and the count includes it to one decimal, rounded to the nearest tenth: "2.4 sessions
   left", "1 banked session left". The on-page timer shows the length
   a start would give. Media pauses and anything that starts
   playing while the page is blurred is paused too; fullscreen exits, keys are

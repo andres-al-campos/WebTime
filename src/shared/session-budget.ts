@@ -134,12 +134,13 @@ export function heldAt(b: Budget, rules: BudgetRules, today: string): { daily: n
 }
 
 /**
- * A count of sessions as the gate writes it: one decimal, rounded down so it
- * never claims more than is held, and a whole number written plainly ("3",
- * not "3.0"). Fractions show so saving visibly moves the number.
+ * A count of sessions as the gate writes it: one decimal, rounded to the
+ * nearest tenth, and a whole number written plainly ("3", not "3.0").
+ * Fractions show so saving visibly moves the number. Rounding down was tried,
+ * so the count never claimed more than was held; the owner wants the nearest.
  */
 export function sessionCount(n: number): string {
-  const v = Math.floor(tidy(Math.max(0, n)) * 10) / 10;
+  const v = Math.round(tidy(Math.max(0, n)) * 10) / 10;
   return Number.isInteger(v) ? `${v}` : v.toFixed(1);
 }
 
@@ -158,10 +159,10 @@ export function sessionsChangeLine(from: number, to: number, banked = false): st
 }
 
 /**
- * The smallest piece that starts a session: the count's one decimal, so a
- * piece too small to show as more than "0 sessions left" doesn't start either.
+ * The smallest piece that starts a session: what the count rounds up to its
+ * first tenth, so a piece shown as "0.1" starts and one shown as "0" doesn't.
  */
-export const MIN_START = 0.1;
+export const MIN_START = 0.05;
 
 /**
  * How much of a session the next start gets: 1 while a whole is held, else

@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-19 18:47, at 3.1.60.
+Updated 2026-12-19 18:53, at 3.1.60.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -19,9 +19,9 @@ and the pause screen comes up on a shorter cooldown.
   cooldown"; the dots say where the time goes). With a base cooldown of 0 it's
   just "Save 1:50"; when nothing can be kept, just "Go on 0:15 cooldown". When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
-  share going back to the row, with the day's total after OK beside it ("2.4").
+  share going back to the row, with the day's total after OK beside it ("2.5").
   The count is then the bank's alone: "2.5 → full banked sessions". With a full bank, or none, it shows
-  the day's row and "2 → 2.9 sessions" instead, the slice going back to the
+  the day's row and "2 → 3 sessions" instead, the slice going back to the
   row filling in and pulsing the same way, and the same "Save …" line. It opens
   with focus on OK, so Enter confirms, though the focus ring waits for Tab;
   Tab moves between Cancel and OK and

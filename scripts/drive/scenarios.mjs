@@ -193,9 +193,9 @@ async function dailyRow(opts) {
       return fail(`The confirm's slice going back to the row pulses on ${pulsing} dots, not 1.`,
         'the ghost layer of the dot being added to should run GATE_GHOST_PULSE: check renderGateDots in content.ts.');
     }
-    if (!said.includes('2 → 2.9 sessions')) {
+    if (!said.includes('2 → 3 sessions')) {
       return fail(`With the bank full the confirm's count reads ${JSON.stringify(said)}.`,
-        'expected "2 → 2.9 sessions", the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
+        'expected "2 → 3 sessions" (2.975, to the nearest tenth), the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
     }
     if (!/Save \d+:\d\d/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
@@ -248,9 +248,9 @@ async function dailyRow(opts) {
       return fail(`With half a dot of room in the bank the confirm's count reads "${splitLine}".`,
         'expected "2.5 → full banked sessions": the line is the bank\'s alone, and what spills to the row is the daily dot\'s. Check the bank branch of the end-session confirm in content.ts.');
     }
-    if (dayCount !== '2.4') {
+    if (dayCount !== '2.5') {
       return fail(`Beside the daily dot the confirm shows "${dayCount}" for today's sessions.`,
-        'expected "2.4", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, rounded down like every count): check toRowCount in showEndSessionConfirm (content.ts).');
+        'expected "2.5", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, to the nearest tenth like every count): check toRowCount in showEndSessionConfirm (content.ts).');
     }
     if (colors[0] === colors[1]) {
       return fail(`Banked and daily dots are the same colour (${colors[0]}), so the daily dot reads as part of the bank or the last of the row.`,
