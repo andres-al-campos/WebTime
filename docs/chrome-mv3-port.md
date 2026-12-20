@@ -594,8 +594,10 @@ Measured since (Chrome 158, 10 minutes untouched on a tracked page, silent and
 playing sound): the
 worker stayed up just as long with the keep-alive compiled out. The
 background's once-a-second activity check makes extension API calls, and each
-one restarts Chrome's 30s idle timer. The keep-alive is kept for now; dropping
-it would also drop the `offscreen` permission.
+one restarts Chrome's 30s idle timer. The keep-alive stays anyway: that idle
+reset is the side effect Chrome has narrowed before, and if it narrows again
+time stops counting with nothing on screen to say so. Losing tracked time
+costs more than the `offscreen` permission in the Chrome review.
 
 Two bugs worth recording, both of which outlived the mechanisms above:
 
