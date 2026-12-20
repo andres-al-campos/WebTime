@@ -97,6 +97,14 @@ export async function startRun({ extDir, headed = false, storage = {}, inactivit
 
   // Nudges last a second, too short for a once-a-second poll to catch. Record
   // them in the page as they happen: the timer scales up only during a nudge.
+  // The dialogs and the timer's text sit in shadow roots, which
+  // document.querySelector doesn't search. Scenarios query through these.
+  await context.addInitScript(() => {
+    const hosts = () => [...document.querySelectorAll('web-time-overlay, web-time-timer')].map((h) => h.shadowRoot).filter(Boolean);
+    window.__wtq = (sel) => document.querySelector(sel) ?? hosts().map((r) => r.querySelector(sel)).find(Boolean) ?? null;
+    window.__wtActive = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
+    window.__wtqa = (sel) => [...document.querySelectorAll(sel), ...hosts().flatMap((r) => [...r.querySelectorAll(sel)])];
+  });
   await context.addInitScript(() => {
     window.__webtimeNudges = [];
     const start = Date.now();
@@ -176,7 +184,7 @@ export async function stay(page, seconds, { until } = {}) {
 
 /** The on-page timer's text and whether it's showing. */
 export async function readTimer(page) {
-  const text = await page.locator('.web-time-timer').textContent().catch(() => null);
+  const text = await page.locator('.web-time-timer div').textContent().catch(() => null);
   const visible = await page.locator('.web-time-timer:not(.web-time-timer-hidden)').count().catch(() => 0);
   return { text, visible: visible > 0 };
 }
@@ -203,22 +211,22 @@ export function readOverlays(page) {
       while (walk.nextNode()) if (walk.currentNode.textContent.trim()) parts.push(walk.currentNode.textContent.trim());
       return parts.join(' / ');
     };
-    const gate = document.querySelector('.web-time-gate-overlay');
+    const gate = __wtq('.web-time-gate-overlay');
     // The title alone, so the timeline logs each face of the gate once and not
     // every second of its clocks.
     if (gate && gate.style.opacity !== '0') out.push(`gate "${gate.querySelector('.web-time-gate-title')?.textContent ?? ''}"`);
-    const wind = document.querySelector('.web-time-wind-down-overlay');
+    const wind = __wtq('.web-time-wind-down-overlay');
     if (wind && wind.style.visibility !== 'hidden') {
       const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(wind.style.background)?.[1];
       // In 10% steps, so the timeline logs a step, not every second.
       out.push(`wind-down (dim ${alpha ? Math.floor(alpha * 10) * 10 : '?'}%)`);
     }
-    const confirm = document.querySelector('.web-time-end-session-overlay');
+    const confirm = __wtq('.web-time-end-session-overlay');
     if (confirm) out.push(`end-session confirm "${leafText(confirm)}"`);
-    const avg = document.querySelector('.web-time-average-popup-overlay');
+    const avg = __wtq('.web-time-average-popup-overlay');
     if (avg) out.push(`average popup "${leafText(avg)}"`);
     // Nudges and the gate share this element.
-    const blur = document.querySelector('.web-time-blur-overlay');
+    const blur = __wtq('.web-time-blur-overlay');
     if (blur && getComputedStyle(blur).opacity !== '0' && blur.style.display !== 'none') out.push('blur');
     return out.join(', ');
   }).catch(() => '');

@@ -9,7 +9,7 @@ import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './typ
 declare const browser: typeof chrome;
 
 let timerText: HTMLDivElement | null = null;
-let timerElement: HTMLDivElement | null = null;
+let timerElement: HTMLElement | null = null;
 // The session timer is the resting/home state on any site with an active
 // session limit. Clicking the timer "peeks" at the daily total for a few
 // seconds, then it snaps back to the session view; clicking again during the
@@ -33,7 +33,7 @@ let lastSessionNum: number | undefined;
 // is already being held still for the user to read.
 let nudgeAnimating = false;
 
-let blurOverlay: HTMLDivElement | null = null;
+let blurOverlay: HTMLElement | null = null;
 let averagePopupDialog: HTMLDivElement | null = null;
 let averagePopupPausedMedia: HTMLMediaElement[] = [];
 let gateDialog: HTMLDivElement | null = null;
@@ -158,7 +158,7 @@ let focusBeforeDialog: HTMLElement | null = null;
 let dialogIds = 0;
 
 function dialogButtons(): HTMLButtonElement[] {
-  return [...(blurOverlay?.querySelectorAll('button') ?? [])]
+  return [...(dialogRoot?.querySelectorAll('button') ?? [])]
     .filter(b => !b.disabled && b.getClientRects().length > 0);
 }
 
@@ -172,7 +172,7 @@ function cycleDialogFocus(e: KeyboardEvent): void {
   if (!buttons.length) return;
   e.preventDefault();
   e.stopPropagation();
-  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const at = buttons.indexOf(dialogRoot?.activeElement as HTMLButtonElement);
   const next = e.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
   blurOverlay?.classList.add('web-time-kbd');
   buttons[next].focus();
@@ -234,15 +234,15 @@ function resumeMedia(media: Iterable<HTMLMediaElement>): void {
 }
 
 function createTimerElement(): void {
-  installDialogStyles();
-  const timer = document.createElement("div");
+  // Its text sits in a shadow root, out of a site's CSS, as the dialogs do.
+  const timer = document.createElement('web-time-timer');
   timer.className = "web-time-timer";
 
   timerText = document.createElement("div");
   timerText.textContent = "00:00:00";
   timerText.style.cssText = "color: #f7f7f7 !important; transition: opacity 0.12s ease !important;";
 
-  timer.appendChild(timerText);
+  timer.attachShadow({ mode: 'open' }).appendChild(timerText);
 
   // Click to peek at the daily total; it reverts to the session view after a
   // few seconds, or on the next click. Only meaningful where a session exists (otherwise daily is
@@ -398,33 +398,26 @@ function peekDaily(): void {
   updateTimerText();
 }
 
-/**
- * The one stylesheet the dialogs need. Their styles are inline, which beats a
- * site's ordinary rules but not its pseudo-elements or its !important ones: a
- * site drawing an arrow after every button put one under Start Session, in
- * the site's own bold font, and spaced out the timer's digits. Scoped under
- * our own classes, so these beat a
- * site's bare element rules even where both say !important.
- */
-function installDialogStyles(): void {
-  if (document.getElementById('web-time-dialog-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'web-time-dialog-styles';
-  style.textContent = `
-    .web-time-blur-overlay *::before, .web-time-blur-overlay *::after,
-    .web-time-timer::before, .web-time-timer::after, .web-time-timer *::before, .web-time-timer *::after { content: none !important; display: none !important; }
-    .web-time-timer, .web-time-timer * { letter-spacing: normal !important; text-transform: none !important; text-shadow: none !important; }
-    .web-time-timer * { font-family: inherit !important; }
-    .web-time-blur-overlay * { font-family: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; text-shadow: none !important; }
-    .web-time-blur-overlay button { font-size: 14px !important; font-weight: 400 !important; min-width: 0 !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; box-shadow: none !important; }
-  `;
-  (document.head ?? document.documentElement).appendChild(style);
-}
+// The dialogs live in the overlay's shadow root, where a site's CSS can't
+// reach: patching what inline styles miss (pseudo-elements, !important rules)
+// left padding and margins to leak, and one site drew an arrow under Start
+// Session. Its stylesheet holds what inline styles can't say: the focus ring,
+// and buttons taking the dialog's font, which they don't inherit by default.
+let dialogRoot: ShadowRoot | null = null;
+const DIALOG_ROOT_CSS = `
+  button { font-family: inherit; }
+  button:focus { outline: none; }
+  :host(.web-time-kbd) button:focus { outline: auto; outline-offset: 2px; }
+`;
 
 function createBlurOverlay(): void {
-  installDialogStyles();
-  const overlay = document.createElement('div');
+  // A tag of our own, so a site's rules for div don't match the host either.
+  const overlay = document.createElement('web-time-overlay');
   overlay.className = 'web-time-blur-overlay';
+  dialogRoot = overlay.attachShadow({ mode: 'open' });
+  const sheet = document.createElement('style');
+  sheet.textContent = DIALOG_ROOT_CSS;
+  dialogRoot.appendChild(sheet);
   // Promote into the browser TOP LAYER via the Popover API. z-index only orders
   // within a stacking context, so a site's high-z-index media layer (e.g. X's
   // inline video/GIF player) can out-paint a fixed overlay no matter how big its
@@ -545,7 +538,7 @@ function releasePlaybackGuard(resume: boolean): void {
   blurPausedMedia.clear();
 }
 
-function showBlurOverlay(): HTMLDivElement {
+function showBlurOverlay(): HTMLElement {
   if (!blurOverlay) createBlurOverlay();
   clearPendingBlurHide();
   guardPlaybackWhileBlurred();
@@ -697,7 +690,7 @@ function createAveragePopupOverlay(minutesLeft: number, averageMinutes: number, 
   continueBtn.addEventListener('mouseleave', () => { continueBtn.style.background = '#3a3a3a'; });
   continueBtn.addEventListener('click', () => hideAveragePopup());
 
-  blurOverlay!.appendChild(el);
+  dialogRoot!.appendChild(el);
   averagePopupDialog = el;
   openDialog(el, primary);
   return el;
@@ -1008,7 +1001,7 @@ function buildGateDialog(): void {
   });
 
   el.replaceChildren(title, sessions, body, buttonRow, bar);
-  blurOverlay!.appendChild(el);
+  dialogRoot!.appendChild(el);
   gateDialog = el;
   setTimeout(() => { el.style.opacity = '1'; }, 50);
 
@@ -1633,7 +1626,7 @@ function showEndSessionConfirm(): void {
   });
 
   el.replaceChildren(title, dotsRow, body, buttonRow);
-  blurOverlay!.appendChild(el);
+  dialogRoot!.appendChild(el);
   endSessionDialog = el;
   openDialog(el, title);
   setTimeout(() => { el.style.opacity = '1'; }, 50);

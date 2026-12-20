@@ -225,7 +225,7 @@ async function dailyRow(opts) {
     await page.keyboard.press('Control+e');
     await page.locator('.web-time-end-ok').waitFor({ state: 'visible', timeout: 5000 });
     // Dots already full open full: none of them is moving as the dialog appears.
-    await page.waitForFunction(() => document.querySelector('.web-time-end-dots')?.children.length > 0);
+    await page.waitForFunction(() => __wtq('.web-time-end-dots')?.children.length > 0);
     const moving = await page.locator('.web-time-end-dots').evaluate(
       (el) => [...el.children].filter((d) => d.getAnimations().length).length);
     if (moving) {
@@ -241,7 +241,7 @@ async function dailyRow(opts) {
     const splitLine = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.lastElementChild.innerText);
     const dayCount = await page.locator('.web-time-end-to-row-count').innerText();
     const colors = await page.evaluate(() => ['.web-time-end-dots', '.web-time-end-to-row'].map((s) =>
-      getComputedStyle(document.querySelector(s).firstElementChild).borderTopColor));
+      getComputedStyle(__wtq(s).firstElementChild).borderTopColor));
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/end-confirm-split.png` });
     console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}, today "${dayCount}", "${splitLine}", dots ${colors.join(' / ')}`);
     if (splitLine !== '2.5 → full banked sessions') {
@@ -688,12 +688,12 @@ async function averagePopup(opts) {
     // Enter continues: with focus on Continue that's the button's own click,
     // and with focus knocked off it (a click on the blurred page) the popup's
     // key handler. Blurring first exercises the second; the first is the platform's.
-    const onContinue = await page.evaluate(() => document.activeElement?.className);
+    const onContinue = await page.evaluate(() => __wtActive()?.className);
     if (onContinue !== 'web-time-avg-continue-btn') {
       return fail(`The average popup opened with focus on ${onContinue}, not Continue.`,
         'createAveragePopupOverlay in content.ts should call openDialog.');
     }
-    await page.evaluate(() => document.activeElement.blur());
+    await page.evaluate(() => __wtActive().blur());
     await page.keyboard.press('Enter');
     await stay(page, 4);
     const after = (await readTimer(page)).text;
@@ -895,7 +895,7 @@ async function windDown(opts) {
     await page.evaluate(() => {
       window.__windFade = [];
       const id = setInterval(() => {
-        const w = document.querySelector('.web-time-wind-down-overlay');
+        const w = __wtq('.web-time-wind-down-overlay');
         const v = w.style.visibility === 'hidden' ? 'hidden' : Number(getComputedStyle(w).opacity).toFixed(2);
         if (window.__windFade.at(-1) !== v) window.__windFade.push(v);
         if (v === 'hidden') clearInterval(id);
@@ -1211,7 +1211,7 @@ async function instantStart(opts) {
     await page.waitForTimeout(800);
     // Frame by frame, from the press until the gate starts to leave.
     const watch = page.evaluate(() => new Promise((done) => {
-      const gate = document.querySelector('.web-time-gate-overlay');
+      const gate = __wtq('.web-time-gate-overlay');
       const dot = gate.querySelector('.web-time-gate-dots').children[2];
       const button = gate.querySelector('.web-time-gate-buttons');
       let pressed = 0, drained = null, dimmed = 1;
@@ -1279,7 +1279,7 @@ async function a11y(opts) {
     console.log(`  ${where}: no axe violations`);
     return true;
   };
-  const focused = (page) => page.evaluate(() => document.activeElement?.className || document.activeElement?.tagName);
+  const focused = (page) => page.evaluate(() => __wtActive()?.className || __wtActive()?.tagName);
 
   // The popup: its site view with the session rules card, the all-sites view, and the settings sheet.
   let run = await startRun(opts);
@@ -1324,7 +1324,7 @@ async function a11y(opts) {
         'showGate in content.ts should call openDialog after the first renderGate.');
     }
     // The ring waits for Tab: drawn from the start, it reads as a stuck highlight.
-    const ring = () => page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    const ring = () => page.evaluate(() => getComputedStyle(__wtActive()).outlineStyle);
     const ringAtOpen = await ring();
     await page.keyboard.press('Tab');
     if (await focused(page) !== 'web-time-gate-ok') {
@@ -1420,7 +1420,8 @@ async function siteCss(opts) {
     await page.addStyleTag({ content: `
       button { font: 700 20px Georgia, serif !important; letter-spacing: 2px !important; text-transform: uppercase !important; min-width: 220px !important; }
       button::after { content: "\\2192" !important; display: block !important; }
-      div, span { font-family: Georgia, serif !important; letter-spacing: 3px !important; }
+      div, span { font-family: Georgia, serif !important; letter-spacing: 3px !important; padding: 30px !important; margin: 20px !important; }
+      * { line-height: 3 !important; }
     ` });
     const ok = page.locator('.web-time-gate-ok');
     await ok.waitFor({ state: 'visible', timeout: 5000 });
@@ -1428,10 +1429,11 @@ async function siteCss(opts) {
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-site-css.png` });
     const look = await ok.evaluate((b) => {
       const s = getComputedStyle(b);
-      const line = document.querySelector('.web-time-gate-line');
+      const line = __wtq('.web-time-gate-line');
       return { after: getComputedStyle(b, '::after').content, font: s.fontFamily, weight: s.fontWeight, size: s.fontSize,
         spacing: s.letterSpacing, transform: s.textTransform, width: b.offsetWidth, lineFont: line && getComputedStyle(line).fontFamily,
-        timer: (() => { const t = document.querySelector('.web-time-timer'); const ts = t && getComputedStyle(t); return ts && { font: ts.fontFamily, spacing: ts.letterSpacing }; })() };
+        linePad: line && getComputedStyle(line).paddingTop, lineMargin: line && getComputedStyle(line).marginTop,
+        timer: (() => { const t = __wtq('.web-time-timer'); const ts = t && getComputedStyle(t); return ts && { font: ts.fontFamily, spacing: ts.letterSpacing }; })() };
     });
     console.log(`  pause screen button under hostile site CSS: ${JSON.stringify(look)}`);
     const bad = [];
@@ -1440,10 +1442,11 @@ async function siteCss(opts) {
     if (look.weight !== '400' || look.size !== '14px') bad.push(`${look.weight} ${look.size} text`);
     if (look.transform !== 'none' || look.spacing !== 'normal') bad.push(`${look.transform} text spaced ${look.spacing}`);
     if (look.width !== 112) bad.push(`a ${look.width}px width`);
+    if (look.linePad !== '0px' || look.lineMargin !== '8px') bad.push(`the count line padded ${look.linePad} with a ${look.lineMargin} margin`);
     if (!look.timer || /georgia/i.test(look.timer.font) || look.timer.spacing !== 'normal') bad.push(`a timer in ${JSON.stringify(look.timer)}`);
     if (bad.length) {
       return fail(`The site's CSS restyles the pause screen's button: ${bad.join(', ')}.`,
-        'the overlay needs its own stylesheet that resets what inline styles can\'t reach (pseudo-elements, !important site rules): check installDialogStyles in content.ts.');
+        'the dialogs and the timer\'s text belong in shadow roots, where a page\'s CSS can\'t reach: check createBlurOverlay and createTimerElement in content.ts.');
     }
     return pass('a site\'s button and pseudo-element CSS leaves the pause screen as drawn');
   } finally {

@@ -55,22 +55,3 @@
   opacity: 0 !important;
   pointer-events: none !important;
 }
-
-
-
-
-/* A dialog's buttons show a focus ring only once Tab has moved focus.
-   Focus lands on a button when the dialog opens, so Enter acts on it. Chromium
-   matches :focus-visible on a dialog that opens on its own, which read as a
-   highlight that never goes away, and whether a browser matches it after our
-   own Tab handler moves focus is its guess too. So the ring hangs on our flag
-   and plain :focus, the same in every browser.
-   content.ts adds .web-time-kbd on Tab and clears it when a dialog opens.
-   The ring is the browser's own (outline: auto), in the system accent colour. */
-.web-time-blur-overlay button:focus {
-  outline: none !important;
-}
-.web-time-blur-overlay.web-time-kbd button:focus {
-  outline: auto !important;
-  outline-offset: 2px !important;
-}
