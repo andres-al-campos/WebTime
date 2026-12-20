@@ -1,10 +1,8 @@
-# Next release: submission notes
+# 3.1.69: submission notes
 
-For the next store upload, which replaces 3.1.33 on both stores, the first
-release under the new name. release.sh picks the version (the next patch after
-every dev build) and prints it; put it where these notes say VERSION, then
-rename this file notes-VERSION.md. Upload it even if 3.1.33 is still in review.
-3.1.60 was built but never uploaded.
+The upload that replaces 3.1.33 on both stores, the first release under the
+new name. Upload it even if 3.1.33 is still in review. 3.1.60 was built but
+never uploaded.
 
 ## Release notes
 
@@ -60,7 +58,7 @@ Since 3.1.33:
 ## Notes to reviewer
 
 ```
-Source code: web_time-VERSION-source.zip holds only what the build reads, from the vVERSION tag (github.com/andres-al-campos/WebTime/releases/tag/vVERSION). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
+Source code: web_time-3.1.69-source.zip holds only what the build reads, from the v3.1.69 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.69). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
 
 Third-party code: popup/chart.min.js is Chart.js 4.4.9, unmodified (chart.umd.js as served by jsDelivr, which adds the header comment).
 
@@ -79,7 +77,7 @@ To test: open any site, click the toolbar icon, and turn on Session rules. Set t
 
 ## Chrome Web Store
 
-Upload `artifacts/web_time-chrome-VERSION.zip` (the live listing is on 2.10.0).
+Upload `artifacts/web_time-chrome-3.1.69.zip` (the live listing is on 2.10.0).
 The listing's title comes from the manifest name, now "WebTime - Session Based
 Time Tracker".
 The store has no release notes or source upload. Description: the same as
