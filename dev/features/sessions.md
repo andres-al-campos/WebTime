@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-17 20:40, at 3.1.33.
+Updated 2026-12-19 18:47, at 3.1.60.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -12,7 +12,7 @@ row of them, and each one is started by hand at a pause screen.
   (one per session a day, solid blue for each one left, a 2px blue
   ring for each used) over "2 sessions left", and a "Start Session" button.
   The bank isn't shown while the row has any left. Once the row is used up, the
-  bank's slots take its place on a purple pill, over "2 banked sessions
+  bank's slots take its place on a purple pill, its dots purple too, over "2 banked sessions
   left". A dot still being saved shows its share as a solid pie inside a whole
   ring, and the count includes it to one decimal, rounded down: "2.4 sessions
   left", "1 banked session left". The on-page timer shows the length
@@ -180,13 +180,16 @@ dot by half. Neither was looked at on screen yet.
   growth (5, 10, 15…) adds up to over an hour at six sessions; √n keeps growing
   more gently. An early end takes a share of the cooldown, since a full one after
   stopping early reads as a penalty. Applies *It doesn't scold*.
-- 2026-12-02 02:25, 2.10.0. **Only the banked dots sit on a pill, and it's purple.** The day's row had a
+- 2026-12-19 18:47, 3.1.60. **Only the banked dots sit on a pill, and it's purple.** The day's row had a
   blue one until just before 2.10's release, which the owner took off: "the normal sessions
   shouldn't have the pill on them, just the banked sessions". Orange was tried
   for the bank, as a ring and as a fill, and read as "way too much". Purple
   is close to the blue, so the pill also carries the line's "banked". Red-green
   colour blindness can merge the two; the line and the set's size still tell
-  them apart.
+  them apart. The banked dots themselves took the pill's purple once a lone
+  blue dot beside the pill, the end confirm's share going back to the row,
+  read as the last daily session left. The dot now carries the day's new
+  total beside it, and the count under the dots is the bank's alone.
 - 2026-11-24 19:39, 2.10.0. **Cooldown, not break.** The wait between sessions was called a break in
   the first 2.10.0 builds. The owner went back to cooldown: "it kind of adds to the gamification
   aspect like in videogames your abilities go on cooldown. break sounds a bit

@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, nextShare, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, type Budget, type BudgetRules } from './shared/session-budget.js';
+import { canStart, nextShare, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, sessionCount, type Budget, type BudgetRules } from './shared/session-budget.js';
 import { cooldownLeft, cooldownSeconds, DEFAULT_COOLDOWN_MIN } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -842,6 +842,9 @@ const GATE_BLUE = '#406ce3';
 // purple says these are the saved ones, and the day's row is plain. The fill is
 // see-through so the pill lifts the card rather than sinking into it.
 const GATE_DOT_BLUE = 'oklch(50% 0.17 265)';
+// Banked dots take the pill's hue, so a daily dot beside the pill reads as a
+// different kind of session rather than the last of the row.
+const GATE_DOT_COLOR = { row: GATE_DOT_BLUE, bank: 'oklch(55% 0.16 292)' };
 const GATE_PILL = {
   row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
@@ -1147,12 +1150,12 @@ function renderGate(): void {
 // An empty slot is a blue ring: a faint grey one disappeared against the gate.
 // The fill runs under the ring (border-box): stopped at the ring's inner edge,
 // the two antialiased separately and left a dark seam between them.
-const GATE_DOT_STYLE = `position: relative; border: 2px solid ${GATE_DOT_BLUE}; background: conic-gradient(${GATE_DOT_BLUE} var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
+const GATE_DOT_STYLE = `position: relative; border: 2px solid var(--wt-gate-dot, ${GATE_DOT_BLUE}); background: conic-gradient(var(--wt-gate-dot, ${GATE_DOT_BLUE}) var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
 // The slice not saved yet is a layer of its own so it can breathe while the
 // rest holds still: from 40% up to full strength every 2 seconds. Full at
 // the top reads as "about to be yours"; at half strength it was too faint, and
 // faster reads as a warning.
-const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), ${GATE_DOT_BLUE} 0 var(--wt-gate-add), transparent 0) no-repeat;`;
+const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), var(--wt-gate-dot, ${GATE_DOT_BLUE}) 0 var(--wt-gate-add), transparent 0) no-repeat;`;
 const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
   keyframes: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }],
@@ -1182,6 +1185,7 @@ function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, sl
   }
   row.style.borderColor = GATE_PILL[kind].border;
   row.style.backgroundColor = GATE_PILL[kind].fill;
+  row.style.setProperty('--wt-gate-dot', GATE_DOT_COLOR[kind]);
   const ease = `${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1)`;
   while (row.children.length < count) {
     row.appendChild(makeEl('span', {
@@ -1501,17 +1505,22 @@ function showEndSessionConfirm(): void {
     className: 'web-time-end-dots',
     style: 'display: inline-flex; gap: 10px; padding: 8px 11px; border: 2px solid transparent; border-radius: 999px; height: 42px; box-sizing: border-box; vertical-align: top;',
   });
-  // What a bank with too little room passes back to the row: one dot to the
-  // right of the pill, 10px off it as on the gate, so the dots show the whole of
-  // what rolls over.
+  // What a bank with too little room passes back to the row: one daily dot to
+  // the right of the pill, 10px off it as on the gate, so the dots show the
+  // whole of what rolls over. Alone it read as the last session of the row, so
+  // the day's new total sits beside it.
   const toRow = makeEl('div', {
     className: 'web-time-end-to-row',
     style: 'display: none; padding: 8px 0 8px 8px; border: 2px solid transparent; height: 42px; box-sizing: border-box; vertical-align: top;',
   });
+  const toRowCount = makeEl('span', {
+    className: 'web-time-end-to-row-count',
+    style: 'display: none; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;',
+  });
   // Held at one line's height from the start, so the count arriving from
   // storage doesn't grow the dialog under the cursor.
   const rowLine = makeEl('div', { style: `font-size: 13px; color: #aaa; line-height: 18px; margin-top: ${END_GAP_PX}px;`, text: '\u00a0' });
-  const dotsRow = makeEl('div', { style: `margin-bottom: ${END_LINE_GAP_PX}px; min-height: 42px;`, children: [dots, toRow, rowLine] });
+  const dotsRow = makeEl('div', { style: `margin-bottom: ${END_LINE_GAP_PX}px; min-height: 42px;`, children: [dots, toRow, toRowCount, rowLine] });
 
   // #ccc, same as the gate's body line: these two dialogs sit in the same flow
   // and their body copy should not step. Clock-style, same formatClock as the
@@ -1564,10 +1573,15 @@ function showEndSessionConfirm(): void {
       const rowFrom = rowNow - Math.floor(rowNow);
       renderGateDots(dots, 'bank', now, slots);
       const sideTo = rowBack > 0 ? Math.min(1, rowFrom + rowBack) : 0;
-      rowLine.textContent = sessionsChangeLine(now + (rowBack > 0 ? rowFrom : 0), after + sideTo, true);
+      // The line is the bank's alone: what spills to the row is the daily dot's.
+      rowLine.textContent = after >= slots
+        ? `${sessionCount(now)} → full banked sessions`
+        : sessionsChangeLine(now, after, true);
       if (rowBack > 0) {
         toRow.style.display = 'inline-flex';
         renderGateDots(toRow, 'row', rowFrom, 1);
+        toRowCount.style.display = 'inline-block';
+        toRowCount.textContent = sessionCount(rowNow + rowBack);
       }
       // A moment later, so the slice OK would add visibly fills in.
       setTimeout(() => {
