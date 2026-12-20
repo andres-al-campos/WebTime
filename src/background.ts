@@ -424,6 +424,11 @@ const HEARTBEAT_PERIOD_MINUTES = 1;
 // offscreen document holds a message port open, which keeps the worker
 // resident and lets the ordinary 1-second tick do the counting.
 //
+// Measured in 2026, the worker stays up without it too: the tick's API calls
+// reset Chrome's idle timer. It stays anyway, because that reset is a side
+// effect Chrome has narrowed before, and the day it goes, time stops counting
+// with nothing on screen to say so. One permission costs less than that.
+//
 // Firefox has a persistent background page and no offscreen API, so its bundle
 // leaves the keep-alive document out (__WEBTIME_CHROME__ below).
 
