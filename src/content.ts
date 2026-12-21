@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, nextShare, dotsShown, spend, deposit, budgetRules, readBudget, heldAt, sessionsLeftLine, sessionsChangeLine, sessionCount, type Budget, type BudgetRules } from './shared/session-budget.js';
+import { canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, sessionCount } from './shared/session-budget.js';
 import { cooldownLeft, cooldownSeconds, DEFAULT_COOLDOWN_MIN } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -867,6 +867,9 @@ const GATE_PILL = {
   row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
 };
+// The day's own count, right of its blue dot, wherever that sits beside the pill:
+// the line underneath counts only the bank.
+const DAY_COUNT_STYLE = 'display: none; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;';
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
 // Only a slice not saved yet, the one the end dialog shows OK would add, is
 // ever less than solid, so the fill says what you have and what you'd get.
@@ -957,6 +960,7 @@ function buildGateDialog(): void {
     className: 'web-time-gate-scrap',
     style: `display: none; width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; vertical-align: top; margin: 10px 0 0 10px; ${GATE_DOT_STYLE} transition: --wt-gate-fill ${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1);`,
   });
+  const scrapCount = makeEl('span', { className: 'web-time-gate-scrap-count', style: DAY_COUNT_STYLE });
   // The count in words: a number reads at a glance where dots have to be counted.
   const line = makeEl('div', {
     className: 'web-time-gate-line',
@@ -964,7 +968,7 @@ function buildGateDialog(): void {
   });
   const sessions = makeEl('div', {
     className: 'web-time-gate-sessions',
-    children: [dots, scrap, line],
+    children: [dots, scrap, scrapCount, line],
   });
   // Only the wait has a body: its clock, and what it counts to.
   const body = makeEl('div', {
@@ -1088,6 +1092,8 @@ function renderGate(): void {
   scrap.style.display = view.scrap === undefined ? 'none' : 'inline-block';
   const scrapFill = `${Math.round((view.scrap ?? 0) * 1000) / 10}%`;
   scrap.style.setProperty('--wt-gate-fill', scrapFill);
+  q('scrap-count').style.display = scrap.style.display;
+  q('scrap-count').textContent = sessionCount(view.scrap ?? 0);
   q('line').textContent = view.line;
 
   // The old text fades out and the new in, written while nothing is visible.
@@ -1181,14 +1187,6 @@ const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptio
   // cycle, not each half, and lingered at full while rushing the dim point.
   options: { duration: 2000, iterations: Infinity, easing: 'linear' },
 };
-
-/** The dots to draw and the line under them. */
-function sessionsView(budget: Budget, rules: BudgetRules, today: string, shown: Budget):
-  { kind: 'row' | 'bank'; held: number; slots: number; scrap?: number; line: string } {
-  const dots = dotsShown(budget, rules, today, shown);
-  // The count matches the dots, a part-saved one and the row's scrap included.
-  return { ...dots, line: sessionsLeftLine(dots.held + (dots.scrap ?? 0), dots.kind === 'bank') };
-}
 
 /**
  * One dot per slot, the day's row or the bank on its pill; `held` of them
@@ -1533,7 +1531,7 @@ function showEndSessionConfirm(): void {
   });
   const toRowCount = makeEl('span', {
     className: 'web-time-end-to-row-count',
-    style: 'display: none; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;',
+    style: DAY_COUNT_STYLE,
   });
   // Held at one line's height from the start, so the count arriving from
   // storage doesn't grow the dialog under the cursor.

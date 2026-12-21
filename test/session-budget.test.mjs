@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, sessionsView, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -230,6 +230,16 @@ test('a row with less than one left and no bank starts what it has', () => {
 
 test('a row with less than one left is a dot beside the bank', () => {
   assert.deepEqual(dotsShown({ used: 2.5, bank: 3, day: D1 }, roomy, D1), { kind: 'bank', held: 3, slots: 3, scrap: 0.5 });
+});
+
+test('the banked line counts only the bank, whatever is left of the row', () => {
+  for (let tenths = 0; tenths < 10; tenths++) {
+    const b = { used: 3 - tenths / 10, bank: 2, day: D1 };
+    assert.equal(sessionsView(b, roomy, D1).line, '2 banked sessions left', `row left: ${tenths / 10}`);
+  }
+  // A start from it takes the row's 0.3 first, then 0.7 of the bank.
+  const b = { used: 2.7, bank: 2, day: D1 };
+  assert.equal(sessionsView(b, roomy, D1, spend(b, roomy, D1)).line, '1.3 banked sessions left');
 });
 
 test('a start from a row scrap drains the scrap and a slice of the bank', () => {

@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-19 19:30, at 3.1.60.
+Updated 2026-12-21 00:28, at 3.1.69.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -46,7 +46,8 @@ row of them, and each one is started by hand at a pause screen.
   starts as a shorter final session: 0.9 of a 40-minute session runs 36
   minutes, the pause screen's timer offering it first. A row
   with less than one left counts as used up: the pause screen shows the bank, with
-  the row's fraction as a blue dot of its own to the right of the pill, and
+  the row's fraction as a blue dot of its own to the right of the pill, its
+  count to its right ("0.3"), over the bank's alone ("2 banked sessions left"), and
   a start takes that first and the rest from the bank, so both drain.
 - With the row and the bank both used up (under a tenth left), the pause screen shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions

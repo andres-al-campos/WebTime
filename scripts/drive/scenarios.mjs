@@ -305,11 +305,12 @@ async function dailyRow(opts) {
     await page.waitForTimeout(900);
     const scrapOf = () => page.locator('.web-time-gate-scrap').evaluate(
       (el) => ({ shown: getComputedStyle(el).display !== 'none', fill: el.style.getPropertyValue('--wt-gate-fill') }));
-    const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
+    const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), scrapCount: await page.locator('.web-time-gate-scrap-count').innerText(), line: await line(page) };
+    if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-row-scrap.png` });
     console.log(`  half left on the row: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3.5 banked sessions left') {
+    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.scrapCount !== '0.5' || shown.line !== '3 banked sessions left') {
       return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
-        'expected the full bank on its pill and a half-filled dot beside it, over "3.5 banked sessions left": check dotsShown in session-budget.ts and renderGate in content.ts.');
+        'expected the full bank on its pill and a half-filled dot beside it with "0.5" on its right, over "3 banked sessions left": check sessionsView in session-budget.ts and renderGate in content.ts.');
     }
     await page.locator('.web-time-gate-ok').click();
     await page.waitForTimeout(900);

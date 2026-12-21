@@ -203,6 +203,16 @@ export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: B
 }
 
 /**
+ * The dots to draw and the line under them. The line counts the set it names:
+ * adding the row's scrap to the bank's count read as more banked than there was.
+ */
+export function sessionsView(b: Budget, rules: BudgetRules, today: string, shown: Budget = b):
+  ReturnType<typeof dotsShown> & { line: string } {
+  const dots = dotsShown(b, rules, today, shown);
+  return { ...dots, line: sessionsLeftLine(dots.held, dots.kind === 'bank') };
+}
+
+/**
  * Start a session of `nextShare`: one from the row, or, once the row has less
  * than one left, what it has and the rest from the bank.
  */
