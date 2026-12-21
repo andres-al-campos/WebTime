@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-21 00:28, at 3.1.69.
+Updated 2026-12-21 00:35, at 3.1.69.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -47,7 +47,7 @@ row of them, and each one is started by hand at a pause screen.
   minutes, the pause screen's timer offering it first. A row
   with less than one left counts as used up: the pause screen shows the bank, with
   the row's fraction as a blue dot of its own to the right of the pill, its
-  count to its right ("0.3"), over the bank's alone ("2 banked sessions left"), and
+  count to its right ("+0.3"), over the bank's alone ("2 banked sessions left"), and
   a start takes that first and the rest from the bank, so both drain.
 - With the row and the bank both used up (under a tenth left), the pause screen shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
@@ -197,6 +197,10 @@ dot by half. Neither was looked at on screen yet.
   blue dot beside the pill, the end confirm's share going back to the row,
   read as the last daily session left. The dot now carries the day's new
   total beside it, and the count under the dots is the bank's alone.
+- 2026-12-21 00:35, 3.1.69. **"+0.5" beside the day's dot, with no word.** A bare number looks like it
+  needs a unit. "Daily" read as gaining half a session a day, and "today" as having
+  gained it. The plus ties it to the banked count. The end confirm's number has no
+  plus: it is the day's total, not what ending early earns.
 - 2026-11-24 19:39, 2.10.0. **Cooldown, not break.** The wait between sessions was called a break in
   the first 2.10.0 builds. The owner went back to cooldown: "it kind of adds to the gamification
   aspect like in videogames your abilities go on cooldown. break sounds a bit

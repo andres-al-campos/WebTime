@@ -1093,7 +1093,9 @@ function renderGate(): void {
   const scrapFill = `${Math.round((view.scrap ?? 0) * 1000) / 10}%`;
   scrap.style.setProperty('--wt-gate-fill', scrapFill);
   q('scrap-count').style.display = scrap.style.display;
-  q('scrap-count').textContent = sessionCount(view.scrap ?? 0);
+  // A plus because it's on top of the bank. The end confirm's count has none:
+  // it's the day's total, and a plus there would read as what ending earns.
+  q('scrap-count').textContent = `+${sessionCount(view.scrap ?? 0)}`;
   q('line').textContent = view.line;
 
   // The old text fades out and the new in, written while nothing is visible.
