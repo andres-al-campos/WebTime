@@ -138,6 +138,11 @@ async function dailyRow(opts) {
     (dots) => dots.filter((d) => d.style.getPropertyValue('--wt-gate-fill') === '100%').length);
   const stored = async (run) => (await run.storage('webTimeSessionBudget'))?.localhost;
   const line = (page) => page.locator('.web-time-gate-line').innerText();
+  // Where the pill, the day's dot and the words start: Start and Cancel move none of them.
+  const places = (page) => page.evaluate(() => ['dots', 'scrap', 'scrap-count', 'line-words']
+    .map((c) => Math.round(__wtq(`.web-time-gate-${c}`).getBoundingClientRect().left * 10) / 10).join(', '));
+  const moved = (when, from, to) => fail(`${when} moved the pill or the text: left edges ${from} became ${to}.`,
+    'every text that changes there should go through setSteadyText in content.ts, which holds the wider width.');
   const kind = (page) => page.locator('.web-time-gate-dots').getAttribute('data-kind');
   const slots = (page) => page.locator('.web-time-gate-dots > span').count();
 
@@ -312,10 +317,18 @@ async function dailyRow(opts) {
       return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
         'expected the full bank on its pill and a half-filled dot beside it with "+0.5" on its right, over "3 banked sessions left": check sessionsView in session-budget.ts and renderGate in content.ts.');
     }
+    const before = await places(page);
     await page.locator('.web-time-gate-ok').click();
     await page.waitForTimeout(900);
-    const starting = { filled: await filled(page), scrap: await scrapOf() };
-    console.log(`  counting down from the half: ${JSON.stringify(starting)}`);
+    const starting = { filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
+    const during = await places(page);
+    if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-row-scrap-start.png` });
+    await page.locator('.web-time-gate-cancel').click();
+    await page.waitForTimeout(900);
+    const after = await places(page);
+    console.log(`  counting down from the half: ${JSON.stringify(starting)}; left edges ${before} / ${during} / ${after}`);
+    if (during !== before) return moved('Start', before, during);
+    if (after !== before) return moved('Cancel', before, after);
     if (starting.filled !== 2 || starting.scrap.fill !== '0%') {
       return fail(`Starting from half a session on the row shows ${JSON.stringify(starting)}.`,
         'during the countdown the half dot should drain and the last banked dot drain by half: check spend in session-budget.ts.');

@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-21 00:35, at 3.1.69.
+Updated 2026-12-21 00:39, at 3.1.69.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -31,7 +31,7 @@ row of them, and each one is started by hand at a pause screen.
   10, 11). A session ended early takes the cooldown in proportion to what it used.
   The day reset ends any cooldown.
 - When the pause screen changes screen (ready, countdown, cooldown, waiting) the text that changes crossfades:
-  300ms out, 300ms in. A cooldown ending fades only the button, since the title stays "Session Ended". A used dot drains over the same 600ms. The dots stay put and the countdowns tick without fading.
+  300ms out, 300ms in. Start and Cancel change the counts but not where the pill, the dots or the words sit: each number keeps the room of the wider one. A cooldown ending fades only the button, since the title stays "Session Ended". A used dot drains over the same 600ms. The dots stay put and the countdowns tick without fading.
 - The pause screen has OK and nothing else: a site with rules on is either in a
   session or behind the pause screen, so there is nothing to cancel there.
 - The row is 4 sessions a day by default and is full again at the day reset.

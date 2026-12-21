@@ -869,7 +869,7 @@ const GATE_PILL = {
 };
 // The day's own count, right of its blue dot, wherever that sits beside the pill:
 // the line underneath counts only the bank.
-const DAY_COUNT_STYLE = 'display: none; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;';
+const DAY_COUNT_STYLE = 'display: none; box-sizing: border-box; text-align: left; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;';
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
 // Only a slice not saved yet, the one the end dialog shows OK would add, is
 // ever less than solid, so the fill says what you have and what you'd get.
@@ -966,6 +966,11 @@ function buildGateDialog(): void {
     className: 'web-time-gate-line',
     style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px;',
   });
+  line.append(
+    makeEl('span', { className: 'web-time-gate-line-count', style: 'display: inline-block; text-align: right; font-variant-numeric: tabular-nums;' }),
+    ' ',
+    makeEl('span', { className: 'web-time-gate-line-words', style: 'display: inline-block; text-align: left;' }),
+  );
   const sessions = makeEl('div', {
     className: 'web-time-gate-sessions',
     children: [dots, scrap, scrapCount, line],
@@ -1046,6 +1051,29 @@ function gateCancel(): void {
   renderGate();
 }
 
+/** "2.5 banked sessions left" as its number and its words. */
+function splitCount(line: string): [string, string] {
+  const at = line.indexOf(' ');
+  return [line.slice(0, at), line.slice(at + 1)];
+}
+
+/**
+ * Writes `text` in a box as wide as the wider of it and `other`, the text it
+ * swaps with. The dots and the line are centred, so a width that changed on
+ * Start or Cancel moved the pill and everything beside it.
+ */
+function setSteadyText(el: HTMLElement, text: string, other: string): void {
+  const pair = [text, other].sort().join('|');
+  if (el.dataset.pair !== pair) {
+    el.style.minWidth = '0';
+    const widths = [text, other].map((t) => { el.textContent = t; return el.getBoundingClientRect().width; });
+    el.style.minWidth = `${Math.max(...widths)}px`;
+    // Hidden measures as 0: try again once it shows.
+    if (widths[0] > 0) el.dataset.pair = pair;
+  }
+  if (el.textContent !== text) el.textContent = text;
+}
+
 function renderGate(): void {
   if (!gateDialog || !gateState) return;
   const { budget, rules, resetAt } = gateState;
@@ -1086,7 +1114,9 @@ function renderGate(): void {
   // While starting, the dots already show the session as used.
   // The bank is a backup, not something to plan the day around, so it only
   // appears once the day's row is empty, and then in the row's place.
-  const view = sessionsView(budget, rules, today, starting ? spend(budget, rules, today) ?? budget : budget);
+  const held = sessionsView(budget, rules, today);
+  const spent = sessionsView(budget, rules, today, spend(budget, rules, today) ?? budget);
+  const [view, other] = starting ? [spent, held] : [held, spent];
   renderGateDots(q('dots'), view.kind, view.held, view.slots);
   const scrap = q('scrap');
   scrap.style.display = view.scrap === undefined ? 'none' : 'inline-block';
@@ -1095,8 +1125,12 @@ function renderGate(): void {
   q('scrap-count').style.display = scrap.style.display;
   // A plus because it's on top of the bank. The end confirm's count has none:
   // it's the day's total, and a plus there would read as what ending earns.
-  q('scrap-count').textContent = `+${sessionCount(view.scrap ?? 0)}`;
-  q('line').textContent = view.line;
+  const plus = (v: typeof view) => `+${sessionCount(v.scrap ?? 0)}`;
+  setSteadyText(q('scrap-count'), plus(view), plus(other));
+  const [count, words] = splitCount(view.line);
+  const [otherCount, otherWords] = splitCount(other.line);
+  setSteadyText(q('line-count'), count, otherCount);
+  setSteadyText(q('line-words'), words, otherWords);
 
   // The old text fades out and the new in, written while nothing is visible.
   // Only what changes fades: a cooldown ending keeps "Session Ended", and
