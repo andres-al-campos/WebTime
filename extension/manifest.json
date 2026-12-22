@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "WebTime - Session Based Time Tracker",
-  "version": "3.1.69",
+  "version": "3.1.74",
   "description": "Track and take control of your time.",
   
   "permissions": [
