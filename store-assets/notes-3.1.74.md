@@ -1,48 +1,21 @@
-# 3.1.69: submission notes
+# 3.1.74: submission notes
 
-The upload that replaces 3.1.33 on both stores, the first release under the
-new name. Upload it even if 3.1.33 is still in review. 3.1.60 was built but
-never uploaded.
+The upload that replaces 3.1.33 on both stores, where it was live on 2026-12-22.
+Upload it even if 3.1.69 is still in review.
+
+## The new icon
+
+A new version may not change the icon on a store's page, so look at both pages'
+listings and, where the hourglass is still there, upload `extension/images/icon128.png`:
+the icon on Firefox's Edit Product Page, and the store icon on Chrome's Store listing tab.
 
 ## Release notes
-
-If 3.1.33 never went live on AMO (the last live version is then 2.5.0), paste
-both blocks; if it did, only the second.
-
-```
-A big update since 2.5.0: browsing now runs in sessions you start on purpose.
-
-Sessions
-- Sites with session rules show a pause screen: the page blurs and media pauses until you start a session.
-- Set a session length, sessions per day and a base cooldown for each site.
-- Cooldowns grow a little through the day. End a session early (Ctrl+E) and the wait is shorter.
-- Unused time is saved in a bank that never expires, and is spent once the day's sessions are used up.
-- Dots on the pause screen and in the dropdown show every session you have, used and banked.
-- Optional start countdown and a question of your own before each session.
-- Nudges and a one-minute wind-down instead of a sudden cut-off.
-
-Charts and history
-- Click a past day to see each session, and whether you finished it or ended it early.
-- The all-sites chart gets the same 7-day average legend as the site chart.
-
-Settings
-- Settings save as you change them.
-- The day can reset at any hour and minute.
-- See how much is stored and export all your data as JSON.
-- Pick your own end-session shortcut.
-- Hover the ⓘ beside a setting to see what it does.
-
-Tracking
-- Time only counts while the browser is in front and you're on the tab, and keeps counting while a video plays.
-- Blur and dialogs now cover fullscreen and high-layer video players.
-- Many fixes to the day reset, the on-page timer and the dropdown.
-- Screen-reader names, keyboard-friendly dialogs and WCAG AA contrast.
-```
 
 Since 3.1.33:
 
 ```
 - New name: WebTime - Session Based Time Tracker.
+- New icon: a session dot, partly used.
 - Session rules show what a day holds and how far it can swing with the bank: "2h 40m a day [1h 20m min, 4h max]".
 - Clearer hints for session length and cooldown, including the day's later cooldowns.
 - Ending early asks once, in one line: what you'd save and the cooldown it starts.
@@ -51,6 +24,8 @@ Since 3.1.33:
 - Changing the day-reset time no longer loses the time of a session that's running.
 - Banked sessions are purple. When ending early fills the bank, a blue dot shows what goes back to today, with the day's new count beside it.
 - Session counts round to the nearest tenth.
+- On the pause screen, what's left of today has its own count beside its dot, apart from the banked sessions.
+- Pressing Start or Cancel no longer shifts the pause screen's dots and text.
 - A site's own styles no longer change how the pause screen, the dialogs or the timer look.
 - Accessibility: the dropdown's controls have names for screen readers, the on-page dialogs work from the keyboard, and the dialog colours meet WCAG AA contrast.
 ```
@@ -58,7 +33,7 @@ Since 3.1.33:
 ## Notes to reviewer
 
 ```
-Source code: web_time-3.1.69-source.zip holds only what the build reads, from the v3.1.69 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.69). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
+Source code: web_time-3.1.74-source.zip holds only what the build reads, from the v3.1.74 tag (github.com/andres-al-campos/WebTime/releases/tag/v3.1.74). BUILD.md in it says how to rebuild; the result matches the uploaded package byte for byte. The extension's own code is TypeScript in src/, bundled with esbuild and not minified; only constant-folding is on for the background script.
 
 Third-party code: popup/chart.min.js is Chart.js 4.4.9, unmodified (chart.umd.js as served by jsDelivr, which adds the header comment).
 
@@ -77,7 +52,7 @@ To test: open any site, click the toolbar icon, and turn on Session rules. Set t
 
 ## Chrome Web Store
 
-Upload `artifacts/web_time-chrome-3.1.69.zip` (the live listing is on 2.10.0).
+Upload `artifacts/web_time-chrome-3.1.74.zip` (the live listing is on 3.1.33).
 The listing's title comes from the manifest name, now "WebTime - Session Based
 Time Tracker".
 The store has no release notes or source upload. Description: the same as
