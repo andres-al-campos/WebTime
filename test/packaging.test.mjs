@@ -72,12 +72,17 @@ test('source maps are tied to the debug flag, not always on', () => {
     'no bundle may hardcode sourcemap: true');
 });
 
+// The README's header is HTML and the rest is Markdown, so both forms count.
+const readmeTargets = (markdown, html) => {
+  const readme = readFileSync('README.md', 'utf8');
+  return [...readme.matchAll(markdown), ...readme.matchAll(html)].map((m) => m[1]);
+};
+
 test('every local link and image in the README resolves', () => {
   // Moving the screenshots out of extension/images/ orphaned the two README
   // images, and a broken image on GitHub looks identical to a correct one
   // until someone loads the page. Relative targets are cheap to check here.
-  const readme = readFileSync('README.md', 'utf8');
-  const targets = [...readme.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+  const targets = readmeTargets(/\]\(([^)]+)\)/g, /<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/g);
   assert.ok(targets.length > 10, 'the README should have plenty of links');
 
   const broken = targets
@@ -91,8 +96,8 @@ test('every local link and image in the README resolves', () => {
 test('the README images are committed, not just on disk', () => {
   // GitHub renders from the repo, so an untracked image is a broken image
   // there while looking fine locally.
-  const images = [...readFileSync('README.md', 'utf8').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)]
-    .map((m) => m[1]).filter((t) => !/^https?:/.test(t));
+  const images = readmeTargets(/!\[[^\]]*\]\(([^)]+)\)/g, /<img\b[^>]*?\bsrc="([^"]+)"/g)
+    .filter((t) => !/^https?:/.test(t));
   assert.ok(images.length > 0, 'the README should show at least its demo');
   const tracked = execFileSync('git', ['ls-files', '--', ...images], { encoding: 'utf8' }).split('\n');
   for (const f of images) assert.ok(tracked.includes(f), `${f} must be tracked by git`);
