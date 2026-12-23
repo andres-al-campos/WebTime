@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { MIN_START, canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, bankedAndToday } from './shared/session-budget.js';
+import { MIN_START, MAX_SESSIONS_PER_DAY, canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, bankedAndToday } from './shared/session-budget.js';
 import { cooldownLeft, cooldownSeconds, DEFAULT_COOLDOWN_MIN } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -880,8 +880,6 @@ const COUNT_RULE_STYLE = 'display: inline-block; width: 1px; height: 12px; margi
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
 // Only a slice not saved yet, the one the end dialog shows OK would add, is
 // ever less than solid, so the fill says what you have and what you'd get.
-// More sessions than this and the row would outgrow the 350px box.
-const GATE_MAX_DOTS = 10;
 // How long to wait for the background to answer a start before offering the
 // gate again. It answers with HIDE_GATE or SHOW_GATE; silence means the worker
 // was restarting.
@@ -1315,7 +1313,7 @@ const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptio
  * `adding`, past `held`, pulses: saved only once confirmed.
  */
 function renderGateDots(row: HTMLElement, kind: 'row' | 'bank', held: number, slots: number, adding = held): void {
-  const count = Math.max(1, Math.min(GATE_MAX_DOTS, Math.ceil(slots)));
+  const count = Math.max(1, Math.min(MAX_SESSIONS_PER_DAY, Math.ceil(slots)));
   if (row.dataset.kind !== kind) {
     row.dataset.kind = kind;
     row.replaceChildren();

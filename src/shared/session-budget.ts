@@ -48,17 +48,26 @@ function tidy(n: number): number {
   return Math.round(n * 10000) / 10000;
 }
 
+/**
+ * The most a day and the bank can be set to: what the pause screen's card holds
+ * in one row of dots. The bank's is one less, to leave room for today's dot
+ * beside its pill.
+ */
+export const MAX_SESSIONS_PER_DAY = 8;
+export const MAX_BANK_SESSIONS = 7;
+
 /** A site's rules from its settings, with the defaults filled in. */
 export function budgetRules(cfg?: { sessionsPerDay?: number; bankSessions?: number; maxSessions?: number }): BudgetRules {
-  const sessionsPerDay = cfg?.sessionsPerDay ?? DEFAULT_SESSIONS_PER_DAY;
+  // A value saved before the caps reads as the cap.
+  const sessionsPerDay = Math.min(MAX_SESSIONS_PER_DAY, cfg?.sessionsPerDay ?? DEFAULT_SESSIONS_PER_DAY);
   return { sessionsPerDay, bankSessions: bankOf(cfg, sessionsPerDay) };
 }
 
 /** The bank setting, or one derived from a total stored before the bank existed. */
-export function bankOf(cfg: { bankSessions?: number; maxSessions?: number } | undefined, sessionsPerDay: number): number {
-  if (cfg?.bankSessions !== undefined) return Math.max(0, cfg.bankSessions);
-  if (cfg?.maxSessions !== undefined) return Math.max(0, cfg.maxSessions - sessionsPerDay);
-  return DEFAULT_BANK_SESSIONS;
+function bankOf(cfg: { bankSessions?: number; maxSessions?: number } | undefined, sessionsPerDay: number): number {
+  const set = cfg?.bankSessions
+    ?? (cfg?.maxSessions !== undefined ? cfg.maxSessions - sessionsPerDay : DEFAULT_BANK_SESSIONS);
+  return Math.min(MAX_BANK_SESSIONS, Math.max(0, set));
 }
 
 function capsOf(rules: BudgetRules): { perDay: number; bankMax: number } {

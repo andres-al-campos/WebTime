@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, sessionsView, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine, bankedAndToday,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, sessionsView, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine, bankedAndToday, MAX_SESSIONS_PER_DAY, MAX_BANK_SESSIONS,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -313,4 +313,16 @@ test('every count on the gate\'s line has a point, or none does', () => {
       assert.equal(new Set(counts.map((c) => c.includes('.'))).size, 1, `${JSON.stringify(b)} wrote ${counts}`);
     }
   }
+});
+
+// The card holds one row of dots, so no stored value asks it for more.
+test('the rules never ask for more dots than the card holds', () => {
+  for (let n = 0; n <= 30; n++) {
+    for (const cfg of [{ sessionsPerDay: n, bankSessions: n }, { sessionsPerDay: 4, maxSessions: n }]) {
+      const { sessionsPerDay, bankSessions } = budgetRules(cfg);
+      assert.ok(sessionsPerDay <= MAX_SESSIONS_PER_DAY && bankSessions >= 0 && bankSessions <= MAX_BANK_SESSIONS,
+        `${JSON.stringify(cfg)} read as ${sessionsPerDay} a day and ${bankSessions} banked`);
+    }
+  }
+  assert.deepEqual(budgetRules({ sessionsPerDay: 10, bankSessions: 10 }), { sessionsPerDay: 8, bankSessions: 7 });
 });

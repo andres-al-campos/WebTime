@@ -14,7 +14,7 @@ import { displayFor, type ActiveSession } from '../shared/session-model.js';
 import { cooldownSeconds, DEFAULT_COOLDOWN_MIN } from '../shared/session-cooldowns.js';
 import {
   budgetRules, canStart, nextShare, readBudget, sessionCount,
-  DEFAULT_SESSIONS_PER_DAY, bankOf, heldAt, type Budget, type BudgetRules,
+  MAX_SESSIONS_PER_DAY, MAX_BANK_SESSIONS, heldAt, type Budget, type BudgetRules,
 } from '../shared/session-budget.js';
 import { liveHistory, readTrackedTime, type TrackedTimeRead } from '../shared/time-history.js';
 
@@ -449,8 +449,7 @@ export async function renderSessionSettingsCard(
     sessionLimitEnabled: d.sessionLimitEnabled || false,
     sessionLimit: d.sessionLimit || 40,
     cooldownMinutes: d.cooldownMinutes ?? DEFAULT_COOLDOWN_MIN,
-    sessionsPerDay: d.sessionsPerDay ?? DEFAULT_SESSIONS_PER_DAY,
-    bankSessions: bankOf(d as DomainLimits & { maxSessions?: number }, d.sessionsPerDay ?? DEFAULT_SESSIONS_PER_DAY),
+    ...budgetRules(d),
   };
   // Just persist. The live session card re-renders REACTIVELY via the storage
   // listener (on both our settings write and the background's session-state
@@ -519,18 +518,17 @@ export async function renderSessionSettingsCard(
   const rowTwo = el('div', 'sc-settings-twoup');
   rowTwo.append(
     stepper({
-      // The row each day brings. Also the dots on the gate, so 10 is as many
-      // as its row can hold.
+      // The row each day brings, and its dots on the gate.
       label: 'Sessions per day', value: cur.sessionsPerDay,
       hint: "Refills this many at the start of the day. Unused time goes to your banked sessions.",
-      min: 1, max: 10, step: 1,
+      min: 1, max: MAX_SESSIONS_PER_DAY, step: 1,
       onChange: v => { cur.sessionsPerDay = v; showMath(); persist(); },
     }).el,
     stepper({
       // Sessions left over from quiet days, kept past a day's worth.
       label: 'Banked sessions', value: cur.bankSessions,
       hint: "Used when you run out of daily sessions. They never expire, but only refill with unused time.",
-      min: 0, max: 10, step: 1,
+      min: 0, max: MAX_BANK_SESSIONS, step: 1,
       onChange: v => { cur.bankSessions = v; showMath(); persist(); },
     }).el
   );
@@ -595,7 +593,7 @@ let heldTicker: ReturnType<typeof setInterval> | null = null;
  */
 function heldBlock(h: Held, running: boolean, onTick: () => void = () => {}): HTMLElement[] {
   const dots = el('div', 'sc-dots');
-  const count = Math.max(1, Math.min(10, Math.ceil(h.rules.sessionsPerDay)));
+  const count = Math.max(1, Math.ceil(h.rules.sessionsPerDay));
   for (let i = 0; i < count; i++) dots.append(el('span', 'sc-dot'));
   const bank = el('span', 'sc-bank');
   dots.append(bank);

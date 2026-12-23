@@ -450,6 +450,35 @@ async function dailyRow(opts) {
   } finally {
     await run.close();
   }
+  // The most the settings hold fits in one row inside the card. The stored 10s
+  // are from before the caps.
+  for (const [what, budget, dots] of [
+    ['a full day', { used: 0, bank: 0, day: today }, 8],
+    ["a full bank and today's dot", { used: 7.5, bank: 10, day: today }, 7],
+  ]) {
+    run = await startRun({ ...opts, storage: { ...rules({ ...site, sessionsPerDay: 10, bankSessions: 10 }), webTimeSessionBudget: { localhost: budget } } });
+    try {
+      const page = await openPage(run, { gate: false });
+      await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForTimeout(900);
+      const fit = await page.evaluate(() => {
+        const card = __wtq('.web-time-gate-overlay').getBoundingClientRect();
+        const parts = ['dots', 'scrap'].map((c) => __wtq(`.web-time-gate-${c}`).getBoundingClientRect()).filter((r) => r.width);
+        const middles = parts.map((r) => r.top + r.height / 2);
+        return { left: Math.round(Math.min(...parts.map((r) => r.left)) - card.left),
+          right: Math.round(card.right - Math.max(...parts.map((r) => r.right))),
+          rows: Math.max(...middles) - Math.min(...middles) < 4 ? 1 : 2 };
+      });
+      const count = await slots(page);
+      console.log(`  ${what}: ${count} dots, ${fit.left}px and ${fit.right}px from the card's edges, ${fit.rows} row`);
+      if (count !== dots || fit.rows !== 1 || fit.left < 0 || fit.right < 0) {
+        return fail(`With ${what} the gate shows ${count} dots, ${JSON.stringify(fit)}.`,
+          'expected the capped row inside the card: check MAX_SESSIONS_PER_DAY and MAX_BANK_SESSIONS in session-budget.ts against the dot sizes in content.ts.');
+      }
+    } finally {
+      await run.close();
+    }
+  }
   return pass('the row refills at the reset, a start costs one dot, an early end past a full bank refills the row, a split shows both shares, a row scrap sits beside the bank, a last piece starts a shorter session, the bank shows once the row is used up, an empty row waits, old budgets carry over');
 }
 
@@ -842,8 +871,8 @@ async function sessionRules(opts) {
       await popup.keyboard.type(value);
       await popup.keyboard.press('Enter');
     };
-    await typeInto('Sessions per day', '10');
-    await typeInto('Banked sessions', '10');
+    await typeInto('Sessions per day', '8');
+    await typeInto('Banked sessions', '7');
     await cooldown.locator('.sc-stepper-info').hover();
     await popup.waitForTimeout(400);
     const long = await popup.evaluate(() => {
@@ -858,9 +887,9 @@ async function sessionRules(opts) {
       };
     });
     await popup.mouse.move(5, 5);
-    console.log(`  cooldown hint at 20 sessions: ${long.lines} line(s), list on ${long.listLines} "${long.text}"`);
+    console.log(`  cooldown hint at 15 sessions: ${long.lines} line(s), list on ${long.listLines} "${long.text}"`);
     if (long.lines > 2 || long.listLines !== 1 || !long.text.endsWith('…)')) {
-      return fail(`The cooldown hint at 20 sessions a day read ${JSON.stringify(long)}.`,
+      return fail(`The cooldown hint at 15 sessions a day read ${JSON.stringify(long)}.`,
         'expected the lead on one line and below it the cooldowns that fit on one line, in brackets, ending in "…)": check fitList in popup/session-card.ts.');
     }
     await typeInto('Sessions per day', '4');
