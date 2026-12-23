@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-22 19:20, at 3.1.74.
+Updated 2026-12-22 20:35, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -48,7 +48,8 @@ row of them, and each one is started by hand at a pause screen.
   with less than one left counts as used up: the pause screen shows the bank, with
   the row's fraction as a blue dot of its own to the right of the pill, over
   both counts with a thin vertical line between them ("2 banked | 0.3 left today"), and
-  a start takes that first and the rest from the bank, so both drain.
+  a start takes that first and the rest from the bank, so both drain. A fraction that rounds to 0 gets no
+  dot.
 - With the row and the bank both used up (under a tenth left), the pause screen shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
   refill", centred together, and
@@ -84,7 +85,11 @@ cost of a start, an early end past a full bank, the wait and a budget stored
 by the refilling design.
 `npm run drive -- end-early` checks the cooldown and what an early end banks.
 
-Last driven: 2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
+Last driven: 2026-12-22, Chrome headless: every drive on 3.1.75, then
+`daily-row` and `end-early` after the change to slivers. The dots' drain was not
+watched moving.
+
+2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
 over "3/3 sessions left" with 2 banked from the day before, an early end
 left 2 dots, a used-up row showed the bank's 3 slots with 2 filled over "2/3
 banked sessions left" and drained one on Start, an empty row read "Sessions Refill

@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-22 19:20, at 3.1.74.
+Updated 2026-12-22 20:35, at 3.1.74.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -51,7 +51,10 @@ and an empty bank. After 10s it presses Ctrl+E, reads the confirm, clicks OK,
 checks the pause screen is on a cooldown and what the bank holds, waits the cooldown out,
 then starts the next session through the pause screen.
 
-Last driven: 2026-12-12, Chrome headless. The confirm read "Save 1:51 and go
+Last driven: 2026-12-22, Chrome headless: `end-early` and `daily-row` passed,
+the split confirm reading "2.5 → 3 banked | 2.5 left today".
+
+2026-12-12, Chrome headless. The confirm read "Save 1:51 and go
 on 0:05 cooldown"; the pause screen "Session Ended" with "Next session in 0:04";
 bank 0.9167; "Start Session" once the cooldown ran out; timer `⏱ 01:58` two
 seconds into the next session. The dropdown's End session button and the recorded
@@ -75,10 +78,9 @@ seconds into the next session. The dropdown's End session button and the recorde
   confirm, but a full one only says "look you're gonna throw your time away if
   you end session now". The row is the quick look at what's left; the toolbar
   dropdown is the higher-friction place for the bank. Applies *It doesn't scold*.
-- 2026-12-04 12:55, 3.0.7. **Past a full bank, the minutes go back to the row.** With them lost, a full
+- 2026-12-22 20:35, 3.1.74. **Past a full bank, the minutes go back to the row.** With them lost, a full
   bank made ending early "feel like it's punishing you": a whole dot paid for
   part of a session, so using every minute was the smart move. The row has
   room by construction, since the session just took a dot from it, and the
-  day reset still caps saving. The leftover fraction is spent before the bank
-  and shown inside it, so the partial dot is always the last one. Applies
+  day reset still caps saving. The leftover fraction is spent before the bank. Applies
   *It doesn't scold*.
