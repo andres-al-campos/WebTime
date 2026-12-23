@@ -14,6 +14,7 @@
 //   overview           all-sites breakdown lists a stored site
 //   past-day           a past day's bar shows its finished sessions
 //   global-settings    the gear sheet saves a setting
+//   toolbar-icon       the icon is lighter while the dropdown is open
 //   export             Your data summary and the Export download
 //   all                every scenario above, each in a fresh browser
 //

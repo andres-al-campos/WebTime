@@ -56,4 +56,5 @@ export const ALARM = {
 /** runtime.connect port names. */
 export const PORT = {
   KEEPALIVE: 'webtime-keepalive',
+  DROPDOWN: 'webtime-dropdown',
 } as const;

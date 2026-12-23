@@ -1,6 +1,6 @@
 # Site view
 
-Updated 2026-12-19 16:03, at 3.1.60.
+Updated 2026-12-23 16:49, at 3.1.74.
 
 The dropdown's default page: your history on one site, today's usage, and that
 site's session controls.
@@ -27,6 +27,8 @@ between the two pages.
 Preconditions: `./build.sh`.
 
 1. `npm run drive -- --popup` (add `--limit 2` to see an active session).
+   `npm run drive -- toolbar-icon` checks that the toolbar icon is lighter while
+   the dropdown is open.
 2. Expected: the usage card for `localhost` and the session card are printed;
    with `--limit 2`, "SESSION 1 · 96% LEFT" and the time left.
 

@@ -2,7 +2,7 @@ import { extractDomain, dayResetMinutesOf, getLocalDateStr } from '../shared/uti
 import { readStored } from '../shared/session-history.js';
 import { liveHistory, readTrackedTime } from '../shared/time-history.js';
 import { AppState } from './state.js';
-import { STORAGE } from '../shared/protocol.js';
+import { PORT, STORAGE } from '../shared/protocol.js';
 import { UIManager } from './ui-manager.js';
 import { CONFIG, ViewState } from './config.js';
 import { StoragePanel } from './storage-panel.js';
@@ -15,6 +15,8 @@ declare const browser: typeof chrome;
 export const App = {
   async initialize(): Promise<void> {
     try {
+      // Held open so the background lights the toolbar icon while the dropdown is up.
+      browser.runtime.connect({ name: PORT.DROPDOWN });
       this.setupEventListeners();
       await this.loadData();
       this.renderInitialView();

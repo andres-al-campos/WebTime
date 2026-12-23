@@ -1,3 +1,4 @@
+import { iconPaths, OPEN_ICON } from './shared/toolbar-icon.js';
 import { Constants } from './shared/constants.js';
 import { MSG, STORAGE, ALARM, PORT } from './shared/protocol.js';
 import { extractDomain, getLocalDateStr, log, compute7DayStats, dayResetMinutesOf, nextDayResetAt, startQuestionOf, DEFAULT_START_COUNTDOWN_S } from './shared/utils.js';
@@ -479,6 +480,26 @@ function handleKeepAliveConnect(port: chrome.runtime.Port): void {
   log('Keep-alive port connected.');
   port.onMessage.addListener(() => { /* traffic alone is the point */ });
   port.onDisconnect.addListener(() => log('Keep-alive port disconnected.'));
+}
+
+/**
+ * The toolbar icon is lighter while the dropdown is open, because the browser
+ * highlights its button then and the usual blue washes out. The dropdown holds a
+ * port, which drops however it closes.
+ */
+function handleDropdownConnect(port: chrome.runtime.Port): void {
+  if (port.name !== PORT.DROPDOWN) return;
+  setToolbarIcon(true);
+  port.onDisconnect.addListener(() => setToolbarIcon(false));
+}
+
+function setToolbarIcon(open: boolean): void {
+  const manifest = browser.runtime.getManifest();
+  const usual = (manifest.action ?? manifest.browser_action)?.default_icon as Record<string, string>;
+  const root = browser.runtime.getURL('/');
+  const path = open ? iconPaths(OPEN_ICON, root, `?v=${manifest.version}`) : iconPaths(usual, root);
+  (browser.action ?? browser.browserAction).setIcon({ path })
+    ?.catch((err: unknown) => console.warn('Failed to set the toolbar icon:', err));
 }
 
 /**
@@ -2040,6 +2061,7 @@ async function init(): Promise<void> {
   browser.windows.onFocusChanged.addListener(handleWindowFocusChanged);
   browser.runtime.onMessage.addListener(handleMessageReceived);
   browser.runtime.onConnect.addListener(handleKeepAliveConnect);
+  browser.runtime.onConnect.addListener(handleDropdownConnect);
   browser.alarms.onAlarm.addListener(handleAlarm);
   browser.idle.onStateChanged.addListener(handleIdleStateChanged);
 

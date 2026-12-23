@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-test('extension/images holds only what the manifest loads', () => {
+test('extension/images holds only what the extension loads', () => {
   // Store screenshots live in store-assets/, outside the packaged dirs. Both
   // packagers copy images/ wholesale, so anything dropped here ships — an
   // exclusion pattern would fix today's files and leave the trap.
   const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+  // The manifest, and the icons swapped in while the dropdown is open.
   const referenced = new Set(
-    JSON.stringify(manifest)
+    (JSON.stringify(manifest) + readFileSync('src/shared/toolbar-icon.ts', 'utf8'))
       .match(/images\/[A-Za-z0-9._-]+/g)
       ?.map((p) => p.replace('images/', '')) ?? []
   );
@@ -23,7 +24,7 @@ test('extension/images holds only what the manifest loads', () => {
   for (const file of readdirSync('extension/images')) {
     if (file === '.DS_Store') continue;   // Finder litter; both packagers -x it
     assert.ok(referenced.has(file),
-      `extension/images/${file} is not referenced by the manifest — ` +
+      `extension/images/${file} is not loaded by the manifest or src/shared/toolbar-icon.ts — ` +
       `store artwork belongs in store-assets/, or it ships to every user`);
   }
 });

@@ -1102,6 +1102,33 @@ function pastDay(opts) {
   });
 }
 
+/** The toolbar icon is lighter while the dropdown is open, and goes back when it closes. */
+async function toolbarIcon(opts) {
+  const run = await startRun(opts);
+  try {
+    const worker = run.context.serviceWorkers()[0];
+    await worker.evaluate(() => {
+      globalThis.iconCalls = [];
+      const real = chrome.action.setIcon.bind(chrome.action);
+      chrome.action.setIcon = (details) => real(details).then(
+        () => { globalThis.iconCalls.push(details.path['16']); },
+        (err) => { globalThis.iconCalls.push(`${details.path['16']}: ${err}`); });
+    });
+    const popup = await openPopup(run);
+    await popup.close();
+    await new Promise((r) => setTimeout(r, 500));
+    const calls = await worker.evaluate(() => globalThis.iconCalls);
+    const [open, closed] = calls;
+    if (calls.length !== 2 || !/icon16-open\.png\?v=[\d.]+$/.test(open) || !/icon16\.png$/.test(closed)) {
+      return fail(`Opening and closing the dropdown set the toolbar icon to ${JSON.stringify(calls)}.`,
+        'it should be icon16-open.png then icon16.png: check handleDropdownConnect in background.ts, the connect in popup-init.ts, and that dev/icon/draw.py drew the -open files.');
+    }
+    return pass('the toolbar icon is lighter while the dropdown is open and goes back');
+  } finally {
+    await run.close();
+  }
+}
+
 /** Global settings: the panel fits, each change saves itself, and a day reset being stepped waits for its last click. */
 function globalSettings(opts) {
   return withPopup(opts, async (popup, run) => {
@@ -1555,6 +1582,7 @@ export const scenarios = {
   'past-day': { run: pastDay, about: 'Past-day sessions from a clicked bar (~5s)' },
   'reset-change': { run: resetChange, about: 'A day-reset time change records the running session (~15s)' },
   'site-css': { run: siteCss, about: 'A site\'s own CSS leaves the pause screen as drawn (~8s)' },
+  'toolbar-icon': { run: toolbarIcon, about: 'The toolbar icon is lighter while the dropdown is open (~5s)' },
   'global-settings': { run: globalSettings, about: 'Global settings save from the gear sheet (~5s)' },
   export: { run: exportData, about: 'Your data: summary and Export download (~5s)' },
   a11y: { run: a11y, about: 'axe finds no WCAG 2.2 AA violation; dialogs work from the keyboard (~30s)' },
