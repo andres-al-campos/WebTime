@@ -135,35 +135,42 @@ export function heldAt(b: Budget, rules: BudgetRules, today: string): { daily: n
 
 /**
  * A count of sessions as the gate writes it: one decimal, rounded to the
- * nearest tenth, and a whole number written plainly ("3", not "3.0").
- * Fractions show so saving visibly moves the number. Rounding down was tried,
+ * nearest tenth, and a whole number written plainly ("3", not "3.0") unless
+ * `tenths` asks for its point, as counts read together do when one has a
+ * fraction. Fractions show so saving visibly moves the number. Rounding down was tried,
  * so the count never claimed more than was held; the owner wants the nearest.
  */
-export function sessionCount(n: number): string {
+export function sessionCount(n: number, tenths = false): string {
   const v = Math.round(tidy(Math.max(0, n)) * 10) / 10;
-  return Number.isInteger(v) ? `${v}` : v.toFixed(1);
+  return !tenths && Number.isInteger(v) ? `${v}` : v.toFixed(1);
+}
+
+/** Whether any of `counts` has a fraction, so all of them are written with one. */
+function anyFraction(...counts: number[]): boolean {
+  return counts.some((n) => sessionCount(n).includes('.'));
 }
 
 /** "2.4 left today", "1 banked". The dialog's title already says session. */
-export function sessionsLeftLine(n: number, banked = false): string {
-  return `${sessionCount(n)} ${banked ? 'banked' : 'left today'}`;
+export function sessionsLeftLine(n: number, banked = false, tenths = false): string {
+  return `${sessionCount(n, tenths)} ${banked ? 'banked' : 'left today'}`;
 }
 
 /** What ending early does to the count: "2 → 2.9 left today", or the plain line if it doesn't move it. */
-export function sessionsChangeLine(from: number, to: number, banked = false): string {
-  const a = sessionCount(from);
-  const b = sessionCount(to);
-  if (a === b) return sessionsLeftLine(from, banked);
+export function sessionsChangeLine(from: number, to: number, banked = false, tenths = anyFraction(from, to)): string {
+  const a = sessionCount(from, tenths);
+  const b = sessionCount(to, tenths);
+  if (a === b) return sessionsLeftLine(from, banked, tenths);
   return `${a} → ${b} ${banked ? 'banked' : 'left today'}`;
 }
 
 /**
- * The two counts under a pill with today's dot beside it: "1.5 → 2 banked" and
+ * The two counts under a pill with today's dot beside it: "1.5 → 2.0 banked" and
  * "3.5 left today". Today's is everything left of the day, though only one dot
  * is drawn: the dot's own share read as if the rest of the day had gone.
  */
 export function bankedAndToday(from: number, to: number, today: number): [string, string] {
-  return [sessionsChangeLine(from, to, true), sessionsLeftLine(today)];
+  const tenths = anyFraction(from, to, today);
+  return [sessionsChangeLine(from, to, true, tenths), sessionsLeftLine(today, false, tenths)];
 }
 
 /**
@@ -218,11 +225,14 @@ export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: B
 export function sessionsView(b: Budget, rules: BudgetRules, today: string, shown: Budget = b):
   ReturnType<typeof dotsShown> & { line: string; today?: string } {
   const dots = dotsShown(b, rules, today, shown);
-  if (dots.scrap !== undefined) {
-    const [line, left] = bankedAndToday(dots.held, dots.held, dots.scrap);
-    return { ...dots, line, today: left };
-  }
-  return { ...dots, line: sessionsLeftLine(dots.held, dots.kind === 'bank') };
+  // Decided over the counts before and after a start together, so pressing
+  // Start changes digits and never adds or drops a point.
+  const tenths = [b, spend(b, rules, today) ?? b].some((state) => {
+    const { held, scrap = 0 } = dotsShown(b, rules, today, state);
+    return anyFraction(held, scrap);
+  });
+  const line = sessionsLeftLine(dots.held, dots.kind === 'bank', tenths);
+  return dots.scrap === undefined ? { ...dots, line } : { ...dots, line, today: sessionsLeftLine(dots.scrap, false, tenths) };
 }
 
 /**

@@ -237,12 +237,12 @@ test('the bank and what is left today are counted apart, never summed', () => {
   assert.equal(sessionsView({ used: 3, bank: 2, day: D1 }, roomy, D1).today, undefined);
   for (let tenths = 1; tenths < 10; tenths++) {
     const { line, today } = sessionsView({ used: 3 - tenths / 10, bank: 2, day: D1 }, roomy, D1);
-    assert.deepEqual([line, today], ['2 banked', `0.${tenths} left today`]);
+    assert.deepEqual([line, today], ['2.0 banked', `0.${tenths} left today`]);
   }
   // A start from it takes the row's 0.3 first, then 0.7 of the bank.
   const b = { used: 2.7, bank: 2, day: D1 };
   const { line, today } = sessionsView(b, roomy, D1, spend(b, roomy, D1));
-  assert.deepEqual([line, today], ['1.3 banked', '0 left today']);
+  assert.deepEqual([line, today], ['1.3 banked', '0.0 left today']);
 });
 
 test('a sliver that rounds to 0 shows no dot for today', () => {
@@ -290,13 +290,27 @@ test('the line leaves the word session to the title', () => {
 
 test('an early end that fills the bank says all that is left today', () => {
   // 4 a day: one started and ended at once fills the bank and gives half back.
-  assert.deepEqual(bankedAndToday(1.5, 2, 3.5), ['1.5 → 2 banked', '3.5 left today']);
-  assert.deepEqual(bankedAndToday(2, 2, 0.4), ['2 banked', '0.4 left today']);
+  assert.deepEqual(bankedAndToday(1.5, 2, 3.5), ['1.5 → 2.0 banked', '3.5 left today']);
+  assert.deepEqual(bankedAndToday(2, 2, 0.4), ['2.0 banked', '0.4 left today']);
 });
 
 test('an early end reads as the count moving', () => {
-  assert.equal(sessionsChangeLine(2, 2.92), '2 → 2.9 left today');
+  assert.equal(sessionsChangeLine(2, 2.92), '2.0 → 2.9 left today');
   assert.equal(sessionsChangeLine(0.4, 1.3, true), '0.4 → 1.3 banked');
-  assert.equal(sessionsChangeLine(0.1, 1, true), '0.1 → 1 banked');
+  assert.equal(sessionsChangeLine(0.1, 1, true), '0.1 → 1.0 banked');
   assert.equal(sessionsChangeLine(2, 2.04), '2 left today');
+});
+
+// Two counts read together are written alike, before a start and during its
+// countdown, so pressing Start changes digits and never adds or drops a point.
+test('every count on the gate\'s line has a point, or none does', () => {
+  for (let used = 0; used <= 30; used++) {
+    for (let bank = 0; bank <= 30; bank++) {
+      const b = { used: used / 10, bank: bank / 10, day: D1 };
+      const held = sessionsView(b, roomy, D1);
+      const spent = sessionsView(b, roomy, D1, spend(b, roomy, D1) ?? b);
+      const counts = [held.line, held.today, spent.line, spent.today].filter(Boolean).map((line) => line.split(' ')[0]);
+      assert.equal(new Set(counts.map((c) => c.includes('.'))).size, 1, `${JSON.stringify(b)} wrote ${counts}`);
+    }
+  }
 });

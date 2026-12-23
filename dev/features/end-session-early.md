@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-22 20:35, at 3.1.74.
+Updated 2026-12-22 22:26, at 3.1.74.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -20,7 +20,7 @@ and the pause screen comes up on a shorter cooldown.
   just "Save 1:50?"; when nothing can be kept, just "Go on 0:15 cooldown?". When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
   share going back to the row. The line then has both counts, a thin vertical
-  line between them, today's being all that is left after OK: "1.5 → 2 banked | 3.5
+  line between them, today's being all that is left after OK: "1.5 → 2.0 banked | 3.5
   left today". With a full bank, or none, it shows
   the day's row and "2 → 3 left today" instead, the slice going back to the
   row filling in and pulsing the same way, and the same "Save …" line. It opens
@@ -52,7 +52,7 @@ checks the pause screen is on a cooldown and what the bank holds, waits the cool
 then starts the next session through the pause screen.
 
 Last driven: 2026-12-22, Chrome headless: `end-early` and `daily-row` passed,
-the split confirm reading "2.5 → 3 banked | 2.5 left today".
+the split confirm reading "2.5 → 3.0 banked | 2.5 left today".
 
 2026-12-12, Chrome headless. The confirm read "Save 1:51 and go
 on 0:05 cooldown"; the pause screen "Session Ended" with "Next session in 0:04";

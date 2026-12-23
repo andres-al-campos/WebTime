@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-22 20:35, at 3.1.74.
+Updated 2026-12-22 22:26, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -15,7 +15,8 @@ row of them, and each one is started by hand at a pause screen.
   bank's slots take its place on a purple pill, its dots purple too, over "2
   banked". A dot still being saved shows its share as a solid pie inside a whole
   ring, and the count includes it to one decimal, rounded to the nearest tenth: "2.4 left
-  today", "1 banked". The on-page timer shows the length
+  today", "1 banked". When one count on the line has a fraction, before or after the start, all
+  of them are written with a decimal ("3.0 banked | 0.5 left today"). The on-page timer shows the length
   a start would give. Media pauses and anything that starts
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
@@ -30,8 +31,12 @@ row of them, and each one is started by hand at a pause screen.
   [session rules](session-rules.md), and session n's is that times √n (5, 7, 9,
   10, 11). A session ended early takes the cooldown in proportion to what it used.
   The day reset ends any cooldown.
-- When the pause screen changes screen (ready, countdown, cooldown, waiting) the text that changes crossfades:
-  300ms out, 300ms in. Start and Cancel change the counts but not where the pill, the dots or the words sit: each number keeps the room of the wider one. A cooldown ending fades only the button, since the title stays "Session Ended". A used dot drains over the same 600ms. The dots stay put and the countdowns tick without fading.
+- Start and Cancel crossfade what they change over 300ms: the title, and the button, whose color
+  morphs while its labels cross. A used dot drains over 600ms. The counts follow 200ms after the
+  press and crossfade only the digits that change; the pill, the dots and the words don't move.
+- The other screen changes (cooldown ending, waiting) fade the text that changes 300ms out, then
+  300ms in. A cooldown ending fades only the button, since the title stays "Session Ended". The
+  countdowns tick without fading.
 - The pause screen has OK and nothing else: a site with rules on is either in a
   session or behind the pause screen, so there is nothing to cancel there.
 - The row is 4 sessions a day by default and is full again at the day reset.
@@ -85,9 +90,9 @@ cost of a start, an early end past a full bank, the wait and a budget stored
 by the refilling design.
 `npm run drive -- end-early` checks the cooldown and what an early end banks.
 
-Last driven: 2026-12-22, Chrome headless: every drive on 3.1.75, then
-`daily-row` and `end-early` after the change to slivers. The dots' drain was not
-watched moving.
+Last driven: 2026-12-22, Chrome headless: all 20 drives after the press
+crossfades. `daily-row` times the counts on a real press, and frames of the press
+were looked at. Not watched as moving video, and not driven on Firefox.
 
 2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
 over "3/3 sessions left" with 2 banked from the day before, an early end
@@ -211,6 +216,13 @@ dot by half. Neither was looked at on screen yet.
   everything left of the day even where one dot stands for it: "+0.5" beside 3 unseen
   sessions reads as the day having gone. A set shown alone uses the same words,
   "3.5 left today" or "2 banked", since the title already says session. Applies *The dots show the whole ledger*.
+- 2026-12-22 22:26, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
+  So what else changes crossfades in place, at one speed: a number that jumps grabs the eye, blur
+  and shorter fades drew more of it, and anything sliding sideways drew the most. The counts
+  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Motion spends attention*.
+- 2026-12-22 22:26, 3.1.74. **Counts read together are written alike.** "3 banked" beside "0.5 left today" looks tidier,
+  but pressing Start turns the 3 into 2.5, so both carry the decimal from the start and the press
+  changes digits only.
 - 2026-11-24 19:39, 2.10.0. **Cooldown, not break.** The wait between sessions was called a break in
   the first 2.10.0 builds. The owner went back to cooldown: "it kind of adds to the gamification
   aspect like in videogames your abilities go on cooldown. break sounds a bit

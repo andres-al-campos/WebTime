@@ -139,9 +139,43 @@ async function dailyRow(opts) {
   const stored = async (run) => (await run.storage('webTimeSessionBudget'))?.localhost;
   // The rule between two counts leaves a space on each side of it.
   const line = async (page) => (await page.locator('.web-time-gate-line').innerText()).replace(/\s+/g, ' ');
-  // Where the pill, the day's dot and the words start: Start and Cancel move none of them.
-  const places = (page) => page.evaluate(() => ['dots', 'scrap', 'line-words', 'today-words']
-    .map((c) => Math.round(__wtq(`.web-time-gate-${c}`).getBoundingClientRect().left * 10) / 10).join(', '));
+  // Where the pill, the day's dot and the words start: Start and Cancel move none
+  // of them. "left today" is measured as words, not as the box it shares with its
+  // number: the box held still while the words in it jumped.
+  const places = (page) => page.evaluate(() => {
+    const at = (node) => Math.round(node.getBoundingClientRect().left * 10) / 10;
+    const today = __wtq('.web-time-gate-today-words');
+    const word = document.createRange();
+    const walk = document.createTreeWalker(today, NodeFilter.SHOW_TEXT);
+    for (let text; (text = walk.nextNode());) {
+      const i = text.data.indexOf('left');
+      if (i < 0) continue;
+      word.setStart(text, i);
+      word.setEnd(text, i + 4);
+    }
+    return ['dots', 'scrap', 'line-words'].map((c) => at(__wtq(`.web-time-gate-${c}`))).concat(at(word)).join(', ');
+  });
+  // Every frame from a press on Start: when the digits change, how long they
+  // cross for, and whether the title and button cross or blank.
+  const watchStart = (page) => page.evaluate(() => new Promise((done) => {
+    const gate = __wtq('.web-time-gate-overlay');
+    const count = gate.querySelector('.web-time-gate-line-count');
+    const was = count.textContent;
+    let pressed = 0, changed = null, settled = null, titleCopies = 0, dimmed = 1;
+    gate.querySelector('.web-time-gate-ok').addEventListener('click', () => { pressed = performance.now(); });
+    const frame = () => {
+      const now = performance.now() - pressed;
+      if (pressed) {
+        if (changed === null && count.textContent !== was) changed = Math.round(now);
+        if (changed !== null && settled === null && !count.children.length) settled = Math.round(now);
+        titleCopies = Math.max(titleCopies, [...gate.children].filter((c) => c.textContent === 'Session Ended').length);
+        dimmed = Math.min(dimmed, +getComputedStyle(gate.querySelector('.web-time-gate-buttons')).opacity);
+        if (now > 900) return done({ changed, settled, titleCopies, dimmed });
+      }
+      requestAnimationFrame(frame);
+    };
+    frame();
+  }));
   const moved = (when, from, to) => fail(`${when} moved the pill or the text: left edges ${from} became ${to}.`,
     'every text that changes there should go through setSteadyText in content.ts, which holds the wider width.');
   const kind = (page) => page.locator('.web-time-gate-dots').getAttribute('data-kind');
@@ -249,9 +283,9 @@ async function dailyRow(opts) {
       getComputedStyle(__wtq(s).firstElementChild).borderTopColor));
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/end-confirm-split.png` });
     console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}, "${splitLine}", dots ${colors.join(' / ')}`);
-    if (splitLine !== '2.5 → 3 banked 2.5 left today') {
+    if (splitLine !== '2.5 → 3.0 banked 2.5 left today') {
       return fail(`With half a dot of room in the bank the confirm's count reads "${splitLine}".`,
-        'expected "2.5 → 3 banked", a rule, then "2.5 left today", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, to the nearest tenth like every count). Check bankedAndToday in session-budget.ts and the bank branch of the end-session confirm in content.ts.');
+        'expected "2.5 → 3.0 banked", a rule, then "2.5 left today", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, to the nearest tenth like every count). Check bankedAndToday in session-budget.ts and the bank branch of the end-session confirm in content.ts.');
     }
     if (colors[0] === colors[1]) {
       return fail(`Banked and daily dots are the same colour (${colors[0]}), so the daily dot reads as part of the bank or the last of the row.`,
@@ -309,13 +343,23 @@ async function dailyRow(opts) {
     const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-row-scrap.png` });
     console.log(`  half left on the row: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3 banked 0.5 left today') {
+    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3.0 banked 0.5 left today') {
       return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
-        'expected the full bank on its pill and a half-filled dot beside it, over "3 banked", a rule and "0.5 left today": check sessionsView in session-budget.ts and renderGate in content.ts.');
+        'expected the full bank on its pill and a half-filled dot beside it, over "3.0 banked", a rule and "0.5 left today": check sessionsView in session-budget.ts and renderGate in content.ts.');
     }
     const before = await places(page);
+    const watch = watchStart(page);
     await page.locator('.web-time-gate-ok').click();
-    await page.waitForTimeout(900);
+    const motion = await watch;
+    console.log(`  on Start: ${JSON.stringify(motion)}`);
+    if (!(motion.changed >= 150 && motion.changed <= 400) || !(motion.settled - motion.changed >= 200)) {
+      return fail(`The counts changed ${motion.changed}ms after Start and settled at ${motion.settled}ms.`,
+        'they should crossfade once the dot has mostly drained: check GATE_COUNT_DELAY_MS and crossfadeText in content.ts.');
+    }
+    if (motion.titleCopies < 1 || motion.dimmed < 1) {
+      return fail(`On Start the old title ${motion.titleCopies ? 'lay over the new' : 'was gone at once'} and the buttons dropped to opacity ${motion.dimmed}.`,
+        'Start and Cancel crossfade without a blank beat: check fadeOutCopy and the `pressed` branch in renderGate (content.ts).');
+    }
     const starting = { filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
     const during = await places(page);
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-row-scrap-start.png` });
@@ -325,9 +369,9 @@ async function dailyRow(opts) {
     console.log(`  counting down from the half: ${JSON.stringify(starting)}; left edges ${before} / ${during} / ${after}`);
     if (during !== before) return moved('Start', before, during);
     if (after !== before) return moved('Cancel', before, after);
-    if (starting.filled !== 2 || starting.scrap.fill !== '0%' || starting.line !== '2.5 banked 0 left today') {
+    if (starting.filled !== 2 || starting.scrap.fill !== '0%' || starting.line !== '2.5 banked 0.0 left today') {
       return fail(`Starting from half a session on the row shows ${JSON.stringify(starting)}.`,
-        'during the countdown the half dot should drain and the last banked dot drain by half, over "2.5 banked", a rule and "0 left today": check spend and sessionsView in session-budget.ts.');
+        'during the countdown the half dot should drain and the last banked dot drain by half, over "2.5 banked", a rule and "0.0 left today": check spend and sessionsView in session-budget.ts.');
     }
   } finally {
     await run.close();
