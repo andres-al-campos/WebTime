@@ -245,6 +245,11 @@ test('the bank and what is left today are counted apart, never summed', () => {
   assert.deepEqual([line, today], ['1.3 banked', '0 left today']);
 });
 
+test('a sliver that rounds to 0 shows no dot for today', () => {
+  const b = { used: 2.97, bank: 2, day: D1 };
+  assert.deepEqual(sessionsView(b, roomy, D1), { kind: 'bank', held: 2, slots: 3, line: '2 banked' });
+});
+
 test('a start from a row scrap drains the scrap and a slice of the bank', () => {
   const b = { used: 2.5, bank: 3, day: D1 };
   assert.deepEqual(dotsShown(b, roomy, D1, spend(b, roomy, D1)), { kind: 'bank', held: 2.5, slots: 3, scrap: 0 });

@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, bankedAndToday } from './shared/session-budget.js';
+import { MIN_START, canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, bankedAndToday } from './shared/session-budget.js';
 import { cooldownLeft, cooldownSeconds, DEFAULT_COOLDOWN_MIN } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -1618,7 +1618,9 @@ function showEndSessionConfirm(): void {
       const deposited = deposit(budget, rules, today, remaining / lengthS);
       const after = Math.min(slots, deposited.bank);
       const rowNow = heldAt(budget, rules, today).daily;
-      const rowBack = heldAt(deposited, rules, today).daily - rowNow;
+      // A share that rounds to 0 gets no dot, as on the pause screen.
+      const back = heldAt(deposited, rules, today).daily - rowNow;
+      const rowBack = back >= MIN_START ? back : 0;
       const rowFrom = rowNow - Math.floor(rowNow);
       renderGateDots(dots, 'bank', now, slots);
       const sideTo = rowBack > 0 ? Math.min(1, rowFrom + rowBack) : 0;

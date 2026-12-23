@@ -196,7 +196,7 @@ export function canStart(b: Budget, rules: BudgetRules, today: string): boolean 
  * then in the row's place, every slot of it. A row with less than one session
  * left counts as used up; its fraction is `scrap`, a dot of its own beside the
  * bank, since folding it into a full bank hid it and a start then seemed to
- * cost a sliver. `held` can end in a fraction: the dot still being saved.
+ * cost a sliver. Under MIN_START it reads as 0, so it gets no dot. `held` can end in a fraction: the dot still being saved.
  */
 export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: Budget = b):
   { kind: 'row' | 'bank'; held: number; slots: number; scrap?: number } {
@@ -205,7 +205,7 @@ export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: B
   const after = heldAt(shown, rules, today);
   if (before.daily < 1 && before.bank > 0) {
     const bank = { kind: 'bank' as const, held: after.bank, slots: bankMax };
-    return before.daily > 0 ? { ...bank, scrap: after.daily } : bank;
+    return before.daily >= MIN_START ? { ...bank, scrap: after.daily } : bank;
   }
   return { kind: 'row', held: after.daily, slots: perDay };
 }
