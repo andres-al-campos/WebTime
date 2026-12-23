@@ -17,6 +17,7 @@
   --text-dim:      #9aa1ac;
   --text-faint:    #5d646f;
   --accent:        #4f86f7;
+  --gear-lit:      #5482ed;   /* the toolbar icon's blue (dev/icon/draw.py) */
   --good:          #3fbf7f;
   --warn:          #f0a52a;
   --bad:           #ff8a80;
@@ -184,15 +185,16 @@ body {
   transition: background 0.15s, color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 #settings-toggle-btn:hover { background: var(--bg-hover); color: var(--text); }
-#settings-toggle-btn.is-open { color: var(--accent); border-color: var(--accent); }
+#settings-toggle-btn.is-open { color: var(--gear-lit); border-color: var(--gear-lit); }
 
 /* Inline SVG gear — crisp at any size and flex-centered (fixes the old ⚙ glyph
    sitting below center). Rotates a notch when settings open, reverses on close. */
 .gear-icon {
   display: block;
-  transition: transform 0.32s var(--ease);
+  fill-opacity: 0;
+  transition: transform 0.32s var(--ease), fill-opacity 0.32s var(--ease);
 }
-.gear-btn.is-open .gear-icon { transform: rotate(90deg); }
+.gear-btn.is-open .gear-icon { transform: rotate(90deg); fill-opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .gear-icon { transition: none; }
