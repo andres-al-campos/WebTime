@@ -193,10 +193,11 @@ the time and version it was made or reworded at.
 Look-and-feel calls about the icon, the popup or the on-page dialogs as a whole,
 with the owner's why. A call about one feature goes in its file.
 
-- 2026-12-22 11:24, 3.1.69. **The icon is a session dot, partly used.** It shows the pause screen's own
-  dot, in the app's blue with a gold fill. It stands for the timer a session
-  runs on, and it still looks like a clock, the sign for time everyone knows.
-  `dev/icon/draw.py` draws every size. Applies *The design system decides the look*.
+- 2026-12-23 14:50, 3.1.74. **The icon is a stopwatch with a session, partly used, on its face.** The gold pie is
+  filled the way the pause screen fills a session dot, on the charts' bar blue. The dot
+  alone, on a darker blue, didn't work as an icon. Stopwatches are common among timer apps,
+  and it was chosen knowing that. `dev/icon/draw.py` draws every size. Applies *The design
+  system decides the look*.
 - 2026-10-12 13:19, 2.10.0. **Sizes by context.** The popup has two control contexts. Bars
   (topbar, storage banner) take `--control-h-sm` and `--radius-control-sm`.
   Cards and the settings sheet take `--control-h` and `--radius-control`, the
