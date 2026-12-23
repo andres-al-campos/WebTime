@@ -193,8 +193,9 @@ the time and version it was made or reworded at.
 Look-and-feel calls about the icon, the popup or the on-page dialogs as a whole,
 with the owner's why. A call about one feature goes in its file.
 
-- 2026-12-23 15:29, 3.1.74. **The icon is a session dot, partly used.** It shows the pause screen's own dot in the
-  charts' lighter blue, since the dot's own blue was too dark for an icon. It still looks like
+- 2026-12-23 16:35, 3.1.74. **The icon is a session dot, partly used.** It shows the pause screen's own dot in the
+  one flat blue between the top and bottom of the
+  charts' bars, since the dot's own blue was too dark for an icon. It still looks like
   a clock, the sign for time everyone knows. The toolbar draws it at 16 px, so the dot fills
   the whole icon, with no square behind it and the used part see-through: a stopwatch around
   the pie was installed and taken back because it left the pie too tiny. `dev/icon/draw.py`
