@@ -17,7 +17,7 @@
   --text-dim:      #9aa1ac;
   --text-faint:    #5d646f;
   --accent:        #4f86f7;
-  --gear-lit:      #618df0;   /* the toolbar icon's blue (dev/icon/draw.py) */
+  --gear-lit:      #4171e2;   /* the blue the chart's bars show on screen */
   --good:          #3fbf7f;
   --warn:          #f0a52a;
   --bad:           #ff8a80;
@@ -188,7 +188,7 @@ body {
   transition: background 0.32s var(--ease), color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 #settings-toggle-btn:hover { background: var(--bg-hover); color: var(--text); }
-#settings-toggle-btn.is-open { background: var(--gear-lit); border-color: var(--gear-lit); color: #fff; }   /* #fff: 3.2:1 on the blue */
+#settings-toggle-btn.is-open { background: var(--gear-lit); border-color: var(--gear-lit); color: #fff; }   /* #fff: 4.5:1 on the blue */
 
 /* Inline SVG gear — crisp at any size and flex-centered (fixes the old ⚙ glyph
    sitting below center). Rotates a notch when settings open, reverses on close. */
