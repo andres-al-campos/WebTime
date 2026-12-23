@@ -185,10 +185,10 @@ body {
   border: 1px solid var(--line-strong);
   background: var(--bg-input);
   color: var(--text);
-  transition: background 0.15s, color 0.32s var(--ease), border-color 0.32s var(--ease);
+  transition: background 0.32s var(--ease), color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 #settings-toggle-btn:hover { background: var(--bg-hover); color: var(--text); }
-#settings-toggle-btn.is-open { color: var(--gear-lit); border-color: var(--gear-lit); }
+#settings-toggle-btn.is-open { background: var(--gear-lit); border-color: var(--gear-lit); color: #fff; }   /* #fff: 3.2:1 on the blue */
 
 /* Inline SVG gear — crisp at any size and flex-centered (fixes the old ⚙ glyph
    sitting below center). Rotates a notch when settings open, reverses on close. */
@@ -197,7 +197,7 @@ body {
   fill-opacity: 0;
   transition: transform 0.32s var(--ease), fill-opacity 0.32s var(--ease);
 }
-.gear-btn.is-open .gear-icon { transform: rotate(60deg); fill-opacity: 1; }   /* one tooth */
+.gear-btn.is-open .gear-icon { transform: rotate(90deg); fill-opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .gear-icon { transition: none; }
