@@ -1178,7 +1178,7 @@ function globalSettings(opts) {
     await popup.mouse.move(0, 0);
     await popup.waitForTimeout(600);
     console.log(`  gear against its mirror image, out of 255: ${closedSkew} closed, ${openSkew} open`);
-    // Chrome's own smoothing gives about 50; half a pixel off gives about 200.
+    // Chrome's own smoothing gives about 50; half a pixel off gave 130 to 210.
     if (Math.max(closedSkew, openSkew) > 100) {
       return fail(`The gear isn't symmetric at this size (${closedSkew} closed, ${openSkew} open, out of 255).`,
         'its svg must sit on whole pixels: keep its width even (the button is 34px by 30px, 1px border) and its viewBox centered on 12 12, in popup.html.');
