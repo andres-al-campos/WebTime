@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-19 20:13, at 3.1.60.
+Updated 2026-12-22 19:20, at 3.1.74.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -14,14 +14,15 @@ and the pause screen comes up on a shorter cooldown.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
   holds solid and the slice ending would add filling in and pulsing from
   40% to full strength and back every 2 seconds, linear (held at half strength under reduced motion),
-  the count before and after ("1.4 → 2.3 banked sessions"), and on one line the
+  the count before and after ("1.4 → 2.3 banked"), and on one line the
   time that is kept and the cooldown OK starts ("Save 1:50 and go on 0:15
   cooldown?"; the dots say where the time goes). With a base cooldown of 0 it's
   just "Save 1:50?"; when nothing can be kept, just "Go on 0:15 cooldown?". When the bank has room for only
   part of it, the rest shows filling a blue dot to the right of the pill, the
-  share going back to the row, with the day's total after OK beside it ("2.5").
-  The count is then the bank's alone: "2.5 → full banked sessions". With a full bank, or none, it shows
-  the day's row and "2 → 3 sessions" instead, the slice going back to the
+  share going back to the row. The line then has both counts, a thin vertical
+  line between them, today's being all that is left after OK: "1.5 → 2 banked | 3.5
+  left today". With a full bank, or none, it shows
+  the day's row and "2 → 3 left today" instead, the slice going back to the
   row filling in and pulsing the same way, and the same "Save …" line. It opens
   with focus on OK, so Enter confirms, though the focus ring waits for Tab;
   Tab moves between Cancel and OK and

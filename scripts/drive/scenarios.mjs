@@ -137,9 +137,10 @@ async function dailyRow(opts) {
   const filled = (page) => page.locator('.web-time-gate-dots > span').evaluateAll(
     (dots) => dots.filter((d) => d.style.getPropertyValue('--wt-gate-fill') === '100%').length);
   const stored = async (run) => (await run.storage('webTimeSessionBudget'))?.localhost;
-  const line = (page) => page.locator('.web-time-gate-line').innerText();
+  // The rule between two counts leaves a space on each side of it.
+  const line = async (page) => (await page.locator('.web-time-gate-line').innerText()).replace(/\s+/g, ' ');
   // Where the pill, the day's dot and the words start: Start and Cancel move none of them.
-  const places = (page) => page.evaluate(() => ['dots', 'scrap', 'scrap-count', 'line-words']
+  const places = (page) => page.evaluate(() => ['dots', 'scrap', 'line-words', 'today-words']
     .map((c) => Math.round(__wtq(`.web-time-gate-${c}`).getBoundingClientRect().left * 10) / 10).join(', '));
   const moved = (when, from, to) => fail(`${when} moved the pill or the text: left edges ${from} became ${to}.`,
     'every text that changes there should go through setSteadyText in content.ts, which holds the wider width.');
@@ -158,9 +159,9 @@ async function dailyRow(opts) {
       return fail(`Yesterday left 2 of 3: expected a full row and 2 banked, got ${row} dots and ${JSON.stringify(banked)}.`,
         'check settle in session-budget.ts and budgetOf in background.ts.');
     }
-    if (said !== '3 sessions left') {
+    if (said !== '3 left today') {
       return fail(`Under a full row of 3 the gate says "${said}".`,
-        'expected "3 sessions left", and nothing about the bank while the row has some: check renderGate in content.ts.');
+        'expected "3 left today", and nothing about the bank while the row has some: check renderGate in content.ts.');
     }
     if (!(await passGate(page))) return fail('The gate did not start a session.', 'check beginSession in background.ts.');
     await stay(page, 3);
@@ -198,9 +199,9 @@ async function dailyRow(opts) {
       return fail(`The confirm's slice going back to the row pulses on ${pulsing} dots, not 1.`,
         'the ghost layer of the dot being added to should run GATE_GHOST_PULSE: check renderGateDots in content.ts.');
     }
-    if (!said.includes('2 → 3 sessions')) {
+    if (!said.includes('2 → 3 left today')) {
       return fail(`With the bank full the confirm's count reads ${JSON.stringify(said)}.`,
-        'expected "2 → 3 sessions" (2.975, to the nearest tenth), the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
+        'expected "2 → 3 left today" (2.975, to the nearest tenth), the row before and after: check sessionsChangeLine in session-budget.ts and the full-bank branch in content.ts.');
     }
     if (!/Save \d+:\d\d\?/.test(said)) {
       return fail('With the bank full the confirm does not say the time goes back to the row.',
@@ -243,19 +244,14 @@ async function dailyRow(opts) {
       add: el.firstElementChild?.firstElementChild?.style.getPropertyValue('--wt-gate-add'),
       pulsing: !!el.firstElementChild?.firstElementChild?.getAnimations().length,
     }));
-    const splitLine = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.lastElementChild.innerText);
-    const dayCount = await page.locator('.web-time-end-to-row-count').innerText();
+    const splitLine = await page.locator('.web-time-end-dots').evaluate((el) => el.parentElement.lastElementChild.innerText.replace(/\s+/g, ' '));
     const colors = await page.evaluate(() => ['.web-time-end-dots', '.web-time-end-to-row'].map((s) =>
       getComputedStyle(__wtq(s).firstElementChild).borderTopColor));
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/end-confirm-split.png` });
-    console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}, today "${dayCount}", "${splitLine}", dots ${colors.join(' / ')}`);
-    if (splitLine !== '2.5 → full banked sessions') {
+    console.log(`  split confirm, the row's share: ${JSON.stringify(toRow)}, "${splitLine}", dots ${colors.join(' / ')}`);
+    if (splitLine !== '2.5 → 3 banked 2.5 left today') {
       return fail(`With half a dot of room in the bank the confirm's count reads "${splitLine}".`,
-        'expected "2.5 → full banked sessions": the line is the bank\'s alone, and what spills to the row is the daily dot\'s. Check the bank branch of the end-session confirm in content.ts.');
-    }
-    if (dayCount !== '2.5') {
-      return fail(`Beside the daily dot the confirm shows "${dayCount}" for today's sessions.`,
-        'expected "2.5", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, to the nearest tenth like every count): check toRowCount in showEndSessionConfirm (content.ts).');
+        'expected "2.5 → 3 banked", a rule, then "2.5 left today", the row\'s total after OK (2 left plus the 0.48 the bank had no room for, to the nearest tenth like every count). Check bankedAndToday in session-budget.ts and the bank branch of the end-session confirm in content.ts.');
     }
     if (colors[0] === colors[1]) {
       return fail(`Banked and daily dots are the same colour (${colors[0]}), so the daily dot reads as part of the bank or the last of the row.`,
@@ -285,15 +281,15 @@ async function dailyRow(opts) {
     await page.waitForTimeout(900);
     const shown = { kind: await kind(page), slots: await slots(page), filled: await filled(page), line: await line(page) };
     console.log(`  row used up: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.slots !== 3 || shown.filled !== 2 || shown.line !== '2 banked sessions left') {
+    if (shown.kind !== 'bank' || shown.slots !== 3 || shown.filled !== 2 || shown.line !== '2 banked') {
       return fail(`With the row used up and 2 of 3 banked the gate shows ${JSON.stringify(shown)}.`,
-        'expected the bank\'s 3 slots in the row\'s place, 2 filled, over "2 banked sessions left": check renderGate and renderGateDots in content.ts.');
+        'expected the bank\'s 3 slots in the row\'s place, 2 filled, over "2 banked": check renderGate and renderGateDots in content.ts.');
     }
     await page.locator('.web-time-gate-ok').click();
     await page.waitForTimeout(900);
     const starting = { filled: await filled(page), line: await line(page) };
     console.log(`  counting down from the bank: ${JSON.stringify(starting)}`);
-    if (starting.filled !== 1 || starting.line !== '1 banked session left') {
+    if (starting.filled !== 1 || starting.line !== '1 banked') {
       return fail(`Starting from the bank shows ${JSON.stringify(starting)}.`,
         'during the countdown one banked dot should drain and stay as an empty slot: check renderGate in content.ts.');
     }
@@ -310,12 +306,12 @@ async function dailyRow(opts) {
     await page.waitForTimeout(900);
     const scrapOf = () => page.locator('.web-time-gate-scrap').evaluate(
       (el) => ({ shown: getComputedStyle(el).display !== 'none', fill: el.style.getPropertyValue('--wt-gate-fill') }));
-    const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), scrapCount: await page.locator('.web-time-gate-scrap-count').innerText(), line: await line(page) };
+    const shown = { kind: await kind(page), filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
     if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/gate-row-scrap.png` });
     console.log(`  half left on the row: ${JSON.stringify(shown)}`);
-    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.scrapCount !== '+0.5' || shown.line !== '3 banked sessions left') {
+    if (shown.kind !== 'bank' || shown.filled !== 3 || !shown.scrap.shown || shown.scrap.fill !== '50%' || shown.line !== '3 banked 0.5 left today') {
       return fail(`With half a session on the row and a full bank the gate shows ${JSON.stringify(shown)}.`,
-        'expected the full bank on its pill and a half-filled dot beside it with "+0.5" on its right, over "3 banked sessions left": check sessionsView in session-budget.ts and renderGate in content.ts.');
+        'expected the full bank on its pill and a half-filled dot beside it, over "3 banked", a rule and "0.5 left today": check sessionsView in session-budget.ts and renderGate in content.ts.');
     }
     const before = await places(page);
     await page.locator('.web-time-gate-ok').click();
@@ -329,9 +325,9 @@ async function dailyRow(opts) {
     console.log(`  counting down from the half: ${JSON.stringify(starting)}; left edges ${before} / ${during} / ${after}`);
     if (during !== before) return moved('Start', before, during);
     if (after !== before) return moved('Cancel', before, after);
-    if (starting.filled !== 2 || starting.scrap.fill !== '0%') {
+    if (starting.filled !== 2 || starting.scrap.fill !== '0%' || starting.line !== '2.5 banked 0 left today') {
       return fail(`Starting from half a session on the row shows ${JSON.stringify(starting)}.`,
-        'during the countdown the half dot should drain and the last banked dot drain by half: check spend in session-budget.ts.');
+        'during the countdown the half dot should drain and the last banked dot drain by half, over "2.5 banked", a rule and "0 left today": check spend and sessionsView in session-budget.ts.');
     }
   } finally {
     await run.close();
@@ -346,9 +342,9 @@ async function dailyRow(opts) {
     const offer = { title: await page.locator('.web-time-gate-title').innerText(), line: await line(page),
       button: await page.locator('.web-time-gate-ok').innerText(), timer: (await readTimer(page)).text };
     console.log(`  0.9 banked: ${JSON.stringify(offer)}`);
-    if (offer.title !== 'Session Ended' || offer.line !== '0.9 banked sessions left' || offer.button !== 'Start Session' || !offer.timer.includes('01:48')) {
+    if (offer.title !== 'Session Ended' || offer.line !== '0.9 banked' || offer.button !== 'Start Session' || !offer.timer.includes('01:48')) {
       return fail(`With the row used up and 0.9 banked the gate shows ${JSON.stringify(offer)}.`,
-        'expected "Session Ended", "0.9 banked sessions left", Start Session and the timer at 01:48 (0.9 of 2 minutes): check nextShare in session-budget.ts and offeredSeconds in content.ts.');
+        'expected "Session Ended", "0.9 banked", Start Session and the timer at 01:48 (0.9 of 2 minutes): check nextShare in session-budget.ts and offeredSeconds in content.ts.');
     }
     if (!(await passGate(page))) return fail('The gate did not start the final partial session.', 'check beginSession in background.ts.');
     await stay(page, 2);
@@ -866,12 +862,12 @@ async function oldSettings(opts) {
   try {
     const page = await openPage(run, { gate: false });
     await page.locator('.web-time-gate-ok').waitFor({ state: 'visible', timeout: 5000 });
-    const line = await page.locator('.web-time-gate-line').textContent();
+    const line = await page.locator('.web-time-gate-line').innerText();
     const saved = (await run.storage('webTimeSettings'))?.domains?.localhost;
     console.log(`  gate "${line}", saved ${JSON.stringify(saved)}`);
-    if (line !== '4 sessions left' || saved?.sessionsPerDay !== 4 || saved?.bankSessions !== 2 || saved?.sessionLimit !== 25) {
+    if (line !== '4 left today' || saved?.sessionsPerDay !== 4 || saved?.bankSessions !== 2 || saved?.sessionLimit !== 25) {
       return fail(`A site stored by 2.8.2 shows "${line}" and saved ${JSON.stringify(saved)}.`,
-        'expected "4 sessions left", 4 a day, a bank of 2 and its own 25 minutes: check storeCounts in background.ts and the defaults in session-budget.ts.');
+        'expected "4 left today", 4 a day, a bank of 2 and its own 25 minutes: check storeCounts in background.ts and the defaults in session-budget.ts.');
     }
     return pass(`a site from 2.8.2 gets the defaults: "${line}", a bank of ${saved.bankSessions}, its own ${saved.sessionLimit} minutes`);
   } finally {

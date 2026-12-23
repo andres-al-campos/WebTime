@@ -21,7 +21,7 @@ await build({
   platform: 'node',
 });
 const {
-  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, sessionsView, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine,
+  fullBudget, settle, spend, canStart, budgetRules, heldAt, readBudget, dotsShown, sessionsView, deposit, nextShare, sessionCount, sessionsLeftLine, sessionsChangeLine, bankedAndToday,
 } = await import(pathToFileURL(outFile).href);
 
 const D1 = '2026-11-18';
@@ -232,14 +232,17 @@ test('a row with less than one left is a dot beside the bank', () => {
   assert.deepEqual(dotsShown({ used: 2.5, bank: 3, day: D1 }, roomy, D1), { kind: 'bank', held: 3, slots: 3, scrap: 0.5 });
 });
 
-test('the banked line counts only the bank, whatever is left of the row', () => {
-  for (let tenths = 0; tenths < 10; tenths++) {
-    const b = { used: 3 - tenths / 10, bank: 2, day: D1 };
-    assert.equal(sessionsView(b, roomy, D1).line, '2 banked sessions left', `row left: ${tenths / 10}`);
+test('the bank and what is left today are counted apart, never summed', () => {
+  assert.equal(sessionsView({ used: 3, bank: 2, day: D1 }, roomy, D1).line, '2 banked');
+  assert.equal(sessionsView({ used: 3, bank: 2, day: D1 }, roomy, D1).today, undefined);
+  for (let tenths = 1; tenths < 10; tenths++) {
+    const { line, today } = sessionsView({ used: 3 - tenths / 10, bank: 2, day: D1 }, roomy, D1);
+    assert.deepEqual([line, today], ['2 banked', `0.${tenths} left today`]);
   }
   // A start from it takes the row's 0.3 first, then 0.7 of the bank.
   const b = { used: 2.7, bank: 2, day: D1 };
-  assert.equal(sessionsView(b, roomy, D1, spend(b, roomy, D1)).line, '1.3 banked sessions left');
+  const { line, today } = sessionsView(b, roomy, D1, spend(b, roomy, D1));
+  assert.deepEqual([line, today], ['1.3 banked', '0 left today']);
 });
 
 test('a start from a row scrap drains the scrap and a slice of the bank', () => {
@@ -274,15 +277,21 @@ test('the count rounds to the nearest tenth and writes whole numbers plainly', (
   assert.equal(sessionCount(0.7 + 0.2), '0.9');
 });
 
-test('the line says session for exactly one', () => {
-  assert.equal(sessionsLeftLine(1), '1 session left');
-  assert.equal(sessionsLeftLine(1.5, true), '1.5 banked sessions left');
-  assert.equal(sessionsLeftLine(0), '0 sessions left');
+test('the line leaves the word session to the title', () => {
+  assert.equal(sessionsLeftLine(1), '1 left today');
+  assert.equal(sessionsLeftLine(1.5, true), '1.5 banked');
+  assert.equal(sessionsLeftLine(0), '0 left today');
+});
+
+test('an early end that fills the bank says all that is left today', () => {
+  // 4 a day: one started and ended at once fills the bank and gives half back.
+  assert.deepEqual(bankedAndToday(1.5, 2, 3.5), ['1.5 → 2 banked', '3.5 left today']);
+  assert.deepEqual(bankedAndToday(2, 2, 0.4), ['2 banked', '0.4 left today']);
 });
 
 test('an early end reads as the count moving', () => {
-  assert.equal(sessionsChangeLine(2, 2.92), '2 → 2.9 sessions');
-  assert.equal(sessionsChangeLine(0.4, 1.3, true), '0.4 → 1.3 banked sessions');
-  assert.equal(sessionsChangeLine(0.1, 1, true), '0.1 → 1 banked session');
-  assert.equal(sessionsChangeLine(2, 2.04), '2 sessions left');
+  assert.equal(sessionsChangeLine(2, 2.92), '2 → 2.9 left today');
+  assert.equal(sessionsChangeLine(0.4, 1.3, true), '0.4 → 1.3 banked');
+  assert.equal(sessionsChangeLine(0.1, 1, true), '0.1 → 1 banked');
+  assert.equal(sessionsChangeLine(2, 2.04), '2 left today');
 });

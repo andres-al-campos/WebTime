@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-21 00:39, at 3.1.69.
+Updated 2026-12-22 19:20, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -10,12 +10,12 @@ row of them, and each one is started by hand at a pause screen.
 - With rules on and no session running, every tab of the site is blurred
   behind the pause screen: "Session Ended", however you got there, a row of dots
   (one per session a day, solid blue for each one left, a 2px blue
-  ring for each used) over "2 sessions left", and a "Start Session" button.
+  ring for each used) over "2 left today", and a "Start Session" button.
   The bank isn't shown while the row has any left. Once the row is used up, the
-  bank's slots take its place on a purple pill, its dots purple too, over "2 banked sessions
-  left". A dot still being saved shows its share as a solid pie inside a whole
-  ring, and the count includes it to one decimal, rounded to the nearest tenth: "2.4 sessions
-  left", "1 banked session left". The on-page timer shows the length
+  bank's slots take its place on a purple pill, its dots purple too, over "2
+  banked". A dot still being saved shows its share as a solid pie inside a whole
+  ring, and the count includes it to one decimal, rounded to the nearest tenth: "2.4 left
+  today", "1 banked". The on-page timer shows the length
   a start would give. Media pauses and anything that starts
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
@@ -46,8 +46,8 @@ row of them, and each one is started by hand at a pause screen.
   starts as a shorter final session: 0.9 of a 40-minute session runs 36
   minutes, the pause screen's timer offering it first. A row
   with less than one left counts as used up: the pause screen shows the bank, with
-  the row's fraction as a blue dot of its own to the right of the pill, its
-  count to its right ("+0.3"), over the bank's alone ("2 banked sessions left"), and
+  the row's fraction as a blue dot of its own to the right of the pill, over
+  both counts with a thin vertical line between them ("2 banked | 0.3 left today"), and
   a start takes that first and the rest from the bank, so both drain.
 - With the row and the bank both used up (under a tenth left), the pause screen shows no dots: "Final
   Session Ended" over a clock counting to the day reset and "until sessions
@@ -187,7 +187,7 @@ dot by half. Neither was looked at on screen yet.
   growth (5, 10, 15…) adds up to over an hour at six sessions; √n keeps growing
   more gently. An early end takes a share of the cooldown, since a full one after
   stopping early reads as a penalty. Applies *It doesn't scold*.
-- 2026-12-19 18:47, 3.1.60. **Only the banked dots sit on a pill, and it's purple.** The day's row had a
+- 2026-12-22 19:20, 3.1.74. **Only the banked dots sit on a pill, and it's purple.** The day's row had a
   blue one until just before 2.10's release, which the owner took off: "the normal sessions
   shouldn't have the pill on them, just the banked sessions". Orange was tried
   for the bank, as a ring and as a fill, and read as "way too much". Purple
@@ -195,12 +195,17 @@ dot by half. Neither was looked at on screen yet.
   colour blindness can merge the two; the line and the set's size still tell
   them apart. The banked dots themselves took the pill's purple once a lone
   blue dot beside the pill, the end confirm's share going back to the row,
-  read as the last daily session left. The dot now carries the day's new
-  total beside it, and the count under the dots is the bank's alone.
-- 2026-12-21 00:35, 3.1.69. **"+0.5" beside the day's dot, with no word.** A bare number looks like it
-  needs a unit. "Daily" read as gaining half a session a day, and "today" as having
-  gained it. The plus ties it to the banked count. The end confirm's number has no
-  plus: it is the day's total, not what ending early earns.
+  read as the last daily session left. The two are counted apart too: see
+  *Two counts, a line between them*.
+- 2026-12-22 19:20, 3.1.74. **Two counts, a line between them.** With a blue dot beside the pill, one count sat
+  beside the dots ("+0.9") and the other under them, and nobody new could tell whether
+  the first was on top of the dots or included. One sum ("2.9 sessions left") looks
+  simplest, but banked and today's are different things. So both counts go under the
+  dots with a thin vertical line between. The dots themselves stay side by side, since a
+  start that takes from both should look like one session draining. Today's count is
+  everything left of the day even where one dot stands for it: "+0.5" beside 3 unseen
+  sessions reads as the day having gone. A set shown alone uses the same words,
+  "3.5 left today" or "2 banked", since the title already says session. Applies *The dots show the whole ledger*.
 - 2026-11-24 19:39, 2.10.0. **Cooldown, not break.** The wait between sessions was called a break in
   the first 2.10.0 builds. The owner went back to cooldown: "it kind of adds to the gamification
   aspect like in videogames your abilities go on cooldown. break sounds a bit

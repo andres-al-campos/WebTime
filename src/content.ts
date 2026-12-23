@@ -2,7 +2,7 @@ import { Constants } from './shared/constants.js';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
-import { canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, sessionCount } from './shared/session-budget.js';
+import { canStart, nextShare, sessionsView, spend, deposit, budgetRules, readBudget, heldAt, sessionsChangeLine, bankedAndToday } from './shared/session-budget.js';
 import { cooldownLeft, cooldownSeconds, DEFAULT_COOLDOWN_MIN } from './shared/session-cooldowns.js';
 import type { ExtensionMessage, SessionStartStats, ShowGateMessage } from './types.js';
 
@@ -867,9 +867,8 @@ const GATE_PILL = {
   row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
 };
-// The day's own count, right of its blue dot, wherever that sits beside the pill:
-// the line underneath counts only the bank.
-const DAY_COUNT_STYLE = 'display: none; box-sizing: border-box; text-align: left; height: 42px; line-height: 42px; padding-left: 8px; vertical-align: top; font-size: 13px; color: #ddd; font-variant-numeric: tabular-nums;';
+// Between the banked count and today's, in the line under the dots.
+const COUNT_RULE_STYLE = 'display: inline-block; width: 1px; height: 12px; margin: 0 6px; background: #666; vertical-align: -1px;';
 // What is saved is solid, a partial dot too: a faint slice was hard to read.
 // Only a slice not saved yet, the one the end dialog shows OK would add, is
 // ever less than solid, so the fill says what you have and what you'd get.
@@ -960,20 +959,25 @@ function buildGateDialog(): void {
     className: 'web-time-gate-scrap',
     style: `display: none; width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; vertical-align: top; margin: 10px 0 0 10px; ${GATE_DOT_STYLE} transition: --wt-gate-fill ${GATE_DRAIN_MS}ms cubic-bezier(.2,.8,.2,1);`,
   });
-  const scrapCount = makeEl('span', { className: 'web-time-gate-scrap-count', style: DAY_COUNT_STYLE });
   // The count in words: a number reads at a glance where dots have to be counted.
   const line = makeEl('div', {
     className: 'web-time-gate-line',
     style: 'font-size: 13px; color: #aaa; line-height: 18px; margin-top: 8px;',
   });
+  const today = makeEl('span', { className: 'web-time-gate-today', style: 'display: none;' });
+  // One box, not a number's and its words': the spare width goes to the end of
+  // the line, where it can't open a gap beside the rule.
+  today.append(' ', makeEl('span', { style: COUNT_RULE_STYLE }), ' ',
+    makeEl('span', { className: 'web-time-gate-today-words', style: 'display: inline-block; text-align: left; font-variant-numeric: tabular-nums;' }));
   line.append(
     makeEl('span', { className: 'web-time-gate-line-count', style: 'display: inline-block; text-align: right; font-variant-numeric: tabular-nums;' }),
     ' ',
     makeEl('span', { className: 'web-time-gate-line-words', style: 'display: inline-block; text-align: left;' }),
+    today,
   );
   const sessions = makeEl('div', {
     className: 'web-time-gate-sessions',
-    children: [dots, scrap, scrapCount, line],
+    children: [dots, scrap, line],
   });
   // Only the wait has a body: its clock, and what it counts to.
   const body = makeEl('div', {
@@ -1051,7 +1055,7 @@ function gateCancel(): void {
   renderGate();
 }
 
-/** "2.5 banked sessions left" as its number and its words. */
+/** "2.5 left today" as its number and its words. */
 function splitCount(line: string): [string, string] {
   const at = line.indexOf(' ');
   return [line.slice(0, at), line.slice(at + 1)];
@@ -1122,15 +1126,12 @@ function renderGate(): void {
   scrap.style.display = view.scrap === undefined ? 'none' : 'inline-block';
   const scrapFill = `${Math.round((view.scrap ?? 0) * 1000) / 10}%`;
   scrap.style.setProperty('--wt-gate-fill', scrapFill);
-  q('scrap-count').style.display = scrap.style.display;
-  // A plus because it's on top of the bank. The end confirm's count has none:
-  // it's the day's total, and a plus there would read as what ending earns.
-  const plus = (v: typeof view) => `+${sessionCount(v.scrap ?? 0)}`;
-  setSteadyText(q('scrap-count'), plus(view), plus(other));
   const [count, words] = splitCount(view.line);
   const [otherCount, otherWords] = splitCount(other.line);
   setSteadyText(q('line-count'), count, otherCount);
   setSteadyText(q('line-words'), words, otherWords);
+  q('today').style.display = view.today === undefined ? 'none' : 'inline';
+  if (view.today !== undefined) setSteadyText(q('today-words'), view.today, other.today ?? view.today);
 
   // The old text fades out and the new in, written while nothing is visible.
   // Only what changes fades: a cooldown ending keeps "Session Ended", and
@@ -1559,20 +1560,16 @@ function showEndSessionConfirm(): void {
   });
   // What a bank with too little room passes back to the row: one daily dot to
   // the right of the pill, 10px off it as on the gate, so the dots show the
-  // whole of what rolls over. Alone it read as the last session of the row, so
-  // the day's new total sits beside it.
+  // whole of what rolls over. One dot however many the day has left, so the
+  // dots stay few; the line under them has the day's new total.
   const toRow = makeEl('div', {
     className: 'web-time-end-to-row',
     style: 'display: none; padding: 8px 0 8px 8px; border: 2px solid transparent; height: 42px; box-sizing: border-box; vertical-align: top;',
   });
-  const toRowCount = makeEl('span', {
-    className: 'web-time-end-to-row-count',
-    style: DAY_COUNT_STYLE,
-  });
   // Held at one line's height from the start, so the count arriving from
   // storage doesn't grow the dialog under the cursor.
   const rowLine = makeEl('div', { style: `font-size: 13px; color: #aaa; line-height: 18px; margin-top: ${END_GAP_PX}px;`, text: '\u00a0' });
-  const dotsRow = makeEl('div', { style: `margin-bottom: ${END_LINE_GAP_PX}px; min-height: 42px;`, children: [dots, toRow, toRowCount, rowLine] });
+  const dotsRow = makeEl('div', { style: `margin-bottom: ${END_LINE_GAP_PX}px; min-height: 42px;`, children: [dots, toRow, rowLine] });
 
   // #ccc, same as the gate's body line: these two dialogs sit in the same flow
   // and their body copy should not step. Clock-style, same formatClock as the
@@ -1625,15 +1622,12 @@ function showEndSessionConfirm(): void {
       const rowFrom = rowNow - Math.floor(rowNow);
       renderGateDots(dots, 'bank', now, slots);
       const sideTo = rowBack > 0 ? Math.min(1, rowFrom + rowBack) : 0;
-      // The line is the bank's alone: what spills to the row is the daily dot's.
-      rowLine.textContent = after >= slots
-        ? `${sessionCount(now)} → full banked sessions`
-        : sessionsChangeLine(now, after, true);
+      rowLine.textContent = sessionsChangeLine(now, after, true);
       if (rowBack > 0) {
         toRow.style.display = 'inline-flex';
         renderGateDots(toRow, 'row', rowFrom, 1);
-        toRowCount.style.display = 'inline-block';
-        toRowCount.textContent = sessionCount(rowNow + rowBack);
+        const [banked, left] = bankedAndToday(now, after, rowNow + rowBack);
+        rowLine.replaceChildren(banked, ' ', makeEl('span', { style: COUNT_RULE_STYLE }), ' ', left);
       }
       // A moment later, so the slice OK would add visibly fills in.
       setTimeout(() => {

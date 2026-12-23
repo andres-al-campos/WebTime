@@ -144,18 +144,26 @@ export function sessionCount(n: number): string {
   return Number.isInteger(v) ? `${v}` : v.toFixed(1);
 }
 
-/** "2.4 sessions left", "1 banked session left". */
+/** "2.4 left today", "1 banked". The dialog's title already says session. */
 export function sessionsLeftLine(n: number, banked = false): string {
-  const count = sessionCount(n);
-  return `${count} ${banked ? 'banked ' : ''}${count === '1' ? 'session' : 'sessions'} left`;
+  return `${sessionCount(n)} ${banked ? 'banked' : 'left today'}`;
 }
 
-/** What ending early does to the count: "2 → 2.9 sessions", or the plain line if it doesn't move it. */
+/** What ending early does to the count: "2 → 2.9 left today", or the plain line if it doesn't move it. */
 export function sessionsChangeLine(from: number, to: number, banked = false): string {
   const a = sessionCount(from);
   const b = sessionCount(to);
   if (a === b) return sessionsLeftLine(from, banked);
-  return `${a} → ${b} ${banked ? 'banked ' : ''}${b === '1' ? 'session' : 'sessions'}`;
+  return `${a} → ${b} ${banked ? 'banked' : 'left today'}`;
+}
+
+/**
+ * The two counts under a pill with today's dot beside it: "1.5 → 2 banked" and
+ * "3.5 left today". Today's is everything left of the day, though only one dot
+ * is drawn: the dot's own share read as if the rest of the day had gone.
+ */
+export function bankedAndToday(from: number, to: number, today: number): [string, string] {
+  return [sessionsChangeLine(from, to, true), sessionsLeftLine(today)];
 }
 
 /**
@@ -203,12 +211,17 @@ export function dotsShown(b: Budget, rules: BudgetRules, today: string, shown: B
 }
 
 /**
- * The dots to draw and the line under them. The line counts the set it names:
- * adding the row's scrap to the bank's count read as more banked than there was.
+ * The dots to draw and the line under them. With the row's scrap beside the
+ * bank the line is in two, `line` for the bank and `today` for the row: one sum
+ * read as more banked than there was.
  */
 export function sessionsView(b: Budget, rules: BudgetRules, today: string, shown: Budget = b):
-  ReturnType<typeof dotsShown> & { line: string } {
+  ReturnType<typeof dotsShown> & { line: string; today?: string } {
   const dots = dotsShown(b, rules, today, shown);
+  if (dots.scrap !== undefined) {
+    const [line, left] = bankedAndToday(dots.held, dots.held, dots.scrap);
+    return { ...dots, line, today: left };
+  }
   return { ...dots, line: sessionsLeftLine(dots.held, dots.kind === 'bank') };
 }
 
