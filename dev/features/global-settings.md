@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-19 17:11, at 3.1.60.
+Updated 2026-12-23 17:14, at 3.1.74.
 
 Settings that apply to every site.
 
@@ -49,7 +49,8 @@ Preconditions: `./build.sh`.
 `npm run drive -- global-settings` (~5s): steps Chart scale and Start
 countdown down, types a start question, and checks storage holds them and
 the untouched Inactivity value, that the site chart took the new scale without
-being rebuilt, that the panel doesn't scroll, and that closing
+being rebuilt, that the panel doesn't scroll, that the gear is symmetric at its
+real size, closed and open, and that closing
 the dropdown right after a change keeps it. `npm run drive -- daily-row` checks the pause screen asks
 the question that was set.
 

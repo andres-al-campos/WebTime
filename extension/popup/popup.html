@@ -37,8 +37,10 @@
         <!-- Single toggle: a gear that rotates when settings open. Opens AND
              closes from the same spot (slide-in + rotation signal the reverse). -->
         <button id="settings-toggle-btn" class="icon-btn gear-btn" title="Settings" aria-label="Settings" aria-expanded="false">
-          <!-- 8-tooth gear: an outline that fills while settings are open (popup.css) -->
-          <svg class="gear-icon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">
+          <!-- 8-tooth gear: an outline that fills while settings are open (popup.css). Its box is an
+               even 20px so it sits on whole pixels and the teeth stay symmetric; the wider viewBox
+               keeps the gear 19px. -->
+          <svg class="gear-icon" viewBox="-0.63 -0.63 25.26 25.26" width="20" height="20" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">
             <path d="M10.00 4.36L11.00 1.65A10.4 10.4 0 0 1 13.00 1.65L14.00 4.36A7.9 7.9 0 0 1 15.99 5.18L18.61 3.97A10.4 10.4 0 0 1 20.03 5.39L18.82 8.01A7.9 7.9 0 0 1 19.64 10.00L22.35 11.00A10.4 10.4 0 0 1 22.35 13.00L19.64 14.00A7.9 7.9 0 0 1 18.82 15.99L20.03 18.61A10.4 10.4 0 0 1 18.61 20.03L15.99 18.82A7.9 7.9 0 0 1 14.00 19.64L13.00 22.35A10.4 10.4 0 0 1 11.00 22.35L10.00 19.64A7.9 7.9 0 0 1 8.01 18.82L5.39 20.03A10.4 10.4 0 0 1 3.97 18.61L5.18 15.99A7.9 7.9 0 0 1 4.36 14.00L1.65 13.00A10.4 10.4 0 0 1 1.65 11.00L4.36 10.00A7.9 7.9 0 0 1 5.18 8.01L3.97 5.39A10.4 10.4 0 0 1 5.39 3.97L8.01 5.18A7.9 7.9 0 0 1 10.00 4.36zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"></path>
           </svg>
         </button>

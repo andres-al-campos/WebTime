@@ -115,8 +115,11 @@ body {
 /* Slim single-row header. Nav button (left edge) and gear (right edge) inset
    16px — the SAME 16px the cards below use, so the gear's right edge lines up
    with the card's right edge. Everything is vertically centered on the bar. */
-.nav-btn { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 2; }
-.topbar-right { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 2; display: flex; align-items: center; }
+/* The two buttons are placed on a whole pixel, not at 50%: half a pixel off draws the
+   gear's teeth unevenly and blurs the label. */
+.nav-btn, .topbar-right { position: absolute; top: calc((var(--topbar-h) - var(--control-h-sm)) / 2); z-index: 2; }
+.nav-btn { left: 12px; }
+.topbar-right { right: 12px; display: flex; align-items: center; }
 
 
 /* The vertical RULE sits on the content seam (--seam) so it continues the right

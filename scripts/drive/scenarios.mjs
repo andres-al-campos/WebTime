@@ -1146,6 +1146,43 @@ function globalSettings(opts) {
       };
       frame();
     }));
+    // The gear looks the same mirrored, closed and open. It stops doing so when its box
+    // lands half a pixel off the grid, which shows at this size.
+    const lopsided = async () => {
+      const png = (await popup.locator('#settings-toggle-btn').screenshot()).toString('base64');
+      return popup.evaluate(async (data) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        // The middle of the button, which holds the gear and none of the border.
+        const side = 24;
+        const ctx = new OffscreenCanvas(side, side).getContext('2d');
+        ctx.drawImage(img, -(img.width - side) / 2, -(img.height - side) / 2);
+        const px = ctx.getImageData(0, 0, side, side).data;
+        const at = (x, y) => px[(y * side + x) * 4 + 1];
+        let worst = 0;
+        for (let y = 0; y < side; y++) {
+          for (let x = 0; x < side; x++) {
+            worst = Math.max(worst, Math.abs(at(x, y) - at(side - 1 - x, y)), Math.abs(at(x, y) - at(x, side - 1 - y)));
+          }
+        }
+        return worst;
+      }, png);
+    };
+    const closedSkew = await lopsided();
+    await popup.click('#settings-toggle-btn');
+    await popup.mouse.move(0, 0);
+    await popup.waitForTimeout(600);
+    const openSkew = await lopsided();
+    await popup.click('#settings-toggle-btn');
+    await popup.mouse.move(0, 0);
+    await popup.waitForTimeout(600);
+    console.log(`  gear against its mirror image, out of 255: ${closedSkew} closed, ${openSkew} open`);
+    // Chrome's own smoothing gives about 50; half a pixel off gives about 200.
+    if (Math.max(closedSkew, openSkew) > 100) {
+      return fail(`The gear isn't symmetric at this size (${closedSkew} closed, ${openSkew} open, out of 255).`,
+        'its svg must sit on whole pixels: keep its width even (the button is 34px by 30px, 1px border) and its viewBox centered on 12 12, in popup.html.');
+    }
     await popup.hover('#settings-toggle-btn');
     await popup.waitForTimeout(400);
     const lit = await toggleGear();
