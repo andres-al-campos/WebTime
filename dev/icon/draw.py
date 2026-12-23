@@ -8,7 +8,7 @@ Run it with `uv run dev/icon/draw.py`. Everything is drawn on a 90-unit square.
 
 - The dot is drawn the way the pause screen draws one: a pie filled clockwise from 12 inside a
   whole ring (GATE_DOT_STYLE in src/content.ts). A third is used, so the cut slants like a clock hand.
-- The blue is one flat color, between the top and bottom of the charts' bars.
+- The blue is one flat color, about as light as the tops of the charts' bars.
 - The dot touches all four edges, and the used part and the corners are see-through.
 - Up to 32 px the ring is thicker, or it fades out.
 """
@@ -16,7 +16,7 @@ import math, pathlib
 import resvg_py
 
 SIDE = 90
-BLUE = "#5482ED"                      # --gear-lit in extension/popup/popup.css
+BLUE = "#618DF0"                      # --gear-lit in extension/popup/popup.css
 RADIUS, LEFT = SIDE / 2, 2 / 3
 SIZES = (16, 32, 48, 96, 128)
 SMALL_UP_TO = 32
