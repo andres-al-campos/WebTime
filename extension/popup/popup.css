@@ -194,10 +194,9 @@ body {
    sitting below center). Rotates a notch when settings open, reverses on close. */
 .gear-icon {
   display: block;
-  fill-opacity: 0;
-  transition: transform 0.32s var(--ease), fill-opacity 0.32s var(--ease);
+  transition: transform 0.32s var(--ease);
 }
-.gear-btn.is-open .gear-icon { transform: rotate(90deg); fill-opacity: 1; }
+.gear-btn.is-open .gear-icon { transform: rotate(90deg); }
 
 @media (prefers-reduced-motion: reduce) {
   .gear-icon { transition: none; }
