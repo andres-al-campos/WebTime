@@ -17,7 +17,7 @@ import resvg_py
 
 TILE = 90
 BLUE = ("#5E8EFB", "#3F6FE0")
-GOLD = ("#FFE27A", "#FFC02E")
+GOLD = ("#E9BE63", "#D09C35")       # the portfolio's gold, #DAAA48, a shade either way
 WHITE = ("#FFFFFF", "#EAF0FF")
 CX, CY, RADIUS = 45, 49.5, 30       # the case; it sits low to leave room for the cap
 PIE, LEFT = RADIUS - 9, 2 / 3
