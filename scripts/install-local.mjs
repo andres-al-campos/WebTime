@@ -86,7 +86,9 @@ function packageLocal() {
   const version = nextVersion(manifest.version);
   const tmp = mkdtempSync(join(tmpdir(), 'webtime-local-'));
   try {
-    writeFileSync(join(tmp, 'manifest.json'), JSON.stringify({ ...manifest, version }, null, 2));
+    const stamped = { ...manifest, version, icons: freshIcons(manifest.icons, version) };
+    stamped.browser_action = { ...manifest.browser_action, default_icon: freshIcons(manifest.browser_action.default_icon, version) };
+    writeFileSync(join(tmp, 'manifest.json'), JSON.stringify(stamped, null, 2));
     // -j stores it as manifest.json at the top level, replacing the store one.
     execFileSync('zip', ['-q', '-j', localZip, join(tmp, 'manifest.json')]);
   } finally {
@@ -94,6 +96,13 @@ function packageLocal() {
   }
 
   console.log(`   Local install:  artifacts/local/web_time.zip (${version})`);
+}
+
+// The browser starts with the last build, draws its icon, then installs this one over it.
+// It keeps pictures in memory by address, so an icon at the same address stayed the old
+// one until another restart. A version on the address makes it load the new file.
+function freshIcons(icons, version) {
+  return Object.fromEntries(Object.entries(icons).map(([size, path]) => [size, `${path}?v=${version}`]));
 }
 
 function checkThreeParts(version) {
