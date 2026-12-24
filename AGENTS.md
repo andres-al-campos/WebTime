@@ -194,7 +194,7 @@ Look-and-feel calls about the icon, the popup or the on-page dialogs as a whole,
 with the owner's why. A call about one feature goes in its file.
 
 - 2026-12-23 18:44, 3.1.74. **The icon is a session dot, partly used.** It shows the pause screen's own dot in
-  the main blue, brighter than those circles since it sits on the browser's toolbar,, and in the light blue while the dropdown is open, so the
+  the main blue, brighter than those circles since it sits on the browser's toolbar, and in the light blue while the dropdown is open, so the
   browser's highlight on the button doesn't wash it out. It still looks like
   a clock, the sign for time everyone knows. The toolbar draws it at 16 px, so the dot fills
   the whole icon, with no square behind it and the used part see-through: a stopwatch around
