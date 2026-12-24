@@ -219,7 +219,7 @@ dot by half. Neither was looked at on screen yet.
 - 2026-12-22 22:26, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
   So what else changes crossfades in place, at one speed: a number that jumps grabs the eye, blur
   and shorter fades drew more of it, and anything sliding sideways drew the most. The counts
-  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Use motion only where the user should look*.
+  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Change things smoothly, and only where the user should look*.
 - 2026-12-22 22:26, 3.1.74. **Counts read together are written alike.** "3 banked" beside "0.5 left today" looks tidier,
   but pressing Start turns the 3 into 2.5, so both carry the decimal from the start and the press
   changes digits only.
