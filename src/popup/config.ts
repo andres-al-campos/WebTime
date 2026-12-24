@@ -6,12 +6,12 @@ export const CONFIG = {
   scalingPower: 1.0  // x^1.0 — linear bars; decrease toward 0.5 to compress tall bars
 };
 
-// Redesign palette. Bars use a top→bottom gradient (lighter #5e8efb → deeper
-// #3f6fe0); the moving-average line is a thin, light periwinkle so it reads as
+// Redesign palette. Bars use a top→bottom gradient (lighter #5586f2 → deeper
+// #4978ea); the moving-average line is a thin, light periwinkle so it reads as
 // the same blue family but clearly stands apart from the bars.
 export const CHART_COLORS = {
-  barTop:    '#5e8efb',
-  barBottom: '#3f6fe0',
+  barTop:    '#5586f2',
+  barBottom: '#4978ea',
   avgLine:   '#bcd2ff',
   grid:      'rgba(255, 255, 255, 0.05)',  // faint, matches the design's gridlines
   axisText:  '#5d646f',

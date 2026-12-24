@@ -118,8 +118,8 @@ function makeBarGradient(lastIndex: number) {
     if (today) {
       // 70%-opacity gradient for the in-progress day — dimmed enough to read as
       // "still running" but no longer washed out against the solid past bars.
-      g.addColorStop(0, 'rgba(94, 142, 251, 0.7)');   // #5e8efb @ 70%
-      g.addColorStop(1, 'rgba(63, 111, 224, 0.7)');   // #3f6fe0 @ 70%
+      g.addColorStop(0, 'rgba(85, 134, 242, 0.7)');   // #5586f2 @ 70%
+      g.addColorStop(1, 'rgba(73, 120, 234, 0.7)');   // #4978ea @ 70%
     } else {
       g.addColorStop(0, CHART_COLORS.barTop);
       g.addColorStop(1, CHART_COLORS.barBottom);
