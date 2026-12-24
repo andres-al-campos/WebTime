@@ -16,8 +16,7 @@
   --text:          #eef1f5;
   --text-dim:      #9aa1ac;
   --text-faint:    #5d646f;
-  --accent:        #4f86f7;
-  --gear-lit:      #4f7fee;   /* halfway down the chart's bars (src/popup/config.ts) */
+  --accent:        #4b79eb;   /* src/shared/colors.ts */
   --good:          #3fbf7f;
   --warn:          #f0a52a;
   --bad:           #ff8a80;
@@ -28,7 +27,7 @@
      same blue. */
   --range-min:     color-mix(in srgb, var(--accent) 30%, var(--text-dim));
   --range-max:     color-mix(in srgb, var(--warn) 30%, var(--text-dim));
-  --avg-line:      #bcd2ff;   /* light periwinkle moving-average line */
+  --light:         #bcd2ff;   /* src/shared/colors.ts: light text and the average line */
   --topbar-h:      54px;
   --carousel-h:    545px;
   --ease:          cubic-bezier(0.4, 0, 0.2, 1);
@@ -188,7 +187,7 @@ body {
   transition: background 0.32s var(--ease), color 0.32s var(--ease), border-color 0.32s var(--ease);
 }
 #settings-toggle-btn:hover { background: var(--bg-hover); color: var(--text); }
-#settings-toggle-btn.is-open { background: var(--gear-lit); border-color: var(--gear-lit); color: #fff; }   /* #fff: 3.7:1 on the blue */
+#settings-toggle-btn.is-open { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* Inline SVG gear — crisp at any size and flex-centered (fixes the old ⚙ glyph
    sitting below center). Rotates a notch when settings open, reverses on close. */
@@ -604,11 +603,11 @@ body {
 /* "← Back to today", appended inside the usage card on a past day. */
 .usage-back {
   display: block; width: 100%; margin-top: 12px;
-  background: rgba(94,142,251,0.10); border: 1px solid rgba(94,142,251,0.22);
-  color: #9dbaff; font: 400 12px 'IBM Plex Sans';
+  background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--light); font: 400 12px 'IBM Plex Sans';
   padding: 6px 10px; border-radius: var(--radius-control-sm); cursor: pointer; text-align: center;
 }
-.usage-back:hover { background: rgba(94,142,251,0.16); }
+.usage-back:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 
 .past-day-cards .card {
   flex: none; background: var(--bg-raise); border: 1px solid var(--line);
@@ -629,7 +628,7 @@ body {
    --good's tint), neutral when the day rolled over underneath it — nothing
    went wrong there, so it gets no warning colour. */
 .past-day-cards .tag { font: 400 9.5px 'IBM Plex Mono'; padding: 2px 6px; border-radius: 20px; margin-left: 3px; }
-.past-day-cards .tag.done   { background: rgba(94,142,251,0.15); color: #9dbaff; }
+.past-day-cards .tag.done   { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--light); }
 .past-day-cards .tag.early  { background: rgba(63,191,127,0.15); color: var(--good); }
 .past-day-cards .tag.dayend { background: rgba(255,255,255,0.08); color: var(--text-dim); }
 
@@ -638,7 +637,7 @@ body {
 }
 .past-day-cards .fill {
   height: 100%; border-radius: 4px;
-  background: linear-gradient(180deg, #5586f2, #4978ea);  /* the chart's bar gradient */
+  background: var(--accent);  /* the chart's bar blue */
 }
 
 /* Footer sits on a darker ground so the card reads as body + ledger strip. */

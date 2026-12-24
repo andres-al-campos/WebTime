@@ -1,4 +1,5 @@
 import { Constants } from './shared/constants.js';
+import { BLUE, DARK_BLUE } from './shared/colors';
 import { MSG, STORAGE } from './shared/protocol.js';
 import { dayResetMinutesOf, extractDomain, formatClock, formatTimeCompact, getLocalDateStr, log } from './shared/utils.js';
 import { windDownProgress } from './shared/session-model.js';
@@ -82,8 +83,8 @@ const CSS_RESET = `
 
 // Every button on the on-page dialogs is one height, with text a step up from
 // the 13px it started at, which read small inside the cooldown button.
-const DIALOG_BUTTON_STYLE = 'height: 36px; padding: 0; box-sizing: border-box; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 36px; font-variant-numeric: tabular-nums;';
-const DIALOG_BUTTON_WIDTH = '112px';
+const DIALOG_BUTTON_STYLE = 'height: 36px; padding: 0; box-sizing: border-box; border: none; border-radius: 6px; cursor: pointer; font-size: 19px; font-weight: 700; line-height: 36px; font-variant-numeric: tabular-nums;';
+const DIALOG_BUTTON_WIDTH = '150px';
 // The end confirm's gaps, measured from the dots' box (the pill, or the same
 // box left transparent for the row) so both kinds are one height: the title,
 // the dots and the count are equally spaced, the two text lines sit closer.
@@ -608,7 +609,7 @@ function buildBarChart(days: SessionStartStats['days']): HTMLElement[] {
     const trackChildren: HTMLElement[] = [];
     if (seconds > 0) {
       const fill = makeEl('div', {
-        style: 'height: 100%; background: rgba(69, 113, 231, 0.7); border-radius: 3px;',
+        style: `height: 100%; background: ${BLUE}b3; border-radius: 3px;`,
       });
       fill.style.width = `${barWidth}%`;
       trackChildren.push(fill);
@@ -862,15 +863,13 @@ let gateResetAskedFor = 0;
 let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
-// White on it is 4.7:1, past WCAG AA's 4.5 for button text (the first blue, #4571e7, was 4.4).
-const GATE_BLUE = '#406ce3';
-// The dots are a step darker than the button. Only the bank sits on a pill: its
+// White on BLUE passes WCAG AA only as large text, which DIALOG_BUTTON_STYLE's 19px bold is.
+// Only the bank sits on a pill: its
 // purple says these are the saved ones, and the day's row is plain. The fill is
 // see-through so the pill lifts the card rather than sinking into it.
-const GATE_DOT_BLUE = 'oklch(50% 0.17 265)';
 // Banked dots take the pill's hue, so a daily dot beside the pill reads as a
 // different kind of session rather than the last of the row.
-const GATE_DOT_COLOR = { row: GATE_DOT_BLUE, bank: 'oklch(52% 0.15 288)' };
+const GATE_DOT_COLOR = { row: DARK_BLUE, bank: 'oklch(52% 0.15 288)' };
 const GATE_PILL = {
   row: { border: 'transparent', fill: 'transparent' },
   bank: { border: 'oklch(50% 0.15 292)', fill: 'oklch(60% 0.12 292 / 0.21)' },
@@ -1001,7 +1000,7 @@ function buildGateDialog(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-gate-ok',
-    style: `${buttonStyle} background: ${GATE_BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
     text: 'Start Session',
   });
   const buttonRow = makeEl('div', {
@@ -1011,7 +1010,7 @@ function buildGateDialog(): void {
   });
   const barFill = makeEl('div', {
     className: 'web-time-gate-bar-fill',
-    style: `height: 100%; background: ${GATE_BLUE}; width: 0%;`,
+    style: `height: 100%; background: ${BLUE}; width: 0%;`,
   });
   const bar = makeEl('div', {
     className: 'web-time-gate-bar',
@@ -1253,7 +1252,7 @@ function renderGate(): void {
   ok.textContent = onCooldown ? `Next session in ${formatClock(cooldownSecs)}` : 'Start Session';
   ok.style.width = onCooldown ? 'auto' : DIALOG_BUTTON_WIDTH;
   ok.style.padding = onCooldown ? '0 16px' : '0';
-  ok.style.background = onCooldown ? '#3a3a3a' : GATE_BLUE;
+  ok.style.background = onCooldown ? '#3a3a3a' : BLUE;
   ok.style.color = onCooldown ? '#eee' : '#fff';
   ok.style.cursor = onCooldown ? 'default' : 'pointer';
 
@@ -1293,12 +1292,12 @@ function renderGate(): void {
 // An empty slot is a blue ring: a faint grey one disappeared against the gate.
 // The fill runs under the ring (border-box): stopped at the ring's inner edge,
 // the two antialiased separately and left a dark seam between them.
-const GATE_DOT_STYLE = `position: relative; border: 2px solid var(--wt-gate-dot, ${GATE_DOT_BLUE}); background: conic-gradient(var(--wt-gate-dot, ${GATE_DOT_BLUE}) var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
+const GATE_DOT_STYLE = `position: relative; border: 2px solid var(--wt-gate-dot, ${DARK_BLUE}); background: conic-gradient(var(--wt-gate-dot, ${DARK_BLUE}) var(--wt-gate-fill), transparent 0) border-box no-repeat;`;
 // The slice not saved yet is a layer of its own so it can breathe while the
 // rest holds still: from 40% up to full strength every 2 seconds. Full at
 // the top reads as "about to be yours"; at half strength it was too faint, and
 // faster reads as a warning.
-const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), var(--wt-gate-dot, ${GATE_DOT_BLUE}) 0 var(--wt-gate-add), transparent 0) no-repeat;`;
+const GATE_GHOST_STYLE = `position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(transparent var(--wt-gate-fill), var(--wt-gate-dot, ${DARK_BLUE}) 0 var(--wt-gate-add), transparent 0) no-repeat;`;
 const ghostPulses = new WeakMap<Element, Animation>();
 const GATE_GHOST_PULSE: { keyframes: Keyframe[]; options: KeyframeAnimationOptions } = {
   keyframes: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }],
@@ -1427,7 +1426,7 @@ function createWindDownOverlay(): void {
     margin: 0 auto;
     width: 100%;
     transition: width 1s linear;
-    background: ${GATE_BLUE};
+    background: ${BLUE};
   `;
   barTrack.appendChild(barFill);
   overlay.appendChild(barTrack);
@@ -1729,7 +1728,7 @@ function showEndSessionConfirm(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-end-ok',
-    style: `${buttonStyle} background: ${GATE_BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
     text: 'OK',
   });
   const buttonRow = makeEl('div', {

@@ -100,32 +100,14 @@ function highlightState(chart: any): BarHighlightState {
 }
 
 /**
- * A Chart.js scriptable backgroundColor: a top→bottom vertical gradient per bar
- * (lighter at top, deeper at bottom). The LAST bar (today, in progress) is the
- * same gradient at 70% opacity so it reads as "still running". Returns a flat
- * fallback before the chart area exists (first paint).
+ * A Chart.js scriptable backgroundColor: flat blue, and see-through for the last bar
+ * (today, in progress) so it reads as "still running".
  *
  * `lastIndex` is captured per-build so we know which bar is "today".
  */
-function makeBarGradient(lastIndex: number) {
+function makeBarColor(lastIndex: number) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (ctx: any): string | CanvasGradient => {
-    const { chart, dataIndex } = ctx;
-    const area = chart.chartArea;
-    if (!area) return CHART_COLORS.barTop; // pre-paint fallback
-    const today = dataIndex === lastIndex;
-    const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-    if (today) {
-      // 70%-opacity gradient for the in-progress day — dimmed enough to read as
-      // "still running" but no longer washed out against the solid past bars.
-      g.addColorStop(0, 'rgba(85, 134, 242, 0.7)');   // #5586f2 @ 70%
-      g.addColorStop(1, 'rgba(73, 120, 234, 0.7)');   // #4978ea @ 70%
-    } else {
-      g.addColorStop(0, CHART_COLORS.barTop);
-      g.addColorStop(1, CHART_COLORS.barBottom);
-    }
-    return g;
-  };
+  return (ctx: any): string => (ctx.dataIndex === lastIndex ? CHART_COLORS.barToday : CHART_COLORS.bar);
 }
 
 /**
@@ -264,7 +246,7 @@ export function buildGeneralViewChart(totalTimeData: GeneralViewData): ChartConf
     originalData: totalTimeData.dailyData.map(day => day.totalHours),
     formattedTimes: totalTimeData.dailyData.map(day => day.formattedTime),
     // top→bottom gradient; last bar (today) at half opacity
-    backgroundColor: makeBarGradient(totalTimeData.dailyData.length - 1),
+    backgroundColor: makeBarColor(totalTimeData.dailyData.length - 1),
     borderColor: makeBarBorderColor(totalTimeData.dailyData.length - 1),
     borderWidth: makeBarBorderWidth(),
     borderRadius: 2,
@@ -386,7 +368,7 @@ export function buildDetailViewChart(processedData: DetailViewData): ChartConfig
   const domainDataset = createSingleDomainDataset(processedData.dailyData);
   domainDataset.data = domainDataset.data.map(val => Math.pow(val, CONFIG.scalingPower));
   domainDataset.originalData = processedData.dailyData.map(day => day.domainHours);
-  domainDataset.backgroundColor = makeBarGradient(processedData.dailyData.length - 1);
+  domainDataset.backgroundColor = makeBarColor(processedData.dailyData.length - 1);
   datasets.push(domainDataset);
 
   if (processedData.movingAverageData) {

@@ -1,3 +1,4 @@
+import { BLUE, LIGHT_BLUE } from '../shared/colors';
 export const CONFIG = {
   movingAverageDays: 7,
   daysToDisplay: 30,
@@ -6,13 +7,12 @@ export const CONFIG = {
   scalingPower: 1.0  // x^1.0 — linear bars; decrease toward 0.5 to compress tall bars
 };
 
-// Redesign palette. Bars use a top→bottom gradient (lighter #5586f2 → deeper
-// #4978ea); the moving-average line is a thin, light periwinkle so it reads as
-// the same blue family but clearly stands apart from the bars.
+// Redesign palette. Bars are flat BLUE; the moving-average line is thin and LIGHT_BLUE, so it
+// reads as the same family but clearly stands apart from the bars.
 export const CHART_COLORS = {
-  barTop:    '#5586f2',
-  barBottom: '#4978ea',
-  avgLine:   '#bcd2ff',
+  bar:       BLUE,
+  barToday:  `${BLUE}b3`,   // 70%: still running
+  avgLine:   LIGHT_BLUE,
   grid:      'rgba(255, 255, 255, 0.05)',  // faint, matches the design's gridlines
   axisText:  '#5d646f',
   axisTitle: '#9aa1ac',
@@ -20,7 +20,7 @@ export const CHART_COLORS = {
 
 export const COLORS = {
   domains: [
-    'rgba(69, 113, 231, 0.7)',
+    `${BLUE}b3`,
     'rgba(255, 159, 64, 0.7)',
     'rgba(255, 99, 132, 0.7)',
     'rgba(75, 192, 192, 0.7)',
@@ -36,7 +36,7 @@ export const COLORS = {
   currentDomain: {
     // background is set per-build as a scriptable gradient (see chart-builder);
     // this flat value is only a pre-paint fallback before the chart area exists.
-    background: CHART_COLORS.barTop,
+    background: CHART_COLORS.bar,
     border: 'transparent'
   },
   tooltipBackground: 'rgba(0, 0, 0, 0.55)',
