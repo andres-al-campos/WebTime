@@ -863,7 +863,6 @@ let gateResetAskedFor = 0;
 let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
-// White words go on DARK_BLUE (5.3:1); on BLUE they'd miss WCAG AA's 4.5 at this size.
 // Only the bank sits on a pill: its
 // purple says these are the saved ones, and the day's row is plain. The fill is
 // see-through so the pill lifts the card rather than sinking into it.
@@ -1000,7 +999,7 @@ function buildGateDialog(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-gate-ok',
-    style: `${buttonStyle} background: ${DARK_BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
     text: 'Start Session',
   });
   const buttonRow = makeEl('div', {
@@ -1252,7 +1251,7 @@ function renderGate(): void {
   ok.textContent = onCooldown ? `Next session in ${formatClock(cooldownSecs)}` : 'Start Session';
   ok.style.width = onCooldown ? 'auto' : DIALOG_BUTTON_WIDTH;
   ok.style.padding = onCooldown ? '0 16px' : '0';
-  ok.style.background = onCooldown ? '#3a3a3a' : DARK_BLUE;
+  ok.style.background = onCooldown ? '#3a3a3a' : BLUE;
   ok.style.color = onCooldown ? '#eee' : '#fff';
   ok.style.cursor = onCooldown ? 'default' : 'pointer';
 
@@ -1728,7 +1727,7 @@ function showEndSessionConfirm(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-end-ok',
-    style: `${buttonStyle} background: ${DARK_BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
     text: 'OK',
   });
   const buttonRow = makeEl('div', {
