@@ -219,7 +219,7 @@ dot by half. Neither was looked at on screen yet.
 - 2026-12-22 22:26, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
   So what else changes crossfades in place, at one speed: a number that jumps grabs the eye, blur
   and shorter fades drew more of it, and anything sliding sideways drew the most. The counts
-  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Motion spends attention*.
+  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Use motion only where the user should look*.
 - 2026-12-22 22:26, 3.1.74. **Counts read together are written alike.** "3 banked" beside "0.5 left today" looks tidier,
   but pressing Start turns the 3 into 2.5, so both carry the decimal from the start and the press
   changes digits only.
@@ -245,4 +245,4 @@ dot by half. Neither was looked at on screen yet.
 - 2026-12-23 19:13, 3.1.74. **Start Session is the main blue.** White words on it are 3.7:1, under
   WCAG AA's 4.5 for text this size. The darker blue that passes looked too dark, and bigger
   bold words looked wrong, so the owner chose this with the figure known. The end-session
-  OK button matches. Applies *The design system decides the look*.
+  OK button matches. Applies *Set looks in the design system*.

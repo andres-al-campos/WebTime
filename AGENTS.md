@@ -199,13 +199,13 @@ with the owner's why. A call about one feature goes in its file.
   a clock, the sign for time everyone knows. The toolbar draws it at 16 px, so the dot fills
   the whole icon, with no square behind it and the used part see-through: a stopwatch around
   the pie was installed and taken back because it left the pie too tiny. `dev/icon/draw.py`
-  draws every size. Applies *The design system decides the look*.
+  draws every size. Applies *Set looks in the design system*.
 - 2026-10-12 13:19, 2.10.0. **Sizes by context.** The popup has two control contexts. Bars
   (topbar, storage banner) take `--control-h-sm` and `--radius-control-sm`.
   Cards and the settings sheet take `--control-h` and `--radius-control`, the
   field height, so a button beside an input lines up. Steppers stay 32px: they
   sit two-up inside cards. The on-page dialogs are their own context with
-  their own greys. Applies *The design system decides the look*.
+  their own greys. Applies *Set looks in the design system*.
 - 2026-10-12 12:43, 2.10.0. **On-page dialog headings are Title Case.** "Title case
   looks a bit neater." Captions inside the popup stay sentence case.
 
