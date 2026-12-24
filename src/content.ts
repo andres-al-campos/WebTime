@@ -83,8 +83,8 @@ const CSS_RESET = `
 
 // Every button on the on-page dialogs is one height, with text a step up from
 // the 13px it started at, which read small inside the cooldown button.
-const DIALOG_BUTTON_STYLE = 'height: 36px; padding: 0; box-sizing: border-box; border: none; border-radius: 6px; cursor: pointer; font-size: 19px; font-weight: 700; line-height: 36px; font-variant-numeric: tabular-nums;';
-const DIALOG_BUTTON_WIDTH = '150px';
+const DIALOG_BUTTON_STYLE = 'height: 36px; padding: 0; box-sizing: border-box; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 36px; font-variant-numeric: tabular-nums;';
+const DIALOG_BUTTON_WIDTH = '112px';
 // The end confirm's gaps, measured from the dots' box (the pill, or the same
 // box left transparent for the row) so both kinds are one height: the title,
 // the dots and the count are equally spaced, the two text lines sit closer.
@@ -863,7 +863,7 @@ let gateResetAskedFor = 0;
 let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 
-// White on BLUE passes WCAG AA only as large text, which DIALOG_BUTTON_STYLE's 19px bold is.
+// White words go on DARK_BLUE (5.3:1); on BLUE they'd miss WCAG AA's 4.5 at this size.
 // Only the bank sits on a pill: its
 // purple says these are the saved ones, and the day's row is plain. The fill is
 // see-through so the pill lifts the card rather than sinking into it.
@@ -1000,7 +1000,7 @@ function buildGateDialog(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-gate-ok',
-    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${DARK_BLUE}; color: #fff;`,
     text: 'Start Session',
   });
   const buttonRow = makeEl('div', {
@@ -1252,7 +1252,7 @@ function renderGate(): void {
   ok.textContent = onCooldown ? `Next session in ${formatClock(cooldownSecs)}` : 'Start Session';
   ok.style.width = onCooldown ? 'auto' : DIALOG_BUTTON_WIDTH;
   ok.style.padding = onCooldown ? '0 16px' : '0';
-  ok.style.background = onCooldown ? '#3a3a3a' : BLUE;
+  ok.style.background = onCooldown ? '#3a3a3a' : DARK_BLUE;
   ok.style.color = onCooldown ? '#eee' : '#fff';
   ok.style.cursor = onCooldown ? 'default' : 'pointer';
 
@@ -1728,7 +1728,7 @@ function showEndSessionConfirm(): void {
   });
   const okBtn = makeEl('button', {
     className: 'web-time-end-ok',
-    style: `${buttonStyle} background: ${BLUE}; color: #fff;`,
+    style: `${buttonStyle} background: ${DARK_BLUE}; color: #fff;`,
     text: 'OK',
   });
   const buttonRow = makeEl('div', {

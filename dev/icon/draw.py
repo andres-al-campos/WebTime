@@ -19,7 +19,7 @@ import resvg_py
 
 SIDE = 90
 _named = (pathlib.Path(__file__).resolve().parents[2] / "src/shared/colors.ts").read_text()
-DARK_BLUE, LIGHT_BLUE = (re.search(rf"export const {n} = '(#[0-9a-f]{{6}})'", _named)[1] for n in ("DARK_BLUE", "LIGHT_BLUE"))
+BLUE, LIGHT_BLUE = (re.search(rf"export const {n} = '(#[0-9a-f]{{6}})'", _named)[1] for n in ("BLUE", "LIGHT_BLUE"))
 RADIUS, LEFT = SIDE / 2, 2 / 3
 SIZES = (16, 32, 48, 96, 128)
 OPEN_SIZES = (16, 32, 48)          # what a toolbar draws
@@ -40,7 +40,7 @@ def draw(px, blue, name):
 
 
 for px in SIZES:
-    draw(px, DARK_BLUE, f"icon{px}.png")
+    draw(px, BLUE, f"icon{px}.png")
 for px in OPEN_SIZES:
     draw(px, LIGHT_BLUE, f"icon{px}-open.png")
 print(f"wrote {len(SIZES) + len(OPEN_SIZES)} icons to extension/images/")
