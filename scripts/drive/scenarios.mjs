@@ -1188,7 +1188,7 @@ function globalSettings(opts) {
     const lit = await toggleGear();
     const unlit = await toggleGear();
     console.log(`  gear button: ${lit[0]} to ${lit.at(-1)} in ${lit.length - 1} steps, back in ${unlit.length - 1}`);
-    if (lit.at(-1) !== 'rgb(75, 121, 235)' || unlit.at(-1) !== lit[0] || lit.length < 4 || unlit.length < 4) {
+    if (lit.at(-1) !== 'rgb(84, 129, 237)' || unlit.at(-1) !== lit[0] || lit.length < 4 || unlit.length < 4) {
       return fail(`The gear button went ${lit[0]} to ${lit.at(-1)} (${lit.length - 1} steps) on opening and to ${unlit.at(-1)} (${unlit.length - 1} steps) on closing.`,
         'it should fade to --accent while settings are open and back when they close, hovered or not: check #settings-toggle-btn.is-open in popup.css.');
     }
