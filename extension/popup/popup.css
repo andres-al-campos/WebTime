@@ -416,9 +416,9 @@ body {
 
 /* Custom focus ring drawn as an inset+tight outline so it never spills past the
    scroll container (the UA default outline was getting clipped on the left). */
-.field input:focus-visible,
-.field select:focus-visible,
-.shortcut-row input:focus-visible {
+.kbd .field input:focus-visible,
+.kbd .field select:focus-visible,
+.kbd .shortcut-row input:focus-visible {
   outline: auto;
   outline-offset: -1px;
   border-color: var(--accent);

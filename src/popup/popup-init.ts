@@ -110,6 +110,13 @@ export const App = {
   }
 };
 
+// A field or select matches :focus-visible on a click too, so the popup's field rings hang on
+// this class, set by Tab and cleared by any pointer.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') document.documentElement.classList.add('kbd');
+}, true);
+document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
+
 document.addEventListener('DOMContentLoaded', () => App.initialize());
 
 export default App;
