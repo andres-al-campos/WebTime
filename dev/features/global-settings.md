@@ -73,3 +73,9 @@ drives a pause screen with the countdown at 0.
   now, and checks the session is recorded and the day keeps its seconds.
 - Stored as `dayResetTime` (the hour) plus `dayResetMinute`, so settings saved
   when it was an hour alone read the same.
+
+## Calls
+
+- 2026-12-23 19:13, 3.1.74. **The open settings button is solid blue.** It has to catch the eye as the
+  thing that opened settings and closes them again, so the whole button fills while the gear
+  stays a white outline. A filled gear on a dark button didn't stand out enough.

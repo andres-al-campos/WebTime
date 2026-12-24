@@ -242,3 +242,7 @@ dot by half. Neither was looked at on screen yet.
   was tried and read as cartoonish. People reaching this screen are likely to
   be emotional, so the title is declarative: "it has to have some authority to
   it while also being neutral."
+- 2026-12-23 19:13, 3.1.74. **Start Session is the main blue.** White words on it are 3.7:1, under
+  WCAG AA's 4.5 for text this size. The darker blue that passes looked too dark, and bigger
+  bold words looked wrong, so the owner chose this with the figure known. The end-session
+  OK button matches. Applies *The design system decides the look*.
