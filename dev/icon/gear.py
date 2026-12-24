@@ -9,9 +9,9 @@ wave around the center, so it mirrors left to right and top to bottom however it
 import math, pathlib, re
 
 TEETH = 6
-SOFTNESS = 92          # 0 is square-cut teeth, 100 a smooth wave
-DEPTH = 2.9            # from the top of a tooth to the bottom of a gap
-WIDTH = 0.1            # over 0 widens the teeth, under 0 the gaps
+SOFTNESS = 70          # 0 is square-cut teeth, 100 a smooth wave
+DEPTH = 2.6            # from the top of a tooth to the bottom of a gap
+WIDTH = 0            # over 0 widens the teeth, under 0 the gaps
 HOLE = 3.2             # radius of the center hole
 OUTER = 10.4
 
