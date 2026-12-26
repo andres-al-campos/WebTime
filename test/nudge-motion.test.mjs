@@ -38,15 +38,15 @@ test('the nudge durations are named phases, not one ambiguous total', () => {
 test('blur and media resume end together, at the timer peak', () => {
   const body = showNudgeBody();
   // One timeout, holding both effects, firing at grow+hold — the peak.
-  const combined = /setTimeout\(\(\) => \{\s*hideBlurOverlay\(\);\s*resumeMedia\(playingMedia\);\s*\},\s*NUDGE_GROW_MS\)/;
+  const combined = /setTimeout\(\(\) => \{\s*screen\.release\('nudge'\);\s*resumeMedia\(playingMedia\);\s*\},\s*NUDGE_GROW_MS\)/;
   assert.match(
     body,
     combined,
-    'hideBlurOverlay and the media resume must share one timeout at NUDGE_GROW_MS'
+    'releasing the blur and the media resume must share one timeout at NUDGE_GROW_MS'
   );
   // And neither may be scheduled against the full animation.
   assert.ok(
-    !/NUDGE_SHRINK_MS/.test(body.slice(body.indexOf('hideBlurOverlay'))),
+    !/NUDGE_SHRINK_MS/.test(body.slice(body.indexOf("screen.release"))),
     'the blur must not wait for the shrink'
   );
 });

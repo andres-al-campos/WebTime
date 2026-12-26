@@ -9,6 +9,7 @@
 //   nudges             Nudges at a 30s interval
 //   end-early          End session early via Ctrl+E
 //   average-popup      7-day average popup pauses the clock
+//   one-dialog         popups, pause screen and nudge don't hide or stack
 //   session-rules      the popup's session-rules toggle reaches the page
 //   wind-down          the page dims as a 1-minute session runs out
 //   overview           all-sites breakdown lists a stored site

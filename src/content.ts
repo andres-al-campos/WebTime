@@ -1,3 +1,4 @@
+import { createScreen, dialogsToClose } from './shared/screen-holds.js';
 import { Constants } from './shared/constants.js';
 import { BLUE, DARK_BLUE } from './shared/colors';
 import { MSG, STORAGE } from './shared/protocol.js';
@@ -124,18 +125,20 @@ function animateEl(el: Element, keyframes: Keyframe[], options: KeyframeAnimatio
   }
 }
 
-// Queue of popup-show functions — at most one mandatory popup visible at a time.
-// When a popup is dismissed it calls dequeuePopup() to show the next waiting one.
-const popupQueue: Array<() => void> = [];
+// Every blur goes through here: showBlurOverlay, hideBlurOverlay and
+// blockKeyboard are its effects and nothing else calls them.
+const screen = createScreen({
+  show: () => {
+    const overlay = showBlurOverlay();
+    overlay.style.pointerEvents = 'all';
+    overlay.style.opacity = '1';
+  },
+  hide: hideBlurOverlay,
+  blockKeys: blockKeyboard,
+});
 
-function isAnyMandatoryPopupVisible(): boolean {
-  return averagePopupDialog !== null;
-}
-
-function dequeuePopup(): void {
-  const next = popupQueue.shift();
-  if (next) next();
-}
+/** Closes the end-session confirm while one is open. */
+let closeEndSession: ((resume: boolean) => void) | null = null;
 
 // Scroll blocking is handled by the blur overlay's wheel/touchmove event handlers
 // when pointer-events is set to 'all'. No need to touch document.body.style.overflow,
@@ -711,11 +714,11 @@ function showNudge(): void {
   // freezing the timer text for good. The catch-up path in nextNudgeToFire can
   // hand us a backlog, so this is not merely a timing question.
   if (nudgeAnimating) return;
+  // A dialog already has the user's attention.
+  if (screen.dialogs().length) return;
 
   const { NUDGE_GROW_MS, NUDGE_SHRINK_MS } = Constants.OVERLAY_DURATIONS;
-  const overlay = showBlurOverlay();
-  overlay.style.pointerEvents = 'all';
-  overlay.style.opacity = '1';
+  screen.hold('nudge');
 
   const playingMedia = pauseAllMedia();
 
@@ -752,24 +755,16 @@ function showNudge(): void {
   // one interruption, and it is over once the number has been shown. Letting
   // either run into the shrink leaves the blur outlasting what it pointed at.
   setTimeout(() => {
-    hideBlurOverlay();
+    screen.release('nudge');
     resumeMedia(playingMedia);
   }, NUDGE_GROW_MS);
 }
 
 function showAveragePopup(minutesLeft: number, averageMinutes: number, stats: SessionStartStats): void {
-  if (isAnyMandatoryPopupVisible()) {
-    popupQueue.push(() => showAveragePopup(minutesLeft, averageMinutes, stats));
-    return;
-  }
+  if (!dialogsToClose('average-popup', screen.dialogs())) return;
 
-  const blurBg = showBlurOverlay();
+  screen.hold('average-popup');
   const el = createAveragePopupOverlay(minutesLeft, averageMinutes, stats);
-
-  blurBg.style.pointerEvents = 'all';
-  blurBg.style.opacity = '1';
-
-  blockKeyboard(true);
   document.addEventListener('keydown', averageKeyHandler, true);
   averagePopupPausedMedia = pauseAllMedia();
 
@@ -788,15 +783,14 @@ function averageKeyHandler(e: KeyboardEvent): void {
 }
 
 function hideAveragePopup(): void {
-  // A held Enter repeats: a second close would dequeue the next popup twice.
+  // A held Enter repeats.
   if (!averagePopupDialog || averagePopupDialog.dataset.closing) return;
   averagePopupDialog.dataset.closing = '1';
   document.removeEventListener('keydown', averageKeyHandler, true);
-  hideBlurOverlay();
+  screen.release('average-popup');
 
   sendToBackground({ type: MSG.AVERAGE_POPUP_CLOSE });
 
-  blockKeyboard(false);
   resumeMedia(averagePopupPausedMedia);
   averagePopupPausedMedia = [];
   if (averagePopupDialog) {
@@ -804,7 +798,6 @@ function hideAveragePopup(): void {
     setTimeout(() => {
       averagePopupDialog?.parentNode?.removeChild(averagePopupDialog);
       averagePopupDialog = null;
-      dequeuePopup();
     }, 300);
   }
 }
@@ -907,13 +900,18 @@ function showGate(state: ShowGateMessage): void {
     gateView = 'gate';
   }
 
+  // Held before the others close, so the blur never lets go between them.
+  const closing = dialogsToClose('gate', screen.dialogs()) ?? [];
+  screen.hold('gate');
+  if (closing.includes('average-popup')) {
+    // What the popup paused waits for the next session with the rest.
+    gatePausedMedia.push(...averagePopupPausedMedia.splice(0));
+    hideAveragePopup();
+  }
+  if (closing.includes('end-session')) closeEndSession?.(false);
+
   gatePausedMedia.push(...pauseAllMedia());
   exitFullscreenIfActive();
-
-  const blurBg = showBlurOverlay();
-  blurBg.style.pointerEvents = 'all';
-  blurBg.style.opacity = '1';
-  blockKeyboard(true);
 
   const fresh = !gateDialog;
   if (!gateDialog) buildGateDialog();
@@ -1363,8 +1361,7 @@ function hideGate(): void {
   gateStartSentAt = 0;
   if (!wasShown) return;
 
-  hideBlurOverlay();
-  blockKeyboard(false);
+  screen.release('gate');
   // What the gate paused plays again: the session the user just chose to start
   // is the reason to be here.
   resumeMedia(gatePausedMedia);
@@ -1567,13 +1564,6 @@ function isEndSessionShortcutMatch(e: KeyboardEvent): boolean {
   return normalize(pressed) === normalize(endSessionShortcut);
 }
 
-function isAnyInterventionVisible(): boolean {
-  return averagePopupDialog !== null
-    || gateDialog !== null
-    || endSessionDialog !== null
-;
-}
-
 function isInTextInput(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
@@ -1583,7 +1573,8 @@ function isInTextInput(target: EventTarget | null): boolean {
 }
 
 function showEndSessionConfirm(): void {
-  if (endSessionDialog) return;
+  // The dropdown's button asks too, so the one-dialog rule is kept here.
+  if (endSessionDialog || !dialogsToClose('end-session', screen.dialogs())) return;
   // Need an active session to end
   if (lastSessionTime === undefined || !lastSessionLimitSeconds || lastSessionLimitSeconds <= 0) return;
 
@@ -1600,11 +1591,7 @@ function showEndSessionConfirm(): void {
     }
   });
 
-  const blurBg = showBlurOverlay();
-  blurBg.style.pointerEvents = 'all';
-  blurBg.style.opacity = '1';
-
-  blockKeyboard(true);
+  screen.hold('end-session');
 
   const el = document.createElement('div');
   el.className = 'web-time-end-session-overlay';
@@ -1749,12 +1736,11 @@ function showEndSessionConfirm(): void {
   };
 
   const close = (resume: boolean = true): void => {
-    if (!endSessionDialog) return;
+    if (!endSessionDialog || !closeEndSession) return;
+    closeEndSession = null;
     document.removeEventListener('keydown', keyHandler, true);
     endSessionDialog.style.opacity = '0';
-    hideBlurOverlay(resume);
-  
-    blockKeyboard(false);
+    screen.release('end-session', resume);
     if (resume) {
       resumeMedia(playingMedia);
     }
@@ -1764,6 +1750,8 @@ function showEndSessionConfirm(): void {
       endSessionDialog = null;
     }, 300);
   };
+
+  closeEndSession = close;
 
   const keyHandler = (e: KeyboardEvent): void => {
     if (superseded) return;
@@ -1855,7 +1843,7 @@ document.addEventListener('keydown', (e) => {
   if (superseded) return;
   if (!isEndSessionShortcutMatch(e)) return;
   // Don't fire while another intervention is up
-  if (isAnyInterventionVisible()) return;
+  if (screen.dialogs().length) return;
   // Don't fire while typing in a text input — too many in-app shortcut conflicts
   if (isInTextInput(e.target)) return;
   e.preventDefault();

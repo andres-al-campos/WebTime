@@ -1,6 +1,6 @@
 # End session early
 
-Updated 2026-12-22 22:26, at 3.1.74.
+Updated 2026-12-26 12:48, at 3.1.74.
 
 Stop a session before it runs out. The unused time goes to the site's bank,
 and the pause screen comes up on a shorter cooldown.
@@ -10,7 +10,9 @@ and the pause screen comes up on a shorter cooldown.
 - Keyboard shortcut, default Ctrl+E (Ctrl and Cmd are interchangeable). Ignored
   while typing in a text field or while another WebTime dialog is up.
 - Dropdown button "End session (Ctrl+E)" on the live session card; it closes the
-  dropdown and opens the same confirm on the page.
+  dropdown and opens the same confirm on the page. Like the shortcut, it does
+  nothing while another WebTime dialog is up there.
+- The pause screen closes an open confirm: its session is over.
 - Confirm dialog: "End Session N?", the bank on its purple pill, what it
   holds solid and the slice ending would add filling in and pulsing from
   40% to full strength and back every 2 seconds, linear (held at half strength under reduced motion),

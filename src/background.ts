@@ -1642,8 +1642,10 @@ const messageHandlers: {
     syncClock();
   },
 
-  [MSG.END_SESSION_CONFIRM_CLOSE]: () => {
-    endSessionConfirmTabId = null;
+  // Only the holding tab lets go: a page closes its dialogs when the pause
+  // screen replaces them, in background tabs too.
+  [MSG.END_SESSION_CONFIRM_CLOSE]: (_message, sender) => {
+    if (sender.tab?.id === endSessionConfirmTabId) endSessionConfirmTabId = null;
     syncClock();
   },
 
@@ -1652,8 +1654,8 @@ const messageHandlers: {
     syncClock();
   },
 
-  [MSG.AVERAGE_POPUP_CLOSE]: () => {
-    averagePopupTabId = null;
+  [MSG.AVERAGE_POPUP_CLOSE]: (_message, sender) => {
+    if (sender.tab?.id === averagePopupTabId) averagePopupTabId = null;
     syncClock();
   },
 

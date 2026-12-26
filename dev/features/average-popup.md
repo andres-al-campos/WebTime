@@ -1,6 +1,6 @@
 # 7-day average popup
 
-Updated 2026-12-17 12:44, at 3.1.33.
+Updated 2026-12-26 12:48, at 3.1.74.
 
 A one-time check-in when today's time on a site reaches 80% of your trailing
 7-day average for it.
@@ -12,6 +12,9 @@ A one-time check-in when today's time on a site reaches 80% of your trailing
 - Pauses media, blocks keys and freezes the clock until you press Continue or
   Enter. It opens with focus on Continue, with no focus ring until Tab is pressed.
 - Once per site per day.
+- One dialog at a time: it doesn't open over another, the end-session confirm
+  doesn't open over it, and the pause screen (the session ended from another
+  tab) closes it for the day.
 
 ## How to get to it
 
@@ -25,7 +28,10 @@ for `localhost` and turns rules on, so the popup is due at 48s. It checks the
 clock holds while the popup is up, that it opens with focus on Continue, and
 that Enter with focus knocked off Continue still closes it and the clock runs.
 
-Last driven: 2026-12-17, Chrome headless. Verdict `average-popup` with the
+`npm run drive -- one-dialog` (~1 min) puts it up and then sends a nudge, asks
+for the end-session confirm, and ends and restarts the session from a second tab.
+
+Last driven: 2026-12-26, Chrome headless: `one-dialog` passed. 2026-12-17, Chrome headless. Verdict `average-popup` with the
 popup up; after Enter, verdict `running` and the timer moving (`⏱ 09:09`).
 
 ## Gotchas

@@ -1601,6 +1601,108 @@ async function siteCss(opts) {
   }
 }
 
+/** Two interruptions at once. Each of these once left the average popup in the
+ *  page but invisible, still holding the clock and swallowing Ctrl+E, because
+ *  whichever dialog or nudge closed first took the shared blur with it. The
+ *  budget is half a session on today's row, so the first start also spans the
+ *  row and the bank. Presence in the page isn't enough here: every check asks
+ *  what can be seen. */
+async function oneDialog(opts) {
+  const timeHistory = { [localDate(0)]: { localhost: 47 } };
+  for (let d = 1; d <= 7; d++) timeHistory[localDate(d)] = { localhost: 60 };
+  const storage = {
+    ...rules({ sessionLimitEnabled: true, sessionLimit: 10 }),
+    trackedTime: { lastDate: localDate(0), timeHistory, version: 1 },
+    webTimeSessionBudget: { localhost: { used: 3.5, bank: 2, day: localDate(0) } },
+  };
+
+  // What a person can see: a dialog counts only while it and the blur show.
+  const seen = (page) => page.evaluate(() => {
+    const host = document.querySelector('.web-time-blur-overlay');
+    const shows = (el) => !!el && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.5;
+    const dialogs = shows(host)
+      ? ['gate', 'end-session', 'average-popup'].filter((n) => shows(__wtq(`.web-time-${n}-overlay`)))
+      : [];
+    return { dialogs: dialogs.join('+'), blur: shows(host) };
+  });
+  const settle = (page) => page.waitForTimeout(1500);
+  const expect = async (page, dialogs, when) => {
+    await settle(page);
+    const now = await seen(page);
+    const want = { dialogs, blur: dialogs !== '' };
+    console.log(`  ${when}: sees "${now.dialogs || 'no dialog'}"${now.blur ? ' on blur' : ''}, verdict ${run.lastVerdict()}`);
+    if (now.dialogs === want.dialogs && now.blur === want.blur) return true;
+    return fail(`${when}: expected "${dialogs || 'no dialog'}", saw "${now.dialogs || 'no dialog'}"${now.blur ? ' on blur' : ' with no blur'} (verdict ${run.lastVerdict()}).`,
+      'one dialog at a time, and the blur stays while anything holds it: check the screen holders in content.ts.');
+  };
+  const clockRuns = async (page, when) => {
+    const from = (await readTimer(page)).text;
+    await stay(page, 3);
+    const to = (await readTimer(page)).text;
+    if (run.lastVerdict() === 'running' && from !== to) return true;
+    return fail(`${when}: the clock is stuck (verdict ${run.lastVerdict()}, timer "${from}" → "${to}").`,
+      'a closed or hidden dialog must release its hold: check AVERAGE_POPUP_CLOSE in content.ts.');
+  };
+
+  let run;
+  const fresh = async () => {
+    run = await startRun({ ...opts, storage });
+    const page = await openPage(run);
+    await stay(page, 20, { until: (o) => o.includes('average popup') });
+    return page;
+  };
+  /** What the background sends, to the run's only page. */
+  const send = (type) => run.worker.evaluate(async ([url, t]) => {
+    const [tab] = await chrome.tabs.query({ url: `${new URL(url).protocol}//localhost/*` });
+    await chrome.tabs.sendMessage(tab.id, { type: t });
+  }, [run.pageUrl, type]);
+
+  const ok = [];
+  try {
+    console.log('  1. a nudge while the average popup is up');
+    let page = await fresh();
+    await send('NUDGE');
+    await page.waitForTimeout(3000);
+    ok.push(await expect(page, 'average-popup', 'after the nudge'));
+  } finally {
+    await run.close();
+  }
+
+  try {
+    console.log('  2. the dropdown\'s End session while the average popup is up');
+    const page = await fresh();
+    await send('SHOW_END_SESSION_CONFIRM');
+    ok.push(await expect(page, 'average-popup', 'after End session'));
+    await page.locator('.web-time-avg-continue-btn').click({ timeout: 3000 }).catch(() => {});
+    ok.push(await expect(page, '', 'after Continue'));
+    ok.push(await clockRuns(page, 'after Continue'));
+    await page.keyboard.press('Control+e');
+    ok.push(await expect(page, 'end-session', 'after Ctrl+E'));
+  } finally {
+    await run.close();
+  }
+
+  try {
+    console.log('  3. the session ends and restarts from a second tab, the popup still open in the first');
+    const first = await fresh();
+    const second = await openPage(run, { gate: false });
+    await stay(second, 3);
+    await second.keyboard.press('Control+e');
+    await second.locator('.web-time-end-ok').click({ timeout: 3000 });
+    await first.bringToFront();
+    ok.push(await expect(first, 'gate', 'first tab, session ended'));
+    await second.bringToFront();
+    if (!(await passGate(second))) ok.push(fail('The second tab could not start a session.', 'check beginSession in background.ts.'));
+    await first.bringToFront();
+    ok.push(await expect(first, '', 'first tab, next session started'));
+    ok.push(await clockRuns(first, 'first tab, next session started'));
+  } finally {
+    await run.close();
+  }
+
+  return ok.every(Boolean) && pass('one dialog at a time, and none left holding the clock unseen');
+}
+
 export const scenarios = {
   track: { run: track, about: 'Time tracking + On-page timer (default); takes --seconds, --limit, --cooldown, --popup' },
   nudges: { run: nudges, about: 'Three φ-spaced nudges in a 4-minute session (~3 min)' },
@@ -1610,6 +1712,7 @@ export const scenarios = {
   'daily-row': { run: dailyRow, about: 'The day\'s row: reset, bank, one dot per start, the wait (~35s)' },
   'end-early': { run: endEarly, about: 'End session early via Ctrl+E (~40s)' },
   'average-popup': { run: averagePopup, about: '7-day average popup pauses the clock (~1 min)' },
+  'one-dialog': { run: oneDialog, about: 'Popups, pause screen and nudge never hide or stack on each other (~1 min)' },
   'session-rules': { run: sessionRules, about: 'Session rules toggle in the popup reaches the page (~10s)' },
   'popup-time': { run: popupTime, about: 'The popup\'s time left keeps step with the page timer (~40s)' },
   'instant-start': { run: instantStart, about: 'A start countdown of 0 lets the used dot drain first (~5s)' },

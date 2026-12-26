@@ -1,6 +1,6 @@
 # WebTime features
 
-Updated 2026-12-19 15:39, at 3.1.60.
+Updated 2026-12-26 12:48, at 3.1.74.
 
 What a user can do with WebTime, how to reach it, and how to drive it. Read
 this before adding anything: if it's already here, extend it instead of
@@ -37,7 +37,7 @@ both, not that both have been driven.
 - **Drive:** `npm run drive -- <scenario>` loads `dist-chrome/` into
   Playwright's Chromium (new headless mode), serves a page on a free localhost
   port, and drives one feature: `track` (the default), `nudges`, `end-early`,
-  `average-popup`, `session-rules`, `wind-down`, `overview`, `past-day`,
+  `average-popup`, `one-dialog`, `session-rules`, `wind-down`, `overview`, `past-day`,
   `global-settings`, `export`, `popup-time`,
   `instant-start`, `a11y` (axe-core's WCAG 2.2 AA rules on the dropdown and the
   on-page dialogs, and the dialogs' keyboard handling), or `all`. Each prints the page's overlays

@@ -1,6 +1,6 @@
 # Nudges
 
-Updated 2026-12-06 19:38, at 3.1.33.
+Updated 2026-12-26 12:48, at 3.1.74.
 
 A brief reminder during a session: the corner timer swells to 7× its size for
 half a second while the page blurs and media pauses, then shrinks back.
@@ -18,6 +18,7 @@ half a second while the page blurs and media pauses, then shrinks back.
 - None in the first minute or the final 60 seconds (wind-down owns those);
   one that would land there is dropped.
 - 0 ("Off") turns nudges off.
+- Skipped on a page with a WebTime dialog up, which has the attention already.
 - A missed nudge (worker asleep) fires once when it next can, not in a burst.
 
 ## How to get to it
