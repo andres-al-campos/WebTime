@@ -898,6 +898,8 @@ function showGate(state: ShowGateMessage): void {
   if (gateStartSentAt) {
     gateStartSentAt = 0;
     gateView = 'gate';
+    // It faded out when the start was sent.
+    if (gateDialog) gateDialog.style.opacity = '1';
   }
 
   // Held before the others close, so the blur never lets go between them.

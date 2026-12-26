@@ -1629,6 +1629,7 @@ async function oneDialog(opts) {
   const expect = async (page, dialogs, when) => {
     await settle(page);
     const now = await seen(page);
+    if (process.env.DRIVE_SHOTS) await page.screenshot({ path: `${process.env.DRIVE_SHOTS}/${when.replace(/\W+/g, '-')}.png` });
     const want = { dialogs, blur: dialogs !== '' };
     console.log(`  ${when}: sees "${now.dialogs || 'no dialog'}"${now.blur ? ' on blur' : ''}, verdict ${run.lastVerdict()}`);
     if (now.dialogs === want.dialogs && now.blur === want.blur) return true;
@@ -1696,6 +1697,21 @@ async function oneDialog(opts) {
     await first.bringToFront();
     ok.push(await expect(first, '', 'first tab, next session started'));
     ok.push(await clockRuns(first, 'first tab, next session started'));
+  } finally {
+    await run.close();
+  }
+
+  try {
+    console.log('  4. leaving for another site while a start counts down');
+    run = await startRun({ ...opts, storage: rules({ sessionLimitEnabled: true, sessionLimit: 10 }) });
+    const page = await openPage(run, { gate: false });
+    await page.locator('.web-time-gate-ok').click();
+    const other = await run.context.newPage();
+    await other.goto(run.pageUrl.replace('localhost', '127.0.0.1'));
+    await other.bringToFront();
+    await other.waitForTimeout(5000);
+    await page.bringToFront();
+    ok.push(await expect(page, 'gate', 'back on the tab'));
   } finally {
     await run.close();
   }
