@@ -3,7 +3,6 @@
 // the end-session shortcut. `npm run drive -- one-dialog` shows it in a browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const bundled = await build({
@@ -63,20 +62,5 @@ test('nothing else opens over a dialog', () => {
       assert.equal(dialogsToClose(next, [up]), null, `${next} over ${up}`);
     }
     assert.deepEqual(dialogsToClose(next, []), []);
-  }
-});
-
-test('content.ts reaches the blur only through the screen', () => {
-  const content = readFileSync('src/content.ts', 'utf8');
-  for (const [name, expected] of [['showBlurOverlay', 2], ['hideBlurOverlay', 2], ['blockKeyboard', 3]]) {
-    // showBlurOverlay: defined and handed to createScreen. blockKeyboard also
-    // once by a superseded copy of the script, standing down.
-    const uses = content.split('\n')
-      .filter((l) => !l.trim().startsWith('//'))
-      .join('\n')
-      .match(new RegExp(`\\b${name}\\b`, 'g')) ?? [];
-    assert.equal(uses.length, expected,
-      `content.ts uses ${name} ${uses.length} times, not ${expected}. Don't call it from a dialog: ` +
-      `use screen.hold() and screen.release(), so closing one can't hide another.`);
   }
 });

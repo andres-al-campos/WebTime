@@ -3,11 +3,6 @@
 // Cooldowns compound with the session count, so this was reachable in normal
 // use — but only after enough sessions in a day that nobody hits it while
 // testing a change.
-//
-// Two tests: the arithmetic one pins the rollover, the source-text one refuses
-// to let a second countdown formatter reappear in content.ts. The second is
-// blunt for the reason background-wiring.test.mjs is — nothing throws when a
-// countdown displays 276:00, so only a browser at the right moment shows it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,23 +45,4 @@ test('formatClock pads seconds, and minutes only after an hour', () => {
 test('formatClock floors, and never renders a negative', () => {
   assert.equal(formatClock(90.9), '1:30');
   assert.equal(formatClock(-5), '0:00');
-});
-
-test('the gate wait clock uses the shared formatter, not a local one', () => {
-  const src = readFileSync('src/content.ts', 'utf8');
-  // The bug was a second, subtly different implementation living alongside the
-  // shared one. Any locally-defined countdown/clock formatter is that bug.
-  // formatTimeAdaptive is deliberately exempt: it zero-pads minutes so the
-  // corner timer doesn't change width crossing 9:59, which formatClock's
-  // unpadded "10:00" would. Everything else should use the shared one.
-  const localFormatter = /function\s+format(Countdown|Clock|Duration|CooldownDuration)\s*\(/.exec(src);
-  assert.equal(
-    localFormatter,
-    null,
-    `content.ts defines its own ${localFormatter?.[0]} — use formatClock from shared/utils.ts`
-  );
-  // And the countdown element must actually be fed by it.
-  const wait = /q\('clock'\)\.textContent = refills \? (\w+)\(Math\.ceil/.exec(src);
-  assert.ok(wait, 'could not find the wait clock on the gate');
-  assert.equal(wait[1], 'formatClock');
 });

@@ -1,85 +1,12 @@
-// The two popup gates freeze the clock while a modal is up, and must not
-// strand it frozen when the modal closes.
-//
-// clock-gates.test.mjs already proves a raised flag stops the clock. What it
-// cannot see is the wiring: whether every OPEN has a CLOSE that clears the same
-// flag, and whether both re-run the gate afterwards. Those live in
-// background.ts's message dispatch, which needs a browser to execute — so this
-// asserts against the source instead.
-//
-// A source-level test is a blunt instrument and only as good as its patterns.
-// It is here because the failure it guards against is bad and silent: a popup
-// that sets the flag but never clears it leaves the timer frozen for the rest
-// of the session, with nothing on screen to say why.
+// Rules about background.ts that only show as lost data: what is written, and in
+// what order, at a day's end or with a store this build can't read. It needs a
+// browser to run, so these read the source. What a person can see go wrong is
+// driven in a browser instead (scripts/drive/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync('src/background.ts', 'utf8');
-
-/** The gate each popup message pair drives. Holds the OWNING TAB's id rather
- *  than a boolean, so the gate can be released when that tab goes away without
- *  sending its CLOSE — see the dialog-gate tests at the bottom of this file. */
-const GATES = [
-  { open: 'END_SESSION_CONFIRM_OPEN', close: 'END_SESSION_CONFIRM_CLOSE', flag: 'endSessionConfirmTabId' },
-  { open: 'AVERAGE_POPUP_OPEN', close: 'AVERAGE_POPUP_CLOSE', flag: 'averagePopupTabId' },
-];
-
-/** One handler's body from the messageHandlers table, up to the next entry. */
-function branchBody(type) {
-  const at = src.indexOf(`[MSG.${type}]:`);
-  assert.notEqual(at, -1, `no handler entry for ${type}`);
-  const rest = src.slice(at);
-  const next = rest.indexOf('\n  [MSG.', 1);
-  return next === -1 ? rest : rest.slice(0, next);
-}
-
-for (const { open, close, flag } of GATES) {
-  test(`${open} records the owning tab and re-runs the gate`, () => {
-    const body = branchBody(open);
-    assert.match(body, new RegExp(`${flag}\\s*=\\s*sender\\.tab\\.id`),
-      `${open} must record WHICH tab opened it, or the gate has no owner to release`);
-    assert.match(body, /syncClock\(\)/, `${open} must call syncClock() so the freeze takes effect now`);
-  });
-
-  test(`${close} clears ${flag} and re-runs the gate`, () => {
-    const body = branchBody(close);
-    assert.match(body, new RegExp(`${flag}\\s*=\\s*null`), `${close} must set ${flag} = null`);
-    assert.match(body, /syncClock\(\)/, `${close} must call syncClock() or the clock stays frozen`);
-  });
-}
-
-test('each popup gate is written only by its own pair and the release path', () => {
-  // A writer beyond these would make the gate's lifetime impossible to reason
-  // about from the dispatch alone — the shape that produced two deciders for
-  // the clock, where one caller set state another was responsible for.
-  //
-  // Three writes now, not two: OPEN, CLOSE, and releaseDialogGates() — the one
-  // path that clears a gate whose tab can no longer send CLOSE.
-  for (const { flag } of GATES) {
-    // Exclude the declaration; only reassignments count.
-    const writes = src.match(new RegExp(`(?<!let\\s)${flag}\\s*=\\s*(sender\\.tab\\.id|null)`, 'g')) || [];
-    assert.equal(writes.length, 3,
-      `${flag} should be written by OPEN, by CLOSE, and by releaseDialogGates only`);
-  }
-});
-
-test('dispatch is a table, so a duplicate type cannot run two handlers', () => {
-  // Was an if/else chain, where a type string repeated in two branches ran only
-  // the first and the second was dead — invisible at runtime. As a keyed table
-  // a duplicate is a duplicate object key, which TypeScript rejects outright,
-  // so this asserts the table is still a table rather than re-checking chaining.
-  assert.match(src, /const messageHandlers: \{/,
-    'the dispatch must stay a keyed table, not an if/else chain');
-  assert.doesNotMatch(src, /} else if \(message\.type === MSG\./,
-    'a chained branch has reappeared alongside the table; there must be one dispatch');
-
-  // Exhaustive over ExtensionMessage via a mapped type: a new message type
-  // fails to compile until it is handled or explicitly ignored, which is what
-  // stops a type from being added and silently never dispatched.
-  assert.match(src, /\[K in ExtensionMessage\['type'\]\]/,
-    'the table must be keyed by a mapped type over ExtensionMessage to stay exhaustive');
-});
 
 // --- debug logging ---------------------------------------------------------
 
@@ -372,52 +299,6 @@ test('every UIManager method chart-builder calls is actually exported', () => {
   }
 });
 
-// ── Dialog gates must not outlive the tab that opened them ──────────────────
-// Reported as: timer frozen on ALL sites after a tab sat in an unfocused window
-// for hours; only reinstalling fixed it. These two gates sit above every other
-// signal in shouldClockRun, so one left set stops the clock everywhere, and it
-// lives in memory so only an extension reload clears it.
-//
-// The old shape was a bare boolean set by OPEN and cleared only by a CLOSE from
-// the same tab. A discarded, crashed, or closed tab never sends CLOSE.
-test('the dialog gates are owned by a tab, not global booleans', () => {
-  assert.doesNotMatch(src, /let endSessionConfirmOpen = false;/,
-    'a bare boolean cannot be released when its tab goes away');
-  assert.doesNotMatch(src, /let averagePopupOpen = false;/,
-    'a bare boolean cannot be released when its tab goes away');
-  assert.match(src, /let endSessionConfirmTabId: number \| null = null;/);
-  assert.match(src, /let averagePopupTabId: number \| null = null;/);
-
-  // OPEN must record the sender, or there is no owner to release.
-  const open = /END_SESSION_CONFIRM_OPEN\]:[\s\S]{0,400}?syncClock\(\);/.exec(src);
-  assert.ok(open, 'the OPEN handler must be findable');
-  assert.match(open[0], /sender\.tab\?\.id/, 'OPEN must record which tab opened the dialog');
-});
-
-test('every way a tab can vanish releases its dialog gate', () => {
-  assert.match(src, /function releaseDialogGates\(tabId: number\): void/,
-    'one release path, so the three call sites cannot drift');
-
-  // A released gate must re-evaluate the clock, or the freeze persists until
-  // some unrelated event happens to call syncClock.
-  const fn = /function releaseDialogGates[\s\S]*?\n\}/.exec(src);
-  assert.match(fn[0], /syncClock\(\)/, 'releasing must resync the clock');
-
-  // Tab closed.
-  const removed = /function handleTabRemoved[\s\S]*?\n\}/.exec(src);
-  assert.match(removed[0], /releaseDialogGates\(tabId\)/, 'tab close must release');
-
-  // Navigated away — including to an untrackable url, which never produces a
-  // CONTENT_SCRIPT_READY.
-  const updated = /function handleTabUpdated[\s\S]*?changeInfo\.url !== undefined\) \{[\s\S]{0,300}/.exec(src);
-  assert.match(updated[0], /releaseDialogGates\(tabId\)/, 'navigation must release');
-
-  // Fresh content script: the old page and its dialog are gone.
-  const ready = /CONTENT_SCRIPT_READY[\s\S]{0,400}?trackedTabIds\.add/.exec(src);
-  assert.match(ready[0], /releaseDialogGates\(sender\.tab\.id\)/,
-    'a reloaded page must release the gate its predecessor held');
-});
-
 // Every history store is read through a guarded reader, and every write to
 // one is skipped while that read refused. The failure this pins: an unreadable
 // store reads as empty, and the next save writes that emptiness over the real
@@ -620,15 +501,6 @@ test('the clock gate and syncGate both wait for the stored state', () => {
     'init must set stateLoaded only after loadSessionState and loadBudgets');
 });
 
-// A dialog held the clock from whatever tab it was in, so a confirm left open
-// in a tab you'd moved on from froze every timer in the browser.
-for (const { flag } of GATES) {
-  test(`${flag} holds the clock only while its tab is the active one`, () => {
-    const verdict = src.slice(src.indexOf('function currentClockVerdict'), src.indexOf('function shouldClockRun'));
-    assert.match(verdict, new RegExp(`${flag}\\s*===\\s*activeTabId`),
-      `currentClockVerdict must compare ${flag} with activeTabId: a dialog in a tab you are not on must not freeze the clock everywhere.`);
-  });
-}
 
 // Switching browser windows fires no tab activation. Without this the clock
 // counted the window just left, which only shows with two real windows open.

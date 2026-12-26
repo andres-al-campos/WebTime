@@ -135,10 +135,11 @@ format and the on-disk keys: change a key and existing users' data is orphaned.
 Test files bundle sources *without* esbuild's `define`, so anything reading
 `__WEBTIME_DEBUG__` needs the `typeof` guard in `utils.ts`.
 
-A few tests in `background-wiring.test.mjs` assert against `background.ts` as
-source text. That is blunt and only as good as its patterns — used where the
-failure is silent and needs a browser to reproduce (a popup gate that freezes
-the clock forever).
+A test earns its place if it fails when the behavior breaks and still passes
+when only the code's shape changes. So check what a person can see in a drive
+(`scripts/drive/`), and use `npm test` for rules and arithmetic. A test that
+reads the source is for what a drive can't reach, like a write order that only
+loses data at a day's end, or a rule forbidding something everywhere.
 
 **Always verify a new test fails when the code is broken.** Two tests written in
 one session were green and useless until checked.

@@ -1,6 +1,6 @@
 # 7-day average popup
 
-Updated 2026-12-26 12:48, at 3.1.74.
+Updated 2026-12-26 13:40, at 3.1.74.
 
 A one-time check-in when today's time on a site reaches 80% of your trailing
 7-day average for it.
@@ -39,4 +39,5 @@ popup up; after Enter, verdict `running` and the timer moving (`⏱ 09:09`).
 - The rules-on and full-week requirements make it rare; a missing popup is
   usually one of those, not a bug.
 - The heading is one nowrap line in a 302px box. Title Case is wide: measure
-  new wording in a browser before changing it (`test/popup-copy.test.mjs`).
+  new wording in a browser before changing it (`npm run drive -- average-popup`
+  fails on a heading wider than its box).

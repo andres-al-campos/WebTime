@@ -768,6 +768,16 @@ async function averagePopup(opts) {
         'the popup must hold the clock: check AVERAGE_POPUP_OPEN and the average-popup gate.');
     }
 
+    // The heading is one line in a fixed box, and longer words or bigger type spill out.
+    const spill = await page.evaluate(() => {
+      const title = __wtq('.web-time-average-popup-overlay').firstElementChild;
+      return title.scrollWidth - title.clientWidth;
+    });
+    if (spill > 0) {
+      return fail(`The average popup's heading is ${spill}px wider than its box.`,
+        'shorten the heading or lower its size in createAveragePopupOverlay (content.ts).');
+    }
+
     // Enter continues: with focus on Continue that's the button's own click,
     // and with focus knocked off it (a click on the blurred page) the popup's
     // key handler. Blurring first exercises the second; the first is the platform's.
@@ -1665,6 +1675,16 @@ async function oneDialog(opts) {
     await send('NUDGE');
     await page.waitForTimeout(3000);
     ok.push(await expect(page, 'average-popup', 'after the nudge'));
+
+    // Another host name is another site. The popup holds the clock only on its
+    // own tab, or one left open froze every timer in the browser.
+    const other = await run.context.newPage();
+    await other.goto(run.pageUrl.replace('localhost', '127.0.0.1'));
+    await other.bringToFront();
+    other.timeline = [];
+    other.openedAt = Date.now();
+    await stay(other, 3);
+    ok.push(await clockRuns(other, 'another site, the popup still open behind'));
   } finally {
     await run.close();
   }
@@ -1679,6 +1699,23 @@ async function oneDialog(opts) {
     ok.push(await clockRuns(page, 'after Continue'));
     await page.keyboard.press('Control+e');
     ok.push(await expect(page, 'end-session', 'after Ctrl+E'));
+    await page.keyboard.press('Escape');
+    ok.push(await expect(page, '', 'after cancelling the confirm'));
+    ok.push(await clockRuns(page, 'after cancelling the confirm'));
+
+    // A reload takes the dialog with it, and the page never says it closed.
+    await page.keyboard.press('Control+e');
+    await settle(page);
+    await page.reload();
+    ok.push(await expect(page, '', 'after reloading with the confirm open'));
+    ok.push(await clockRuns(page, 'after reloading with the confirm open'));
+
+    // Twice at once: the timer's text holds still during a nudge and must tick again.
+    await send('NUDGE');
+    await send('NUDGE');
+    await page.waitForTimeout(3000);
+    ok.push(await expect(page, '', 'after two nudges at once'));
+    ok.push(await clockRuns(page, 'after two nudges at once'));
   } finally {
     await run.close();
   }
