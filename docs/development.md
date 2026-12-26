@@ -109,9 +109,12 @@ Every pure module has a suite; the two that matter most are
 and [`session-model`](../test/session-model.test.mjs).
 
 A few suites, notably [`background-wiring`](../test/background-wiring.test.mjs),
-assert against `background.ts` as source text. That is blunt, and used only
-where the failure is silent and needs a browser to reproduce, such as a dialog
-gate that freezes the clock forever.
+assert against `background.ts` as source text. That is blunt, and used only for
+what a browser drive can't reach, such as the order of writes at a day's end.
+
+What you can see or click is checked in a real browser instead:
+`./build.sh check --drives` runs every scenario in
+[`scripts/drive/`](../scripts/drive/) (about 10 minutes, Chrome only).
 
 ```bash
 npm test
