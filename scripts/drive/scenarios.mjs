@@ -5,6 +5,7 @@
 import {
   cardText, fail, localDate, openPage, openPopup, pass, passGate, readNudges, readTimer, stay, startRun,
 } from './lib.mjs';
+import { dropdownDays, dropdownSettings, dropdownStorage } from './dropdown.mjs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
@@ -1777,6 +1778,9 @@ export const scenarios = {
   'site-css': { run: siteCss, about: 'A site\'s own CSS leaves the pause screen as drawn (~8s)' },
   'toolbar-icon': { run: toolbarIcon, about: 'The toolbar icon is lighter while the dropdown is open (~5s)' },
   'global-settings': { run: globalSettings, about: 'Global settings save from the gear sheet (~5s)' },
+  'dropdown-days': { run: dropdownDays, about: 'Clicking bars: past sessions, today, the chart kept (~6s)' },
+  'dropdown-settings': { run: dropdownSettings, about: 'Zero as a word, the inactivity floor, the end-session shortcut (~8s)' },
+  'dropdown-storage': { run: dropdownStorage, about: 'A newer version\'s store, and the nearly-full banner (~10s)' },
   export: { run: exportData, about: 'Your data: summary and Export download (~5s)' },
   a11y: { run: a11y, about: 'axe finds no WCAG 2.2 AA violation; dialogs work from the keyboard (~30s)' },
 };

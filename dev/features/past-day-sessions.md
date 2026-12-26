@@ -1,6 +1,6 @@
 # Past-day sessions
 
-Updated 2026-12-17 20:40, at 3.1.33.
+Updated 2026-12-26 14:04, at 3.1.74.
 
 Look back at how a past day's sessions went on a site.
 
@@ -21,6 +21,8 @@ Look back at how a past day's sessions went on a site.
 Dropdown → site view → click a past bar on the chart.
 
 ## Driving it
+
+`npm run drive -- dropdown-days` also covers its edge cases.
 
 Preconditions: `./build.sh`; `webTimeSessionHistory` holding a past day's
 sessions for a site.

@@ -173,132 +173,6 @@ test('rollover stays synchronous', () => {
   assert.ok(!/\bawait\b/.test(functionBody('returnUnused')), 'returnUnused must stay synchronous');
 });
 
-// ---------------------------------------------------------------------------
-// PAST-DAY PANEL BRANCH
-//
-// The detail panel now has two shapes, and the failure mode is a mix: today's
-// live session card left standing beside a past day's finished cards, both
-// claiming to describe the same day. Nothing throws — it just lies.
-// ---------------------------------------------------------------------------
-
-const ui = readFileSync('src/popup/ui-manager.ts', 'utf8');
-
-/** The body of a named function in ui-manager.ts, matched by brace column. */
-function uiBody(name) {
-  const at = ui.indexOf(`function ${name}(`);
-  assert.notEqual(at, -1, `no function ${name}`);
-  return ui.slice(at, ui.indexOf('\n}', at));
-}
-
-test('a past day renders session cards instead of the live session card', () => {
-  const body = uiBody('updateDetailPanel').replace(/\/\/[^\n]*/g, '');
-  const branch = body.indexOf('if (selectedDate)');
-  assert.notEqual(branch, -1, 'renderDetailView must branch on the selected date');
-  // Search from the branch: renderSessionCard also appears in the no-domain
-  // guard above it, which is neither of the two shapes under test.
-  const after = body.slice(branch);
-  const live = after.indexOf('renderSessionCard(');
-  const past = after.indexOf('renderPastDayCards(');
-  const elseAt = after.indexOf('} else {');
-  assert.notEqual(past, -1, 'the past-day branch must render the session cards');
-  assert.notEqual(live, -1, 'the today branch must still render the live card');
-  assert.ok(past < elseAt, 'renderPastDayCards belongs in the selectedDate branch');
-  assert.ok(live > elseAt, 'renderSessionCard belongs in the else (today) branch');
-});
-
-test('today is not treated as a past day', () => {
-  // Locking today's bar must fall through to the live cards; rendering today as
-  // a finished day would hide the running session behind a summary of itself.
-  const body = uiBody('lockedDetailDate').replace(/\/\/[^\n]*/g, '');
-  assert.match(body, /getLocalDateStr\(AppState\.dayResetMinutes\)/,
-    'lockedDetailDate must compare the locked day against today');
-  assert.match(body, /return null/, 'today must resolve to null (the today branch)');
-});
-
-test('a day with no recorded sessions renders an empty state, not a gap', () => {
-  // Permanent condition: every day before history recording started has none,
-  // as does any day browsed without a session. Returning [] leaves the panel
-  // blank under the usage card, which reads as a failed render.
-  const cards = readFileSync('src/popup/past-day-cards.ts', 'utf8');
-  const at = cards.indexOf('export function renderPastDayCards(');
-  assert.notEqual(at, -1, 'no renderPastDayCards');
-  const body = cards.slice(at, cards.indexOf('\n}', at)).replace(/\/\/[^\n]*/g, '');
-  assert.match(
-    body,
-    /records\.length === 0/,
-    'renderPastDayCards must special-case the empty day',
-  );
-  assert.ok(
-    /return \[emptyState\(\)\]/.test(body),
-    'the empty day must render an empty state rather than returning []',
-  );
-});
-
-test('clicking a detail bar updates the panel without rebuilding the chart', () => {
-  // renderDetailView constructs a new Chart, which replays the grow-from-zero
-  // entry animation. Calling it from the click handler made every bar click
-  // re-animate the whole chart. The general view has always updated only its
-  // panel; this keeps the two consistent.
-  const cb = readFileSync('src/popup/chart-builder.ts', 'utf8');
-  const at = cb.indexOf('export function buildDetailViewChart(');
-  assert.notEqual(at, -1, 'no buildDetailViewChart');
-  const body = cb.slice(at, cb.indexOf('\n}', at)).replace(/\/\/[^\n]*/g, '');
-  const click = body.indexOf('onClick:');
-  assert.notEqual(click, -1, 'the detail chart must handle clicks');
-  const handler = body.slice(click);
-  assert.ok(
-    !handler.includes('renderDetailView'),
-    'the detail click handler must not call renderDetailView — it rebuilds the ' +
-    'chart and re-animates it on every click',
-  );
-  assert.match(handler, /selectDetailDay\(/,
-    'the click must go through selectDetailDay, which owns lock + highlight + panel');
-});
-
-test('a day is always selected in the detail view', () => {
-  // The panel always describes some day, so a bar must always carry the
-  // highlight. Deselecting means selecting today, not clearing the lock —
-  // an unlocked detail view would show today's panel with no bar marked.
-  const body = uiBody('renderDetailView').replace(/\/\/[^\n]*/g, '');
-  assert.match(
-    body,
-    /AppState\.lockedDayIndex === null[\s\S]*?AppState\.lockDay\(/,
-    'renderDetailView must default the selection to today when nothing is locked',
-  );
-  const cb = readFileSync('src/popup/chart-builder.ts', 'utf8');
-  const at = cb.indexOf('export function buildDetailViewChart(');
-  const handler = cb.slice(at, cb.indexOf('\n}', at)).replace(/\/\/[^\n]*/g, '');
-  assert.ok(
-    !/AppState\.unlockDay\(\)/.test(handler),
-    'the detail click must not clear the lock; deselecting selects today',
-  );
-});
-
-test('every UIManager method chart-builder calls is actually exported', () => {
-  // chart-builder reaches UIManager through the global, so a missing export is
-  // `undefined` at runtime, not a compile error — the bar-click handler died
-  // exactly this way. The type is now imported type-only so tsc checks the
-  // shape; this pins the runtime half, which tsc cannot see.
-  const cb = readFileSync('src/popup/chart-builder.ts', 'utf8').replace(/\/\/[^\n]*/g, '');
-  const called = new Set(
-    [...cb.matchAll(/UIManager\.(\w+)\(/g)].map(m => m[1]),
-  );
-  assert.ok(called.size > 0, 'expected chart-builder to call UIManager');
-
-  const uiSrc = readFileSync('src/popup/ui-manager.ts', 'utf8');
-  const at = uiSrc.indexOf('export const UIManager = {');
-  assert.notEqual(at, -1, 'no UIManager export object');
-  const exported = uiSrc.slice(at, uiSrc.indexOf('};', at));
-
-  for (const name of called) {
-    assert.match(
-      exported,
-      new RegExp(`(^|[\\s,{])${name}\\s*[,\\n]`),
-      `UIManager.${name}() is called from chart-builder but not in the export object`,
-    );
-  }
-});
-
 // Every history store is read through a guarded reader, and every write to
 // one is skipped while that read refused. The failure this pins: an unreadable
 // store reads as empty, and the next save writes that emptiness over the real
@@ -386,22 +260,6 @@ test('a save during another save keeps its time and is written after', () => {
     'the save in flight must run the one that was asked for');
 });
 
-test('the popup reads both stores through the guarded readers', () => {
-  // A popup that reads ?.timeHistory directly would draw a newer build's data
-  // with this build's assumptions, and export empty stand-ins as a backup.
-  const init = readFileSync('src/popup/popup-init.ts', 'utf8');
-  assert.match(init, /readTrackedTime\(storedData\[STORAGE\.TRACKED_TIME\]\)/);
-  assert.match(init, /readStored\(storedData\[STORAGE\.SESSION_HISTORY\]\)/);
-  assert.doesNotMatch(init, /\[STORAGE\.TRACKED_TIME\]\?\.timeHistory/,
-    'no unguarded read of the tracked-time store');
-  assert.match(init, /storedByNewerVersion = tracked\.fromFuture \|\| sessions\.fromFuture/);
-
-  const panel = readFileSync('src/popup/storage-panel.ts', 'utf8');
-  const exp = /function downloadExport[\s\S]*?\n\}/.exec(panel);
-  assert.match(exp[0], /if \(AppState\.storedByNewerVersion\) return;/,
-    'export must refuse to write empty stand-ins as a backup');
-});
-
 test('the tracked-time store is read and written under the same key', () => {
   // A literal here and STORAGE.TRACKED_TIME there would read one key and write
   // another: the history would look permanently empty and silently duplicate.
@@ -410,46 +268,6 @@ test('the tracked-time store is read and written under the same key', () => {
     'the write must use the protocol constant, not a bare trackedTime literal');
   assert.match(save[0], /version: TRACKED_TIME_VERSION/,
     'the written version must be the constant the reader compares against');
-});
-
-test('the storage banner is outside the view-switching container', () => {
-  // The general/detail switch is a class swap on .pages-container. A banner
-  // nested inside it would vanish on one of the two views, which is the exact
-  // thing this banner must not do — and it would look fine in whichever view
-  // happened to be open when it was tested.
-  const html = readFileSync('extension/popup/popup.html', 'utf8');
-  const banner = html.indexOf('id="storage-banner"');
-  // The real element, not the word in a comment that explains this rule.
-  const container = html.indexOf('<main class="pages-container');
-  assert.ok(banner !== -1, 'the banner must exist in the popup markup');
-  assert.ok(container !== -1, 'the carousel container must exist');
-  assert.ok(banner < container,
-    'the banner must come before .pages-container, not inside it');
-
-  // Both export affordances have to be wired, not just the settings one.
-  assert.ok(html.includes('id="storage-banner-export"'), 'banner needs its export control');
-  assert.ok(html.includes('id="export-data-btn"'), 'settings needs its export control');
-
-  const panel = readFileSync('src/popup/storage-panel.ts', 'utf8');
-
-  // The message is written from TS because the percentage is live. If the id
-  // the panel looks up is not the id in the markup, the banner shows an empty
-  // amber bar — visible, wrong, and saying nothing.
-  assert.ok(html.includes('id="storage-banner-text"'),
-    'the banner text element needs the id the panel fills');
-  assert.match(panel, /getElementById\('storage-banner-text'\)/,
-    'the panel must fill the banner text');
-  assert.match(panel, /percentFull\(bytes\)/, 'the message must carry the live percentage');
-  // Inside the message, not just anywhere in the file — the word 'settings'
-  // appears in this module for other reasons.
-  const msg = /text\.textContent =([\s\S]*?);/.exec(panel);
-  assert.ok(msg, 'the banner message must be findable');
-  assert.match(msg[1], /settings/i, 'the message must point at the settings export');
-
-  for (const id of ['storage-banner-export', 'export-data-btn']) {
-    assert.match(panel, new RegExp(`getElementById\\('${id}'\\)[\\s\\S]{0,60}addEventListener`),
-      `${id} must have a click handler`);
-  }
 });
 
 test('clockStart refuses to start unless the gates allow it', () => {

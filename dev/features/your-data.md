@@ -1,6 +1,6 @@
 # Your data
 
-Updated 2026-12-17 20:40, at 3.1.33.
+Updated 2026-12-26 14:04, at 3.1.74.
 
 All data stays in the browser. You can see how much is stored and export it.
 
@@ -19,6 +19,8 @@ All data stays in the browser. You can see how much is stored and export it.
 Dropdown → gear → "Your data". The banner appears on its own near the limit.
 
 ## Driving it
+
+`npm run drive -- dropdown-storage` also covers its edge cases.
 
 Preconditions: `./build.sh`; some history.
 

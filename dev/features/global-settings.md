@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-23 17:14, at 3.1.74.
+Updated 2026-12-26 14:04, at 3.1.74.
 
 Settings that apply to every site.
 
@@ -39,6 +39,8 @@ Dropdown → gear icon (top right). The sheet slides over the right half; the ge
 turns and lights blue while it is open, and closes it again. Clicking the chart leaves it open.
 
 ## Driving it
+
+`npm run drive -- dropdown-settings` also covers its edge cases.
 
 Preconditions: `./build.sh`.
 
