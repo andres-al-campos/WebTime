@@ -14,7 +14,7 @@ Free and open source · [Build from source](#option-2-build-from-source)
 
 </div>
 
-A browser extension that turns browsing into sessions you start on purpose. When a session ends, the site rests for a cooldown; end one early and the unused time rolls over. The tools are strict enough to actually lower usage and lenient enough that you keep the extension installed.
+A browser extension that turns browsing into sessions you start on purpose. When a session ends, the site goes on cooldown; end one early and the unused time rolls over. The tools are strict enough to actually lower usage and lenient enough that you keep the extension installed.
 
 ## Why WebTime
 
