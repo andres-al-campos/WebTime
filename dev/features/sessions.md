@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-27 23:02, at 3.1.74.
+Updated 2026-12-27 23:26, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -91,9 +91,10 @@ cost of a start, an early end past a full bank, the wait and a budget stored
 by the refilling design.
 `npm run drive -- end-early` checks the cooldown and what an early end banks.
 
-Last driven: 2026-12-22, Chrome headless: all 20 drives after the press
-crossfades. `daily-row` times the counts on a real press, and frames of the press
-were looked at. Not watched as moving video, and not driven on Firefox.
+Last driven: 2026-12-27, Chrome headless: every drive passed but `a11y`, which fails on the white
+text of Start Session against the main blue (about 3.7:1), as it did before the press rolls.
+`daily-row` times the counts on a real press, and paused frames of the roll were looked at.
+Floorp runs the build (3.1.120), where the owner approved it. A two-line title rolling was not looked at.
 
 2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
 over "3/3 sessions left" with 2 banked from the day before, an early end
