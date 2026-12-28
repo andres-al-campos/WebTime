@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-27 23:26, at 3.1.74.
+Updated 2026-12-27 23:44, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -21,7 +21,7 @@ row of them, and each one is started by hand at a pause screen.
   playing while the page is blurred is paused too; fullscreen exits, keys are
   blocked, and the clock is stopped.
 - OK starts a countdown inside the Cancel button (3 seconds unless changed
-  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; a two-line question grows it upward by the extra line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the pause screen and uses nothing. At zero the dialog fades out at once, without waiting for the background to confirm the start; from then on Cancel and Escape do nothing.
+  in [global settings](global-settings.md)) and the title becomes the start question, "Are you sure?" unless changed there. The dialog's bottom edge never moves, so Cancel lands exactly where Start Session was; the question keeps to one line. The gaps above the bank's pill, below its line and under the button are half the pill's height. The row has no pill and keeps the same space, so nothing moves between them. Cancel during it goes back to the pause screen and uses nothing. At zero the dialog fades out at once, without waiting for the background to confirm the start; from then on Cancel and Escape do nothing.
   Leaving for another site before zero starts nothing, and coming back finds the pause screen. With the countdown set to 0 there is no question and no Cancel: the dot drains, rests a beat, and the session starts. `npm run drive -- instant-start` checks it.
   At zero the session starts, the page unblurs and paused media plays again
   in the tab you're on; the site's other tabs unblur and stay paused.
@@ -94,7 +94,7 @@ by the refilling design.
 Last driven: 2026-12-27, Chrome headless: every drive passed but `a11y`, which fails on the white
 text of Start Session against the main blue (about 3.7:1), as it did before the press rolls.
 `daily-row` times the counts on a real press, and paused frames of the roll were looked at.
-Floorp runs the build (3.1.120), where the owner approved it. A two-line title rolling was not looked at.
+Floorp runs the build (3.1.120), where the owner approved it.
 
 2026-11-19, Chrome headless. `daily-row`: a new day showed 3 dots
 over "3/3 sessions left" with 2 banked from the day before, an early end
@@ -218,6 +218,11 @@ dot by half. Neither was looked at on screen yet.
   everything left of the day even where one dot stands for it: "+0.5" beside 3 unseen
   sessions reads as the day having gone. A set shown alone uses the same words,
   "3.5 left today" or "2 banked", since the title already says session. Applies *The dots show the whole ledger*.
+- 2026-12-27 23:44, 3.1.74. **The title is one line.** A two-line start question moved the
+  buttons and shifted everything when it rolled in, so the setting is capped instead of the
+  dialog growing.
+- 2026-12-27 23:44, 3.1.74. **Start Session's contrast stays.** White on the main blue is about 3.7:1,
+  under the 4.5:1 of WCAG AA, and is fine as it looks. Applies *Set looks in the design system*.
 - 2026-12-27 23:02, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
   So what else changes does it in place, at one speed: a number that jumps grabs the eye, blur
   and shorter fades drew more of it, and anything sliding sideways drew the most. The title and

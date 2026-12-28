@@ -16,7 +16,7 @@ import {
   highlightBar,
   type DomainPieData
 } from './chart-builder.js';
-import { formatDuration, formatDurationHM, getLocalDateStr, formatDateWithDayOfWeek, dayResetMinutesOf, formatTimeOfDay, parseTimeOfDay, DEFAULT_START_COUNTDOWN_S, DEFAULT_START_QUESTION } from '../shared/utils.js';
+import { formatDuration, formatDurationHM, getLocalDateStr, formatDateWithDayOfWeek, dayResetMinutesOf, formatTimeOfDay, parseTimeOfDay, DEFAULT_START_COUNTDOWN_S, DEFAULT_START_QUESTION, START_QUESTION_MAX } from '../shared/utils.js';
 import { renderSessionCard, renderSessionSettingsCard, stepper } from './session-card.js';
 import { renderPastDayCards, backToTodayButton } from './past-day-cards.js';
 import { sessionsFor } from '../shared/session-history.js';
@@ -418,6 +418,7 @@ export async function loadSettings(): Promise<void> {
     const startQuestionEl = document.getElementById('start-question') as HTMLInputElement | null;
     if (startQuestionEl) {
       startQuestionEl.placeholder = DEFAULT_START_QUESTION;
+      startQuestionEl.maxLength = START_QUESTION_MAX;
       startQuestionEl.value = global.startQuestion ?? '';
       // Each keystroke: closing the popup doesn't fire a change event.
       startQuestionEl.oninput = () => void saveSettings();

@@ -15,6 +15,10 @@ test('the gate asks the question that was set', () => {
   assert.equal(startQuestionOf({ startQuestion: '  Worth it?  ' }), 'Worth it?');
 });
 
+test('a question saved before the cap is cut to it, to keep the title on one line', () => {
+  assert.equal(startQuestionOf({ startQuestion: 'Is this really how you want to spend this evening?' }), 'Is this really how you want to');
+});
+
 test('with nothing set, or only spaces, it asks the default', () => {
   for (const g of [undefined, {}, { startQuestion: '' }, { startQuestion: '   ' }]) {
     assert.equal(startQuestionOf(g), 'Are you sure?');

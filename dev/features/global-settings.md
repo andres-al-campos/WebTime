@@ -1,6 +1,6 @@
 # Global settings
 
-Updated 2026-12-26 14:04, at 3.1.74.
+Updated 2026-12-27 23:44, at 3.1.74.
 
 Settings that apply to every site.
 
@@ -22,8 +22,8 @@ row each.
 - Start countdown: 0–60s in 1s steps (default 3). How long the pause screen counts
   down after OK before the session starts; 0 starts it at once. Read when the
   pause screen is shown, so an open pause screen keeps the old value.
-- Ask before starting: the pause screen's title during that countdown, up to 70
-  characters so it fits on two lines. Blank asks "Are you sure?".
+- Ask before starting: the pause screen's title during that countdown, up to 30
+  characters so it stays on one line; a longer one saved earlier is cut to that. Blank asks "Are you sure?".
 - Nudges per session: 0–10 (default 1; 0 shows "Off"). See [nudges](nudges.md).
 - End session shortcut: click the field and press a combo; × disables it.
   Default Ctrl+E.

@@ -841,11 +841,9 @@ const GATE_ROLL_MASK = 'linear-gradient(transparent, #000 22%, #000 78%, transpa
 const GATE_START_PAUSE_MS = 100;
 // The gaps above and below the pill and its line, and under the buttons, are
 // half the pill's height: 24 + 23 title + 21 + 68 pill and line + 21 + 36
-// buttons + 21. A two-line question adds its line above, with the bottom edge
-// held, so Cancel lands exactly where Start Session was and a second click
-// can't miss.
+// buttons + 21. The title keeps to one line, so Cancel lands exactly where
+// Start Session was and a second click can't miss.
 const GATE_HEIGHT_PX = 214;
-const GATE_TITLE_LINE_PX = 23.4;
 let gateScreen: 'ready' | 'starting' | 'cooldown' | 'waiting' | null = null;
 let gateFadeTimer: ReturnType<typeof setTimeout> | null = null;
 let gateCountdownEndsAt = 0;
@@ -951,7 +949,7 @@ function buildGateDialog(): void {
 
   const title = makeEl('div', {
     className: 'web-time-gate-title',
-    style: 'font-size: 18px; font-weight: 600; color: #eee; line-height: 1.3; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;',
+    style: 'font-size: 18px; font-weight: 600; color: #eee; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
   });
   const dots = makeEl('div', {
     className: 'web-time-gate-dots',
@@ -1290,18 +1288,6 @@ function renderGate(): void {
       { color: 'transparent', offset: 0.5 },
       { backgroundColor: entering.style.backgroundColor, color },
     ], { duration: GATE_PRESS_MS });
-  }
-
-  // A two-line title grows the dialog upward, gliding there as the text arrives.
-  const extra = Math.max(0, q('title').offsetHeight - GATE_TITLE_LINE_PX);
-  const height = `${GATE_HEIGHT_PX + Math.round(extra)}px`;
-  if (gateDialog.style.height !== height) {
-    const was = gateDialog.offsetHeight;
-    gateDialog.style.height = height;
-    animateEl(gateDialog,
-      [{ height: `${was}px` }, { height }],
-      { duration: leaving ? GATE_PRESS_MS : GATE_TEXT_IN_MS, easing: 'cubic-bezier(.2,.8,.2,1)' },
-    );
   }
 
   // The wait's bar is how much of the day has gone; the cooldown's is what is

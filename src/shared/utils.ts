@@ -114,9 +114,13 @@ export const DEFAULT_START_COUNTDOWN_S = 3;
 
 export const DEFAULT_START_QUESTION = 'Are you sure?';
 
+/** About what fits on the pause screen's one title line. */
+export const START_QUESTION_MAX = 30;
+
 /** What the gate asks during the start countdown. A blank setting asks the default. */
 export function startQuestionOf(global?: { startQuestion?: string }): string {
-  return global?.startQuestion?.trim() || DEFAULT_START_QUESTION;
+  // A longer one saved before the cap reads as the cap.
+  return global?.startQuestion?.trim().slice(0, START_QUESTION_MAX).trimEnd() || DEFAULT_START_QUESTION;
 }
 
 /** Minutes past midnight as "HH:MM". */

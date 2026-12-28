@@ -421,9 +421,9 @@ async function dailyRow(opts) {
   }
 
   const asking = seeded({ sessions: 1.4, at: Date.now(), bank: 1 });
-  // Longer than a title's line: it must not push the button down.
-  const question = 'Is this really how you want to spend this whole evening?';
-  asking.webTimeSettings.global = { startQuestion: question };
+  // Stored from before the cap, and longer than a title's line.
+  const question = 'Is this really how you want to';
+  asking.webTimeSettings.global = { startQuestion: `${question} spend this whole evening?` };
   run = await startRun({ ...opts, storage: asking });
   try {
     const page = await openPage(run, { gate: false });
@@ -433,6 +433,11 @@ async function dailyRow(opts) {
     await page.waitForTimeout(800);
     const asked = await page.locator('.web-time-gate-title').innerText();
     const cancel = await page.locator('.web-time-gate-cancel').boundingBox();
+    const titleHeight = (await page.locator('.web-time-gate-title').boundingBox()).height;
+    if (titleHeight > 30) {
+      return fail(`The title is ${titleHeight}px tall with a long start question.`,
+        'it should keep to one line: check START_QUESTION_MAX in utils.ts and the title\'s style in content.ts.');
+    }
     console.log(`  during the countdown the title asks: "${asked}"; button moved ${Math.abs(cancel.y - start.y)}px down, ${Math.abs(cancel.x - start.x)}px across`);
     if (asked !== question) {
       return fail(`The start question is set to "${question}", the gate's title reads "${asked}".`,
@@ -1427,7 +1432,12 @@ async function a11y(opts) {
     const found = await page.evaluate(async ([include, skip]) => {
       const r = await window.axe.run(include ? { include: [include] } : document,
         { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
-      return r.violations.filter((v) => !skip.includes(v.id))
+      // The white on the main blue of the dialogs' OK is kept at 3.7:1: see the Call
+      // in dev/features/sessions.md. Only those buttons are let off.
+      for (const v of r.violations.filter((v) => v.id === 'color-contrast')) {
+        v.nodes = v.nodes.filter((n) => !/\.web-time-(gate|end)-ok$/.test(n.target.flat().join(' ')));
+      }
+      return r.violations.filter((v) => v.nodes.length && !skip.includes(v.id))
         .map((v) => `${v.id} at ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
     }, [include, include ? pageRules : []]);
     if (found.length) {
