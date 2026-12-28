@@ -828,14 +828,14 @@ let gateTicker: ReturnType<typeof setInterval> | null = null;
 // The same speed both ways: a faster exit (the usual convention) read as a flicker.
 const GATE_TEXT_OUT_MS = 300;
 const GATE_TEXT_IN_MS = 300;
-// A used session drains over the whole text switch, so both settle together.
-const GATE_DRAIN_MS = GATE_TEXT_OUT_MS + GATE_TEXT_IN_MS;
-// Start and Cancel crossfade everything they change, at one speed, while the
-// dot drains. Out and then in left a blank beat, and faster drew more eye.
-const GATE_FADE_MS = 300;
-// The counts follow the press, so the dot is what moves first. Its ease has it
-// looking nearly drained well before it stops: waiting for the end read as a hang.
-const GATE_COUNT_DELAY_MS = 200;
+// Start and Cancel change everything at one speed: quantities and the title
+// roll, down on Start and up on Cancel, and the rest fades. Faster drew more eye.
+const GATE_PRESS_MS = 500;
+// Its ease has the dot looking nearly drained halfway, as the text settles.
+const GATE_DRAIN_MS = GATE_PRESS_MS * 2;
+// How far a roll travels, and the soft edges it passes through.
+const GATE_ROLL = '0.8em';
+const GATE_ROLL_MASK = 'linear-gradient(transparent, #000 22%, #000 78%, transparent)';
 // A beat on the empty ring before the session begins, so the drain is seen to
 // finish. It only shows with a start countdown of 0; any other outlasts the two.
 const GATE_START_PAUSE_MS = 100;
@@ -850,8 +850,8 @@ let gateScreen: 'ready' | 'starting' | 'cooldown' | 'waiting' | null = null;
 let gateFadeTimer: ReturnType<typeof setTimeout> | null = null;
 let gateCountdownEndsAt = 0;
 let gateStartSentAt = 0;
-// When the counts change after a press; 0 when none is waiting.
-let gateCountsAt = 0;
+// The press the next render shows: 1 Start, -1 Cancel, 0 none.
+let gatePress: 1 | -1 | 0 = 0;
 let gateResetAskedFor = 0;
 let gatePausedMedia: HTMLMediaElement[] = [];
 let gateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
@@ -1046,7 +1046,7 @@ function gateOk(): void {
   gateCountdownEndsAt = now + wait;
   // The ticker alone would be up to a tick late.
   setTimeout(renderGate, wait);
-  delayGateCounts();
+  gatePress = 1;
   renderGate();
 }
 
@@ -1057,14 +1057,8 @@ function gateCancel(): void {
   if (gateView !== 'starting' || gateStartSentAt) return;
   // Nothing was spent yet: the session is only used when the countdown ends.
   gateView = 'gate';
-  delayGateCounts();
+  gatePress = -1;
   renderGate();
-}
-
-function delayGateCounts(): void {
-  gateCountsAt = Date.now() + GATE_COUNT_DELAY_MS;
-  // A few ms late, so the render finds them due.
-  setTimeout(renderGate, GATE_COUNT_DELAY_MS + 5);
 }
 
 /** "2.5 left today" as its number and its words. */
@@ -1078,7 +1072,7 @@ function splitCount(line: string): [string, string] {
  * swaps with. The dots and the line are centred, so a width that changed on
  * Start or Cancel moved the pill and everything beside it.
  */
-function setSteadyText(el: HTMLElement, text: string, other: string, fade = false): void {
+function setSteadyText(el: HTMLElement, text: string, other: string, press: 1 | -1 | 0): void {
   const was = el.dataset.text;
   const pair = [text, other].sort().join('|');
   if (el.dataset.pair !== pair) {
@@ -1091,31 +1085,60 @@ function setSteadyText(el: HTMLElement, text: string, other: string, fade = fals
   }
   el.dataset.text = text;
   if (was === text) return;
-  if (fade && was !== undefined) crossfadeText(el, was, text);
+  if (press && was !== undefined) changeText(el, was, text, press);
   else el.textContent = text;
 }
 
 /**
- * Writes `text` over `was`, crossfading only the characters that differ, so
- * that "3.0" to "2.5" keeps its point still. Two lengths crossfade whole.
+ * Moves `el` out of its place, or into it, through `edges`' soft ones. The old
+ * has mostly left before the new shows: two lines in one window looked bad.
+ * `down` is 1 for a roll downward, -1 upward.
  */
-function crossfadeText(el: HTMLElement, was: string, text: string): void {
+function roll(edges: HTMLElement, el: HTMLElement, way: 'out' | 'in', down: 1 | -1): void {
+  edges.style.maskImage = GATE_ROLL_MASK;
+  const sign = (way === 'out') === (down === 1) ? '' : '-';
+  const away = { transform: `translateY(${sign}${GATE_ROLL})`, opacity: 0 };
+  const home = { transform: 'translateY(0)', opacity: 1 };
+  if (way === 'out') animateEl(el, [home, { ...away, offset: 0.45 }, away], { duration: GATE_PRESS_MS, easing: 'ease', fill: 'forwards' });
+  else animateEl(el, [away, { ...away, offset: 0.4 }, home], { duration: GATE_PRESS_MS, easing: 'ease-out' });
+  setTimeout(() => { edges.style.maskImage = ''; }, GATE_PRESS_MS);
+}
+
+/** `el`'s contents in a box of their own, which can move while `el` holds the edges. */
+function boxContents(el: HTMLElement): HTMLElement {
+  const box = makeEl('span', { style: 'display: block;', children: [...el.childNodes] as HTMLElement[] });
+  el.appendChild(box);
+  return box;
+}
+
+/**
+ * Writes `text` over `was`, changing only the characters that differ, so that
+ * "3.0" to "2.5" keeps its point still. Two lengths change whole. Numbers roll
+ * and words crossfade.
+ */
+function changeText(el: HTMLElement, was: string, text: string, press: 1 | -1): void {
   const side = el.style.textAlign === 'right' ? 'right' : 'left';
   const pairs = was.length === text.length ? [...text].map((c, i) => [was[i], c]) : [[was, text]];
   el.replaceChildren(...pairs.map(([before, after]) => {
     if (before === after) return document.createTextNode(after);
-    const fresh = makeEl('span', { text: after });
+    const fresh = makeEl('span', { style: 'display: inline-block; white-space: pre;', text: after });
     const old = makeEl('span', { style: `position: absolute; ${side}: 0; top: 0; white-space: pre;`, text: before });
     old.setAttribute('aria-hidden', 'true');
-    animateEl(old, [{ opacity: 1 }, { opacity: 0 }], { duration: GATE_FADE_MS, fill: 'forwards' });
-    animateEl(fresh, [{ opacity: 0 }, { opacity: 1 }], { duration: GATE_FADE_MS });
-    return makeEl('span', { style: 'position: relative;', children: [fresh, old] });
+    const both = makeEl('span', { style: 'display: inline-block; position: relative;', children: [fresh, old] });
+    if (/^[\d.]+$/.test(before + after)) {
+      roll(both, old, 'out', press);
+      roll(both, fresh, 'in', press);
+    } else {
+      animateEl(old, [{ opacity: 1 }, { opacity: 0 }], { duration: GATE_PRESS_MS, fill: 'forwards' });
+      animateEl(fresh, [{ opacity: 0 }, { opacity: 1 }], { duration: GATE_PRESS_MS });
+    }
+    return both;
   }));
-  setTimeout(() => { if (el.dataset.text === text) el.textContent = text; }, GATE_FADE_MS);
+  setTimeout(() => { if (el.dataset.text === text) el.textContent = text; }, GATE_PRESS_MS);
 }
 
-/** Leaves a copy of `el` lying where it is, to fade out over what is written next. */
-function fadeOutCopy(el: HTMLElement, ms: number): HTMLElement {
+/** Leaves a copy of `el` lying where it is for `ms`, to leave over what is written next. */
+function leaveCopy(el: HTMLElement, ms: number): HTMLElement {
   const copy = el.cloneNode(true) as HTMLElement;
   copy.className = '';
   copy.setAttribute('aria-hidden', 'true');
@@ -1125,7 +1148,6 @@ function fadeOutCopy(el: HTMLElement, ms: number): HTMLElement {
     left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`,
   });
   gateDialog!.appendChild(copy);
-  animateEl(copy, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' });
   setTimeout(() => copy.remove(), ms);
   return copy;
 }
@@ -1181,13 +1203,11 @@ function renderGate(): void {
   const [count, words] = splitCount(view.line);
   const [otherCount, otherWords] = splitCount(other.line);
   q('today').style.display = view.today === undefined ? 'none' : 'inline';
-  if (gateCountsAt <= now) {
-    const fade = gateCountsAt > 0;
-    gateCountsAt = 0;
-    setSteadyText(q('line-count'), count, otherCount, fade);
-    setSteadyText(q('line-words'), words, otherWords, fade);
-    if (view.today !== undefined) setSteadyText(q('today-words'), view.today, other.today ?? view.today, fade);
-  }
+  const press = gatePress;
+  gatePress = 0;
+  setSteadyText(q('line-count'), count, otherCount, press);
+  setSteadyText(q('line-words'), words, otherWords, press);
+  if (view.today !== undefined) setSteadyText(q('today-words'), view.today, other.today ?? view.today, press);
 
   // The old text fades out and the new in, written while nothing is visible.
   // Only what changes fades: a cooldown ending keeps "Session Ended", and
@@ -1198,16 +1218,21 @@ function renderGate(): void {
     : 'Session Ended';
   gateScreen ??= screen;
   // Start and Cancel swap one button for the other in the same place: the new
-  // one takes the old's color and morphs to its own, and the labels cross.
+  // one takes the old's color and morphs to its own, the labels cross, and the
+  // title rolls.
   let leaving: { color: string; button: HTMLElement; title: boolean } | null = null;
   const pressed = screen !== gateScreen && gateFadeTimer === null
     && [screen, gateScreen].every((s) => s === 'ready' || s === 'starting');
   if (pressed) {
     const button = q(screen === 'starting' ? 'ok' : 'cancel');
     leaving = { color: button.style.background, button, title: titleOf(screen) !== titleOf(gateScreen) };
-    const label = fadeOutCopy(button, GATE_FADE_MS / 2);
+    const label = leaveCopy(button, GATE_PRESS_MS / 2);
     label.style.background = 'transparent';
-    if (leaving.title) fadeOutCopy(q('title'), GATE_FADE_MS);
+    animateEl(label, [{ opacity: 1 }, { opacity: 0 }], { duration: GATE_PRESS_MS / 2, fill: 'forwards' });
+    if (leaving.title) {
+      const title = leaveCopy(q('title'), GATE_PRESS_MS);
+      roll(title, boxContents(title), 'out', screen === 'starting' ? 1 : -1);
+    }
     gateScreen = screen;
   }
   if (screen !== gateScreen) {
@@ -1226,7 +1251,8 @@ function renderGate(): void {
     return;
   }
 
-  q('title').textContent = titleOf(screen);
+  // Written only when it differs, which leaves a roll in progress alone.
+  if (q('title').textContent !== titleOf(screen)) q('title').textContent = titleOf(screen);
 
   // With nothing left to start there are no dots to show: the title and the
   // clock sit together in the middle instead of spread to the edges.
@@ -1256,17 +1282,17 @@ function renderGate(): void {
   ok.style.cursor = onCooldown ? 'default' : 'pointer';
 
   if (leaving) {
-    if (leaving.title) animateEl(q('title'), [{ opacity: 0 }, { opacity: 1 }], { duration: GATE_FADE_MS });
+    if (leaving.title) roll(q('title'), boxContents(q('title')), 'in', screen === 'starting' ? 1 : -1);
     const entering = q(screen === 'starting' ? 'cancel' : 'ok');
     const { color } = entering.style;
     animateEl(entering, [
       { backgroundColor: leaving.color, color: 'transparent' },
       { color: 'transparent', offset: 0.5 },
       { backgroundColor: entering.style.backgroundColor, color },
-    ], { duration: GATE_FADE_MS });
+    ], { duration: GATE_PRESS_MS });
   }
 
-  // A two-line title grows the dialog upward, gliding there as the text fades in.
+  // A two-line title grows the dialog upward, gliding there as the text arrives.
   const extra = Math.max(0, q('title').offsetHeight - GATE_TITLE_LINE_PX);
   const height = `${GATE_HEIGHT_PX + Math.round(extra)}px`;
   if (gateDialog.style.height !== height) {
@@ -1274,7 +1300,7 @@ function renderGate(): void {
     gateDialog.style.height = height;
     animateEl(gateDialog,
       [{ height: `${was}px` }, { height }],
-      { duration: GATE_TEXT_IN_MS, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      { duration: leaving ? GATE_PRESS_MS : GATE_TEXT_IN_MS, easing: 'cubic-bezier(.2,.8,.2,1)' },
     );
   }
 

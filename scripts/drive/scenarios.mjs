@@ -157,7 +157,7 @@ async function dailyRow(opts) {
     return ['dots', 'scrap', 'line-words'].map((c) => at(__wtq(`.web-time-gate-${c}`))).concat(at(word)).join(', ');
   });
   // Every frame from a press on Start: when the digits change, how long they
-  // cross for, and whether the title and button cross or blank.
+  // roll for, and whether the title and button cross or blank.
   const watchStart = (page) => page.evaluate(() => new Promise((done) => {
     const gate = __wtq('.web-time-gate-overlay');
     const count = gate.querySelector('.web-time-gate-line-count');
@@ -353,13 +353,13 @@ async function dailyRow(opts) {
     await page.locator('.web-time-gate-ok').click();
     const motion = await watch;
     console.log(`  on Start: ${JSON.stringify(motion)}`);
-    if (!(motion.changed >= 150 && motion.changed <= 400) || !(motion.settled - motion.changed >= 200)) {
+    if (!(motion.changed <= 100) || !(motion.settled - motion.changed >= 400)) {
       return fail(`The counts changed ${motion.changed}ms after Start and settled at ${motion.settled}ms.`,
-        'they should crossfade once the dot has mostly drained: check GATE_COUNT_DELAY_MS and crossfadeText in content.ts.');
+        'they should roll from the press for GATE_PRESS_MS: check changeText and gatePress in content.ts.');
     }
     if (motion.titleCopies < 1 || motion.dimmed < 1) {
       return fail(`On Start the old title ${motion.titleCopies ? 'lay over the new' : 'was gone at once'} and the buttons dropped to opacity ${motion.dimmed}.`,
-        'Start and Cancel crossfade without a blank beat: check fadeOutCopy and the `pressed` branch in renderGate (content.ts).');
+        'Start and Cancel crossfade without a blank beat: check leaveCopy and the `pressed` branch in renderGate (content.ts).');
     }
     const starting = { filled: await filled(page), scrap: await scrapOf(), line: await line(page) };
     const during = await places(page);

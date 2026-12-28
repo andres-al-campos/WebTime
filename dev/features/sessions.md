@@ -1,6 +1,6 @@
 # Sessions and the pause screen
 
-Updated 2026-12-26 12:49, at 3.1.74.
+Updated 2026-12-27 23:02, at 3.1.74.
 
 On a site with rules on, browsing happens in sessions. Each day brings a fixed
 row of them, and each one is started by hand at a pause screen.
@@ -31,9 +31,10 @@ row of them, and each one is started by hand at a pause screen.
   [session rules](session-rules.md), and session n's is that times √n (5, 7, 9,
   10, 11). A session ended early takes the cooldown in proportion to what it used.
   The day reset ends any cooldown.
-- Start and Cancel crossfade what they change over 300ms: the title, and the button, whose color
-  morphs while its labels cross. A used dot drains over 600ms. The counts follow 200ms after the
-  press and crossfade only the digits that change; the pill, the dots and the words don't move.
+- Start and Cancel change the text over 500ms. The title and the digits that change roll through
+  soft edges, down on Start and up on Cancel; words that change and the button crossfade, and the
+  button's color morphs. A used dot drains over 1000ms. The pill, the dots and the other words
+  don't move.
 - The other screen changes (cooldown ending, waiting) fade the text that changes 300ms out, then
   300ms in. A cooldown ending fades only the button, since the title stays "Session Ended". The
   countdowns tick without fading.
@@ -216,10 +217,12 @@ dot by half. Neither was looked at on screen yet.
   everything left of the day even where one dot stands for it: "+0.5" beside 3 unseen
   sessions reads as the day having gone. A set shown alone uses the same words,
   "3.5 left today" or "2 banked", since the title already says session. Applies *The dots show the whole ledger*.
-- 2026-12-22 22:26, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
-  So what else changes crossfades in place, at one speed: a number that jumps grabs the eye, blur
-  and shorter fades drew more of it, and anything sliding sideways drew the most. The counts
-  start before the drain has quite stopped, since waiting for its end read as a hang. Applies *Change things smoothly, and only where the user should look*.
+- 2026-12-27 23:02, 3.1.74. **A press changes things quietly.** The dot draining is what a press should draw the eye to.
+  So what else changes does it in place, at one speed: a number that jumps grabs the eye, blur
+  and shorter fades drew more of it, and anything sliding sideways drew the most. The title and
+  the counts roll like a wheel, down on Start as the count goes down and up on Cancel. The old
+  one mostly leaves before the new one shows, since two lines in one window looked bad. The
+  button fades, because its color fades with it. Applies *Change things smoothly, and only where the user should look*.
 - 2026-12-22 22:26, 3.1.74. **Counts read together are written alike.** "3 banked" beside "0.5 left today" looks tidier,
   but pressing Start turns the 3 into 2.5, so both carry the decimal from the start and the press
   changes digits only.
